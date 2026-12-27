@@ -1,0 +1,396 @@
+"""Cartões da tela: o Original (entrada), um por idioma (saída) e o botão + de adicionar."""
+from __future__ import annotations
+
+import os
+
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import (QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QSlider,
+                               QVBoxLayout, QWidget)
+
+from .. import audio_io
+from ..config import AppConfig
+from ..engine import ChannelCfg
+from ..langs import LANGS, nome
+from . import style
+from .widgets import Badge, LedLabel, Meter, elide
+
+CARD_W = 268
+
+
+def _combo_devices(combo: QComboBox, devs: list, atual: str, vazio: str) -> None:
+    combo.blockSignals(True)
+    combo.clear()
+    combo.addItem(vazio, "")
+    achou = not atual
+    for d in devs:
+        combo.addItem(("🔌 " if d.is_vac else "") + d.label, d.label)
+        if d.label == atual:
+            achou = True
+    if not achou:
+        combo.addItem(f"⚠ ausente: {atual}", atual)
+    i = combo.findData(atual)
+    combo.setCurrentIndex(max(0, i))
+    combo.blockSignals(False)
+
+
+def out_channel_options(n_out: int) -> list[tuple[str, str]]:
+    ops = [("Estéreo (1+2)", "LR")]
+    if n_out >= 2:
+        ops += [("Só canal 1 (esquerdo)", "1"), ("Só canal 2 (direito)", "2")]
+    for a in range(3, n_out, 2):
+        ops.append((f"Canais {a}+{a + 1}", f"{a}-{a + 1}"))
+    return ops
+
+
+def in_channel_options(n_in: int) -> list[tuple[str, str]]:
+    ops = []
+    if n_in >= 2:
+        ops.append(("Canais 1+2 somados", "1+2"))
+    for a in range(1, min(n_in, 16) + 1):
+        ops.append((f"Só canal {a}", str(a)))
+    return ops or [("Canal 1", "1")]
+
+
+def _fill(combo: QComboBox, ops: list[tuple[str, str]], atual: str) -> None:
+    combo.blockSignals(True)
+    combo.clear()
+    for texto, valor in ops:
+        combo.addItem(texto, valor)
+    i = combo.findData(atual)
+    combo.setCurrentIndex(i if i >= 0 else 0)
+    combo.blockSignals(False)
+
+
+class OriginalCard(QFrame):
+    changed = Signal()
+
+    def __init__(self, cfg: AppConfig, parent=None):
+        super().__init__(parent)
+        self.cfg = cfg
+        self.setObjectName("cardOriginal")
+        self.setFixedWidth(CARD_W)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(14, 12, 14, 12)
+        lay.setSpacing(7)
+
+        top = QHBoxLayout()
+        t = QLabel("ORIGINAL")
+        t.setObjectName("cardTitle")
+        top.addWidget(t)
+        top.addStretch(1)
+        self.sinal = LedLabel("sem sinal")
+        top.addWidget(self.sinal)
+        lay.addLayout(top)
+        sub = QLabel("O que todos os idiomas escutam para traduzir")
+        sub.setObjectName("small")
+        sub.setWordWrap(True)
+        lay.addWidget(sub)
+
+        lay.addWidget(self._lbl("Entrada"))
+        self.dev = QComboBox()
+        self.dev.currentIndexChanged.connect(self._dev_changed)
+        lay.addWidget(self.dev)
+        self.ch = QComboBox()
+        self.ch.currentIndexChanged.connect(self._ch_changed)
+        lay.addWidget(self.ch)
+
+        self.meter = Meter(height=12)
+        lay.addWidget(self.meter)
+
+        lay.addSpacing(4)
+        lay.addWidget(self._lbl("IDIOMA FALADO AGORA"))
+        self.lang = QLabel("—")
+        self.lang.setObjectName("big")
+        lay.addWidget(self.lang)
+        self.gender = QLabel(" ")
+        self.gender.setObjectName("muted")
+        lay.addWidget(self.gender)
+
+        self.text = QLabel("")
+        self.text.setObjectName("text")
+        self.text.setWordWrap(True)
+        self.text.setMinimumHeight(54)
+        self.text.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+        lay.addWidget(self.text)
+        lay.addStretch(1)
+
+        self.file_lbl = QLabel("")
+        self.file_lbl.setObjectName("small")
+        self.file_lbl.setWordWrap(True)
+        lay.addWidget(self.file_lbl)
+        row = QHBoxLayout()
+        self.file_btn = QPushButton("Testar com arquivo…")
+        self.file_btn.setToolTip("Toca um áudio gravado (WAV, MP3, FLAC) como se fosse a entrada, para ouvir o resultado.")
+        self.file_btn.clicked.connect(self._pick_file)
+        row.addWidget(self.file_btn, 1)
+        self.file_clear = QPushButton("✕")
+        self.file_clear.setObjectName("icon")
+        self.file_clear.setToolTip("Voltar a usar a entrada de áudio")
+        self.file_clear.clicked.connect(self._clear_file)
+        row.addWidget(self.file_clear)
+        lay.addLayout(row)
+        self.err = QLabel("")
+        self.err.setObjectName("error")
+        self.err.setWordWrap(True)
+        lay.addWidget(self.err)
+        self._sync_file()
+
+    @staticmethod
+    def _lbl(t: str) -> QLabel:
+        l = QLabel(t)
+        l.setObjectName("small")
+        return l
+
+    def reload_devices(self, devs: list) -> None:
+        self._devs = {d.label: d for d in devs}
+        _combo_devices(self.dev, devs, self.cfg.input_device, "— escolha a entrada —")
+        self._reload_ch()
+
+    def _reload_ch(self) -> None:
+        d = getattr(self, "_devs", {}).get(self.cfg.input_device)
+        _fill(self.ch, in_channel_options(d.n_in if d else 2), self.cfg.input_ch)
+
+    def _dev_changed(self) -> None:
+        self.cfg.input_device = self.dev.currentData() or ""
+        self._reload_ch()
+        self.cfg.input_ch = self.ch.currentData() or "1"
+        self.changed.emit()
+
+    def _ch_changed(self) -> None:
+        self.cfg.input_ch = self.ch.currentData() or "1"
+        self.changed.emit()
+
+    def _pick_file(self) -> None:
+        f, _ = QFileDialog.getOpenFileName(self, "Áudio para teste", "", "Áudio (*.wav *.mp3 *.flac *.ogg);;Todos (*.*)")
+        if f:
+            self.cfg.input_file = f
+            self._sync_file()
+            self.changed.emit()
+
+    def _clear_file(self) -> None:
+        self.cfg.input_file = ""
+        self._sync_file()
+        self.changed.emit()
+
+    def _sync_file(self) -> None:
+        tem = bool(self.cfg.input_file)
+        self.file_lbl.setText(f"Teste com arquivo: {os.path.basename(self.cfg.input_file)}" if tem else "")
+        self.file_lbl.setVisible(tem)
+        self.file_clear.setVisible(tem)
+        self.dev.setEnabled(not tem)
+        self.ch.setEnabled(not tem)
+
+    def set_locked(self, locked: bool) -> None:
+        tem = bool(self.cfg.input_file)
+        self.dev.setEnabled(not locked and not tem)
+        self.ch.setEnabled(not locked and not tem)
+        self.file_btn.setEnabled(not locked)
+        self.file_clear.setEnabled(not locked)
+
+    def tick(self, snap: dict, dt: float) -> None:
+        lvl = snap.get("in_level", 0.0) if snap.get("running") else 0.0
+        self.meter.feed(lvl, dt)
+        tem_sinal = lvl > 0.003
+        self.sinal.set_on(tem_sinal, "com sinal" if tem_sinal else "sem sinal")
+        lang = snap.get("lang")
+        self.lang.setText(nome(lang).upper() if lang else "—")
+        self.lang.setStyleSheet(f"color: {style.GREEN if lang else style.MUTED};")
+        g = snap.get("gender")
+        self.gender.setText({"M": "♂ voz masculina", "F": "♀ voz feminina"}.get(g, " "))
+        self.text.setText(elide(snap.get("text", ""), 150))
+        self.err.setText(snap.get("in_err", ""))
+        self.err.setVisible(bool(snap.get("in_err")))
+
+
+class ChannelCard(QFrame):
+    changed = Signal(str)
+    edit = Signal(str)
+    remove = Signal(str)
+
+    def __init__(self, cfg: ChannelCfg, parent=None):
+        super().__init__(parent)
+        self.cfg = cfg
+        self.setObjectName("card")
+        self.setFixedWidth(CARD_W)
+        self._spoken = None
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(14, 12, 14, 12)
+        lay.setSpacing(7)
+
+        top = QHBoxLayout()
+        self.pill = QLabel("")
+        self.pill.setObjectName("pill")
+        top.addWidget(self.pill)
+        self.title = QLabel("")
+        self.title.setObjectName("cardTitle")
+        top.addWidget(self.title, 1)
+        b_edit = QPushButton("✎")
+        b_edit.setObjectName("icon")
+        b_edit.setToolTip("Editar este idioma (voz, saída, original de fundo)")
+        b_edit.clicked.connect(lambda: self.edit.emit(self.cfg.id))
+        top.addWidget(b_edit)
+        b_del = QPushButton("✕")
+        b_del.setObjectName("icon")
+        b_del.setToolTip("Remover este idioma")
+        b_del.clicked.connect(lambda: self.remove.emit(self.cfg.id))
+        top.addWidget(b_del)
+        lay.addLayout(top)
+
+        self.spoken = LedLabel("Este idioma está sendo falado", style.GREEN)
+        lay.addWidget(self.spoken)
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        self.feed = LedLabel("Recebendo o Original", style.GREEN)
+        row.addWidget(self.feed, 1)
+        self.feed_meter = Meter(height=6)
+        self.feed_meter.setFixedWidth(64)
+        row.addWidget(self.feed_meter)
+        lay.addLayout(row)
+
+        self.badge = Badge()
+        lay.addWidget(self.badge)
+
+        lbl = QLabel("Saída")
+        lbl.setObjectName("small")
+        lay.addWidget(lbl)
+        self.dev = QComboBox()
+        self.dev.currentIndexChanged.connect(self._dev_changed)
+        lay.addWidget(self.dev)
+        self.ch = QComboBox()
+        self.ch.currentIndexChanged.connect(self._ch_changed)
+        lay.addWidget(self.ch)
+
+        self.meter = Meter(height=12)
+        lay.addWidget(self.meter)
+
+        vrow = QHBoxLayout()
+        self.vol = QSlider(Qt.Horizontal)
+        self.vol.setRange(-30, 12)
+        self.vol.valueChanged.connect(self._vol_changed)
+        vrow.addWidget(self.vol, 1)
+        self.vol_lbl = QLabel("0 dB")
+        self.vol_lbl.setObjectName("small")
+        self.vol_lbl.setFixedWidth(44)
+        self.vol_lbl.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        vrow.addWidget(self.vol_lbl)
+        self.mute = QPushButton("MUDO")
+        self.mute.setObjectName("mute")
+        self.mute.setCheckable(True)
+        self.mute.toggled.connect(self._mute_changed)
+        vrow.addWidget(self.mute)
+        lay.addLayout(vrow)
+
+        self.force = QPushButton("FORÇAR ORIGINAL")
+        self.force.setObjectName("toggle")
+        self.force.setCheckable(True)
+        self.force.setToolTip("Botão de pânico: este canal passa o áudio original direto, sem tradução, até você soltar.")
+        self.force.toggled.connect(self._force_changed)
+        lay.addWidget(self.force)
+
+        self.text = QLabel("")
+        self.text.setObjectName("text")
+        self.text.setWordWrap(True)
+        self.text.setMinimumHeight(54)
+        self.text.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+        lay.addWidget(self.text)
+        lay.addStretch(1)
+        self.info = QLabel("")
+        self.info.setObjectName("small")
+        lay.addWidget(self.info)
+        self.err = QLabel("")
+        self.err.setObjectName("error")
+        self.err.setWordWrap(True)
+        lay.addWidget(self.err)
+        self.sync_from_cfg()
+
+    def sync_from_cfg(self) -> None:
+        lang = LANGS.get(self.cfg.lang)
+        self.pill.setText(lang.sigla if lang else "??")
+        self.title.setText(lang.nome if lang else self.cfg.lang)
+        for w, v in ((self.vol, int(round(self.cfg.volume_db))),):
+            w.blockSignals(True)
+            w.setValue(v)
+            w.blockSignals(False)
+        self.vol_lbl.setText(f"{int(round(self.cfg.volume_db)):+d} dB")
+        for b, v in ((self.mute, self.cfg.mute), (self.force, self.cfg.force_original)):
+            b.blockSignals(True)
+            b.setChecked(bool(v))
+            b.blockSignals(False)
+
+    def reload_devices(self, devs: list) -> None:
+        self._devs = {d.label: d for d in devs}
+        _combo_devices(self.dev, devs, self.cfg.device, "— sem saída —")
+        self._reload_ch()
+
+    def _reload_ch(self) -> None:
+        d = getattr(self, "_devs", {}).get(self.cfg.device)
+        _fill(self.ch, out_channel_options(d.n_out if d else 2), self.cfg.out_ch)
+
+    def _dev_changed(self) -> None:
+        self.cfg.device = self.dev.currentData() or ""
+        self._reload_ch()
+        self.cfg.out_ch = self.ch.currentData() or "LR"
+        self.changed.emit(self.cfg.id)
+
+    def _ch_changed(self) -> None:
+        self.cfg.out_ch = self.ch.currentData() or "LR"
+        self.changed.emit(self.cfg.id)
+
+    def _vol_changed(self, v: int) -> None:
+        self.cfg.volume_db = float(v)
+        self.vol_lbl.setText(f"{v:+d} dB")
+        self.changed.emit(self.cfg.id)
+
+    def _mute_changed(self, on: bool) -> None:
+        self.cfg.mute = bool(on)
+        self.changed.emit(self.cfg.id)
+
+    def _force_changed(self, on: bool) -> None:
+        self.cfg.force_original = bool(on)
+        self.changed.emit(self.cfg.id)
+
+    def tick(self, snap: dict, ch: dict | None, dt: float) -> None:
+        running = bool(snap.get("running"))
+        in_lvl = snap.get("in_level", 0.0) if running else 0.0
+        self.feed_meter.feed(in_lvl, dt)
+        self.feed.set_on(running and in_lvl > 0.003)
+        spoken = bool(running and ch and ch.get("spoken"))
+        self.spoken.set_on(spoken)
+        if spoken != self._spoken:
+            self._spoken = spoken
+            self.setProperty("spoken", "true" if spoken else "false")
+            self.style().unpolish(self)
+            self.style().polish(self)
+        if not running or ch is None:
+            self.badge.set_state("parado")
+            self.meter.feed(0.0, dt)
+            self.info.setText("")
+        else:
+            self.badge.set_state(ch.get("mode", "livre"))
+            self.meter.feed(ch.get("level", 0.0), dt)
+            lag = ch.get("lag", 0.0)
+            partes = [f"atraso {lag:.1f} s".replace(".", ",")] if lag > 0.05 else []
+            if ch.get("n_fallback"):
+                partes.append(f"{ch['n_fallback']} sem tradução")
+            self.info.setText("  ·  ".join(partes))
+            self.text.setText(elide(ch.get("text", ""), 150))
+        e = (snap.get("out_err") or {}).get(self.cfg.id, "")
+        self.err.setText(e)
+        self.err.setVisible(bool(e))
+
+
+class AddCard(QWidget):
+    clicked = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedWidth(150)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        b = QPushButton("+\nAdicionar\nidioma")
+        b.setObjectName("add")
+        b.setMinimumHeight(220)
+        b.setCursor(Qt.PointingHandCursor)
+        b.clicked.connect(self.clicked.emit)
+        lay.addWidget(b)
+        lay.addStretch(1)

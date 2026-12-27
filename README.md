@@ -1,1 +1,139 @@
-# Tf_Traduz
+# TF Traduz
+
+Dublagem ao vivo, **offline**, para transmissões. O programa escuta o áudio **Original**, descobre sozinho
+qual idioma está sendo falado e entrega um canal de áudio por idioma:
+
+- o canal do idioma que está sendo falado recebe o **original**;
+- os outros canais recebem a **tradução falada**, com voz masculina se quem fala é homem e feminina se é mulher;
+- quando o palestrante troca de idioma, os canais trocam sozinhos.
+
+| Quem fala | Canal Português | Canal Inglês | Canal Chinês |
+|---|---|---|---|
+| Inglês | tradução | **original** | tradução |
+| Português | **original** | tradução | tradução |
+| Chinês | tradução | tradução | **original** |
+
+O Master da transmissão não passa pelo programa: continua sendo o áudio original do vMix.
+
+## Baixar e abrir
+
+1. Abra a página de [Releases](https://github.com/tf-live/Tf_Traduz/releases) (logado no GitHub, porque o repositório é privado).
+2. Baixe `TF-Traduz-windows.zip` do build mais recente, descompacte numa pasta e abra `TF Traduz.exe`.
+3. O Windows pode mostrar “O Windows protegeu o computador” (o programa não tem assinatura digital):
+   clique em **Mais informações** e **Executar assim mesmo**.
+4. No primeiro **INICIAR** o programa baixa os modelos, cerca de 4 GB com placa NVIDIA (3,2 GB sem).
+   Depois disso funciona sem internet.
+
+Precisa de Windows 10 ou 11 de 64 bits. Com placa NVIDIA a tradução usa a placa; sem ela roda no
+processador, mais devagar.
+
+## A tela
+
+- **ORIGINAL** (à esquerda): escolha a entrada e os canais dela. Mostra o nível, o **idioma falado agora**
+  e se a voz é masculina ou feminina.
+- **Um cartão por idioma**: abre com Português e Inglês. Em cada um:
+  - luz **“Este idioma está sendo falado”** e borda verde quando o original está nesse idioma;
+  - luz **“Recebendo o Original”** com um medidor pequeno: prova de que o sinal chega ao tradutor;
+  - etiqueta do que o canal está tocando: **ORIGINAL**, **TRADUZINDO**, **PREPARANDO** ou **EM SILÊNCIO**;
+  - **Saída** (linha do VAC ou interface de áudio) e os canais dela, medidor, volume e **MUDO**;
+  - **FORÇAR ORIGINAL**: botão de pânico, passa o original direto até você soltar;
+  - o último texto falado e o atraso do canal.
+- **+ Adicionar idioma**: abre o cadastro (idioma, saída, vozes). O lápis edita e o ✕ remove.
+- **⚙ Ajustes**: atraso dos canais, pausa que fecha a frase, idiomas que podem ser falados, motor de tradução.
+- **Testar com arquivo…**: toca um WAV/MP3/FLAC como se fosse a entrada, para ouvir o resultado sem evento.
+
+## Ligando com o Virtual Audio Cable (VAC) e o vMix
+
+O programa enxerga qualquer dispositivo de áudio do Windows: as linhas do VAC e as interfaces de áudio.
+Cada cabo do VAC é de mão única: o que um programa **toca** em “Line N” aparece para quem **grava** de “Line N”.
+
+Exemplo com 3 cabos:
+
+| Cabo | Quem toca nele | Quem grava dele |
+|---|---|---|
+| Line 1 | vMix (um bus com os microfones) ou o Zoom | TF Traduz, entrada do **Original** |
+| Line 2 | TF Traduz, saída do canal **Português** | vMix, entrada de áudio ligada só no bus do português |
+| Line 3 | TF Traduz, saída do canal **Inglês** | vMix, entrada de áudio ligada só no bus do inglês |
+
+No vMix, cada linha de idioma entra como uma entrada de áudio. Tire essa entrada do Master e deixe só
+no bus daquele idioma. Os nomes exatos dos menus estão no manual do vMix 30; confira lá antes do evento.
+
+Cuidados tirados do manual do VAC:
+
+- Deixe tudo em **48 kHz** (cabos, vMix e a entrada do Original). Com formatos iguais o cabo não converte nada;
+  a conversão do próprio cabo é simples e pode tirar qualidade.
+- Deixe o **controle de volume do cabo desligado** (é o padrão do VAC). Ajuste o volume no TF Traduz ou no vMix.
+- Não some dois sinais altos no mesmo cabo: a mistura do VAC corta no pico em vez de limitar.
+- Não é preciso mexer no ajuste de relógio do cabo (“Clock corr ratio”): o TF Traduz compensa a diferença
+  de relógio entre a placa e o cabo sozinho.
+- Por área de trabalho remota (RDP) os cabos podem não aparecer. Use o programa direto na máquina.
+
+O TF Traduz abre os dispositivos em WASAPI compartilhado, o modo mais compatível: outros programas podem
+usar o mesmo cabo ao mesmo tempo.
+
+## O que esperar
+
+- **Atraso**: os canais de idioma andam alguns segundos atrás do Original, inclusive quando passam o original.
+  É de propósito: o programa precisa ouvir cerca de 1,6 s para saber o idioma, e assim a troca não corta nem
+  encavala fala. O padrão é 2,5 s e pode ser mudado nos Ajustes. A tradução sai depois que a frase termina.
+- **Voz de intérprete**: a boca não bate com o vídeo.
+- **Erros**: a tradução automática erra nome próprio, sigla e termo técnico, e se perde quando duas pessoas
+  falam juntas. Em evento crítico, intérprete humano continua sendo o plano principal.
+- **Se a tradução travar**, o canal toca o original daquele trecho em vez de ficar mudo.
+- **Um canal só**: sem saber o que pode ser falado, o programa considera todos os idiomas da lista. Marque nos
+  Ajustes os idiomas que podem aparecer no evento; quanto menos opções, mais certeira a detecção.
+
+## Idiomas
+
+Entrada (o que o palestrante fala) e saída (canais): Português, Inglês, Espanhol, Chinês (Mandarim), Francês,
+Italiano, Alemão, Japonês, Coreano, Russo, Árabe, Hindi e Holandês.
+
+As vozes de Português, Inglês, Espanhol e Chinês passaram pela conferência automática de clareza
+([docs/MEDICOES.md](docs/MEDICOES.md)). As outras existem no modelo, mas ainda não foram conferidas: ouça antes
+de usar em evento.
+
+## O que ainda não foi testado
+
+Este build foi conferido por testes automáticos (lógica dos canais, reconhecimento, voz, tradução e o
+executável abrindo no Windows do GitHub). **Ainda não foi testado**:
+
+- com placas e cabos de verdade (VAC, XR18, interfaces);
+- com placa NVIDIA (o GitHub não tem placa de vídeo);
+- em evento real, com sala, ruído, música e gente falando junto;
+- a naturalidade e o sotaque das vozes: isso só o ouvido decide.
+
+Se algo der errado, o botão **logs** no rodapé abre a pasta com os arquivos para enviar.
+
+## Conferências sem tela
+
+Na pasta do programa há um segundo executável, `tf-traduz-diag.exe`, que mostra texto:
+
+```
+tf-traduz-diag.exe --dispositivos        lista entradas e saídas de áudio
+tf-traduz-diag.exe --selftest            confere a instalação inteira e grava um relatório
+tf-traduz-diag.exe --e2e                 conversa de teste em inglês, português e espanhol
+tf-traduz-diag.exe --arquivo fala.wav    passa um áudio pelo programa e grava um WAV por idioma
+```
+
+## Por dentro
+
+1. **Detector de fala** (Silero) corta o original em trechos, um por frase ou pausa.
+2. **Whisper turbo** descobre o idioma e transcreve.
+3. **Detector de voz** (tom da voz + classificador de sons) diz se é homem ou mulher.
+4. **TranslateGemma 4B** (modelo aberto do Google, rodando no llama.cpp) traduz.
+5. **Supertonic 3** fala a tradução (Kokoro no mandarim).
+6. Cada canal tem uma fila, na ordem em que as frases foram ditas: original ou tradução, nunca os dois.
+
+Tudo roda na própria máquina. Licenças de cada peça: [docs/LICENCAS.md](docs/LICENCAS.md).
+
+## Para mexer no código
+
+```
+pip install -r requirements-build.txt
+python -m pytest tests -q            # lógica, sem modelos
+python -m tf_traduz                  # abre a tela
+python -m tf_traduz --e2e            # conversa de teste com os modelos de verdade
+```
+
+A cada envio para `main`, o GitHub Actions roda os testes, monta o executável do Windows, roda o autoteste
+dele e publica na página de Releases.

@@ -1,0 +1,147 @@
+"""Lógica do motor com peças de mentira: quem recebe original, quem recebe tradução, com que voz."""
+import numpy as np
+
+from tf_traduz.dsp import SR, resample
+from tf_traduz.engine import ChannelCfg, Engine, EngineCfg
+from tf_traduz.fakes import FakeGender, FakeStt, fala, silencio, tom_dominante, vad_energia, TOM
+from tf_traduz.mt import FakeTranslator
+from tf_traduz.offline import run_offline
+from tf_traduz.tts import FakeTts
+
+
+def _motor(canais, tr=None, cfg=None):
+    tr = tr or FakeTranslator()
+    eng = Engine(cfg or EngineCfg(delay_s=2.0, early_s=1.0), None, translator=tr, stt=FakeStt(), tts=FakeTts(),
+                 gender=FakeGender(), frame_fn=vad_energia)
+    eng.set_channels(canais)
+    eng.load()
+    eng.start()
+    return eng, tr
+
+
+def _regioes(y, thr=0.02, gap=0.3):
+    win = 480
+    n = len(y) // win
+    act = np.abs(y[: n * win]).reshape(n, win).max(axis=1) > thr
+    out, ini, ult = [], None, None
+    for i, a in enumerate(act):
+        if a:
+            ini = i if ini is None else ini
+            ult = i
+        elif ini is not None and (i - ult) * win / SR > gap:
+            out.append((ini * win / SR, (ult + 1) * win / SR))
+            ini = None
+    if ini is not None:
+        out.append((ini * win / SR, (ult + 1) * win / SR))
+    return out
+
+
+def _tom(y, a, b):
+    return tom_dominante(y[int(a * SR): int(b * SR)], SR)
+
+
+def _tom_tts(lang, sid):
+    x, sr = FakeTts().synth("x" * 40, lang, sid)
+    return tom_dominante(x, sr)
+
+
+def test_chaveamento_original_e_traducao_com_voz_do_mesmo_genero():
+    eng, tr = _motor([ChannelCfg("p", "pt"), ChannelCfg("e", "en")])
+    # homem em inglês (3 s) -> pausa -> mulher em português (3 s) -> pausa -> homem em inglês (2 s)
+    x = np.concatenate([silencio(1), fala("en", 3), silencio(1.5), fala("pt", 3, fem=True), silencio(1.5),
+                        fala("en", 2), silencio(1)])
+    outs, _ = run_offline(eng, x, tail_s=6)
+    eng.stop()
+    rp, re_ = _regioes(outs["p"]), _regioes(outs["e"])
+    assert len(rp) == 3 and len(re_) == 3
+    # canal PT: tradução (voz masculina) / ORIGINAL da mulher / tradução (voz masculina)
+    assert abs(_tom(outs["p"], *rp[0]) - _tom_tts("pt", 5)) < 15
+    assert abs(_tom(outs["p"], *rp[1]) - TOM["pt"]) < 15
+    assert abs(_tom(outs["p"], *rp[2]) - _tom_tts("pt", 5)) < 15
+    # canal EN: ORIGINAL do homem / tradução (voz feminina, porque quem falou foi mulher) / ORIGINAL
+    assert abs(_tom(outs["e"], *re_[0]) - TOM["en"]) < 15
+    assert abs(_tom(outs["e"], *re_[1]) - _tom_tts("en", 0)) < 15
+    assert abs(_tom(outs["e"], *re_[2]) - TOM["en"]) < 15
+    # o original sai com o atraso alvo (2 s), nunca antes
+    assert 2.9 <= re_[0][0] <= 3.4
+    # o tradutor foi chamado uma vez por trecho, só para o outro idioma
+    assert [(c[1], c[2]) for c in tr.calls] == [("en", "pt"), ("pt", "en"), ("en", "pt")]
+    # nenhum canal toca duas coisas ao mesmo tempo: as regiões não se sobrepõem
+    for r in (rp, re_):
+        assert all(r[i][1] <= r[i + 1][0] for i in range(len(r) - 1))
+
+
+def test_idioma_fora_dos_canais_traduz_para_todos():
+    eng, tr = _motor([ChannelCfg("p", "pt"), ChannelCfg("e", "en")], cfg=EngineCfg(delay_s=2.0, early_s=1.0, extra_langs=["es"]))
+    x = np.concatenate([silencio(1), fala("es", 3, fem=True), silencio(1)])
+    outs, _ = run_offline(eng, x, tail_s=6)
+    eng.stop()
+    assert sorted((c[1], c[2]) for c in tr.calls) == [("es", "en"), ("es", "pt")]
+    assert abs(_tom(outs["p"], *_regioes(outs["p"])[0]) - _tom_tts("pt", 0)) < 15
+    assert abs(_tom(outs["e"], *_regioes(outs["e"])[0]) - _tom_tts("en", 0)) < 15
+
+
+def test_tradutor_com_defeito_cai_para_o_original():
+    eng, tr = _motor([ChannelCfg("p", "pt"), ChannelCfg("e", "en")], tr=FakeTranslator(fail=True))
+    x = np.concatenate([silencio(1), fala("en", 3), silencio(1)])
+    outs, _ = run_offline(eng, x, tail_s=6)
+    eng.stop()
+    rp = _regioes(outs["p"])
+    assert len(rp) == 1 and abs(_tom(outs["p"], *rp[0]) - TOM["en"]) < 15   # ouviu o original em inglês
+    assert eng.stats["mt_fail"] == 1 and eng.errors
+
+
+def test_voz_fixa_canal_mudo_e_forcar_original():
+    canais = [ChannelCfg("p", "pt", voice_mode="F"), ChannelCfg("m", "pt", mute=True),
+              ChannelCfg("o", "pt", force_original=True), ChannelCfg("v", "pt", voice_mode="M", voice_m=8)]
+    eng, tr = _motor(canais, cfg=EngineCfg(delay_s=2.0, early_s=1.0, extra_langs=["en"]))
+    x = np.concatenate([silencio(1), fala("en", 3), silencio(1)])
+    outs, _ = run_offline(eng, x, tail_s=6)
+    eng.stop()
+    assert abs(_tom(outs["p"], *_regioes(outs["p"])[0]) - _tom_tts("pt", 0)) < 15    # sempre feminina
+    assert np.all(outs["m"] == 0)                                                    # mudo
+    assert abs(_tom(outs["o"], *_regioes(outs["o"])[0]) - TOM["en"]) < 15            # original direto
+    assert _regioes(outs["o"])[0][0] < 1.5                                           # e quase sem atraso
+    assert abs(_tom(outs["v"], *_regioes(outs["v"])[0]) - _tom_tts("pt", 8)) < 15    # voz escolhida
+    assert len(tr.calls) == 1                                                        # traduziu uma vez só
+
+
+def test_fala_longa_sem_pausa_continua_no_mesmo_canal():
+    eng, tr = _motor([ChannelCfg("p", "pt"), ChannelCfg("e", "en")])
+    x = np.concatenate([silencio(1), fala("pt", 20), silencio(1)])
+    outs, _ = run_offline(eng, x, tail_s=8)
+    eng.stop()
+    rp = _regioes(outs["p"])
+    assert len(rp) == 1                               # original contínuo, sem buraco no corte forçado
+    assert abs((rp[0][1] - rp[0][0]) - 20.0) < 0.6
+    assert len(tr.calls) == 2                         # dois trechos traduzidos para o inglês
+
+
+def test_ruido_curto_nao_vira_traducao():
+    eng, tr = _motor([ChannelCfg("p", "pt"), ChannelCfg("e", "en")])
+    x = np.concatenate([silencio(1), fala("en", 0.15), silencio(2)])
+    outs, _ = run_offline(eng, x, tail_s=4)
+    eng.stop()
+    assert not tr.calls and not _regioes(outs["p"])
+
+
+def test_estado_para_a_tela():
+    eng, _ = _motor([ChannelCfg("p", "pt"), ChannelCfg("e", "en")])
+    x = np.concatenate([silencio(0.5), fala("pt", 2.5)])
+    for i in range(0, len(x), 960):
+        eng.feed(x[i:i + 960])
+        eng.wait_idle(5)
+    s = eng.snapshot()
+    eng.stop()
+    assert s["speaking"] and s["lang"] == "pt" and s["gender"] == "M"
+    por_id = {c["id"]: c for c in s["channels"]}
+    assert por_id["p"]["spoken"] is True and por_id["e"]["spoken"] is False
+
+
+def test_um_canal_so_considera_todos_os_idiomas_na_entrada():
+    eng, tr = _motor([ChannelCfg("p", "pt")])
+    assert "en" in eng.candidates and "es" in eng.candidates and len(eng.candidates) > 5
+    x = np.concatenate([silencio(1), fala("en", 3), silencio(1)])
+    outs, _ = run_offline(eng, x, tail_s=6)
+    eng.stop()
+    assert [(c[1], c[2]) for c in tr.calls] == [("en", "pt")]
