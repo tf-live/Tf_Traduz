@@ -161,6 +161,20 @@ A voz lê bem palavras e tropeça em algarismos. Antes e depois de escrever por 
 | 12,5% no 3º trimestre (voz F1) | “12 ossos a Sins of Sins Nutri do trimestre” | “12,5% no terceiro trimestre” |
 | $1,500 in sales | “won $500 in sales” | “$1,500 in sales” |
 
+## 27/12/2026 — bafinho (original por baixo da tradução)
+
+Medido no som que sai do canal, com um tom por idioma:
+
+| O que foi medido | Resultado |
+|---|---|
+| Volume pedido de −12, −18 e −30 dB | saiu −12,0, −18,0 e −30,0 dB |
+| Fala no idioma do próprio canal | idêntica com e sem bafinho |
+| Canal atrasado (tradução longa na frente) | a frase seguinte sai uma vez só; até a 0.1.3 ela era ouvida baixinho e depois de novo em volume normal |
+| Ligar, desligar, mudar volume e MUDO no ar | sem degrau no som; o bafinho entra e sai em 0,15 s |
+
+Com as vozes de verdade, homem falando inglês por baixo do português: o Whisper entendeu todas as palavras da
+tradução sem bafinho, com −18 dB e com −12 dB. Não foi testado com som de sala de verdade (eco, palmas, música).
+
 ## Falta medir
 
 - Tempo de ouvir, traduzir e falar no PC do evento (o rodapé do programa mostra esses três tempos).

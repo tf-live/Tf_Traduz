@@ -83,6 +83,16 @@ def test_tela_inicia_para_e_edita_canais(tmp_path, monkeypatch):
     w._start_stop()                                        # botão INICIAR
     roda(5, lambda: s.running)
     assert s.running and w.b_start.text().strip().endswith("PARAR")
+    # bafinho no ar, pelo botão e pelo volume do cartão: vale na hora e não reabre a saída (não corta o som)
+    pt = w.cards[cfg.channels[0].id]
+    saidas = dict(s.outs)
+    pt.bed_on.click()
+    pt.bed.setValue(-12)
+    app.processEvents()
+    assert abs(s.engine.channel(cfg.channels[0].id).bed_gain - 10 ** (-12 / 20)) < 1e-6
+    assert s.engine.channel(cfg.channels[1].id).bed_gain == 0.0
+    assert all(s.outs[k] is v for k, v in saidas.items())
+    assert (config.load().channels[0].bed_on, config.load().channels[0].bed_db) == (True, -12.0)     # e fica salvo
     falados = set()
     def olha():
         falados.update(c.title.text() for c in w.cards.values() if c._spoken)

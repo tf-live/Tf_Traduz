@@ -33,6 +33,8 @@ log = logging.getLogger("tf_traduz.engine")
 VAD_FILE = "silero_vad_v5.onnx"
 STT_DIR = "sherpa-onnx-whisper-turbo"
 TAGGER_DIR = "sherpa-onnx-ced-tiny-audio-tagging-2024-04-19"
+BAFINHO_DB = -18.0                   # base debaixo de voz: de 15 a 20 dB abaixo é o costume
+BAFINHO_FAIXA = (-40, 0)
 
 
 @dataclass
@@ -47,7 +49,8 @@ class ChannelCfg:
     voice_m: Optional[int] = None    # voz masculina escolhida (None = padrão do idioma)
     voice_f: Optional[int] = None
     force_original: bool = False
-    bed_db: Optional[float] = None   # original baixinho por baixo da tradução (None = desligado)
+    bed_on: bool = False             # bafinho: original baixinho por baixo da tradução, fazendo a base
+    bed_db: float = BAFINHO_DB       # volume do bafinho (0 dB = igual ao original em volume normal)
 
 
 @dataclass
@@ -183,7 +186,7 @@ class Engine:
                 ch.set_volume_db(c.volume_db)
                 ch.mute = c.mute
                 ch.force_original = c.force_original
-                ch.set_bed_db(c.bed_db)
+                ch.set_bed(c.bed_on, c.bed_db)
                 new.append(ch)
             self.channels = new
             self.ch_cfg = {c.id: c for c in cfgs}

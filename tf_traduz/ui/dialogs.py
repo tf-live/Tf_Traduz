@@ -98,29 +98,13 @@ class ChannelDialog(QDialog):
             form.addRow("Voz masculina" if g == "M" else "Voz feminina", w)
         self._fill_voices()
 
-        self.bed_on = QCheckBox("Deixar o original baixinho por baixo da tradução")
-        self.bed = QSlider(Qt.Horizontal)
-        self.bed.setRange(-36, -6)
-        self.bed.setValue(int(self.cfg.bed_db if self.cfg.bed_db is not None else -20))
-        self.bed_lbl = QLabel("")
-        self.bed_on.setChecked(self.cfg.bed_db is not None)
-        self.bed_on.toggled.connect(self._bed_sync)
-        self.bed.valueChanged.connect(self._bed_sync)
-        w = QWidget()
-        h = QHBoxLayout(w)
-        h.setContentsMargins(0, 0, 0, 0)
-        h.addWidget(self.bed, 1)
-        h.addWidget(self.bed_lbl)
-        form.addRow("", self.bed_on)
-        form.addRow("Nível do fundo", w)
-        self._bed_sync()
         lay.addLayout(form)
 
         self.aviso = QLabel("")
         self.aviso.setObjectName("small")
         self.aviso.setWordWrap(True)
         lay.addWidget(self.aviso)
-        self._lang_changed()
+        self._avisa()
 
         bb = QDialogButtonBox()
         ok = bb.addButton("Salvar", QDialogButtonBox.AcceptRole)
@@ -149,10 +133,15 @@ class ChannelDialog(QDialog):
 
     def _lang_changed(self) -> None:
         code = self.lang.currentData()
-        self.cfg.voice_m = None
-        self.cfg.voice_f = None
+        if code != self.cfg.lang:            # voz é do idioma: trocou o idioma, volta para a voz padrão dele
+            self.cfg.lang = code
+            self.cfg.voice_m = None
+            self.cfg.voice_f = None
         self._fill_voices()
-        l = LANGS[code]
+        self._avisa()
+
+    def _avisa(self) -> None:
+        l = LANGS[self.lang.currentData()]
         notas = []
         if l.tts == "kokoro":
             notas.append("O mandarim usa um pacote de vozes à parte (350 MB), baixado na próxima partida.")
@@ -163,11 +152,6 @@ class ChannelDialog(QDialog):
     def _dev_changed(self) -> None:
         d = self._devs.get(self.dev.currentData() or "")
         _fill(self.ch, out_channel_options(d.n_out if d else 2), self.cfg.out_ch)
-
-    def _bed_sync(self) -> None:
-        on = self.bed_on.isChecked()
-        self.bed.setEnabled(on)
-        self.bed_lbl.setText(f"{self.bed.value()} dB" if on else "desligado")
 
     def _ouvir(self, g: str) -> None:
         if self._play is None:
@@ -185,7 +169,6 @@ class ChannelDialog(QDialog):
         vm, vf = self.vm.currentData(), self.vf.currentData()
         c.voice_m = None if vm == voz_padrao(c.lang, "M") else vm
         c.voice_f = None if vf == voz_padrao(c.lang, "F") else vf
-        c.bed_db = float(self.bed.value()) if self.bed_on.isChecked() else None
         self.accept()
 
     def _remove(self) -> None:

@@ -43,6 +43,7 @@ o motor para a placa e guarda o resultado. Nas vezes seguintes é rápido. Faça
   - luz **“Recebendo o Original”** com um medidor pequeno: prova de que o sinal chega ao tradutor;
   - etiqueta do que o canal está tocando: **ORIGINAL**, **TRADUZINDO**, **PREPARANDO** ou **EM SILÊNCIO**;
   - **Saída** (linha do VAC ou interface de áudio) e os canais dela, medidor, volume e **MUDO**;
+  - **BAFINHO** e o volume dele: o original baixinho por baixo da tradução (veja abaixo);
   - **FORÇAR ORIGINAL**: botão de pânico, passa o original direto até você soltar;
   - o último texto falado e o atraso do canal.
 - **+ Adicionar idioma**: abre o cadastro (idioma, saída, vozes). O lápis edita e o ✕ remove.
@@ -105,6 +106,19 @@ usar o mesmo cabo ao mesmo tempo.
 - **Se a tradução travar**, o canal toca o original daquele trecho em vez de ficar mudo.
 - **Um canal só**: sem saber o que pode ser falado, o programa considera todos os idiomas da lista. Marque nos
   Ajustes os idiomas que podem aparecer no evento; quanto menos opções, mais certeira a detecção.
+
+## Bafinho: o original por baixo da tradução
+
+Quando o produtor pedir a voz original fazendo a base, aperte **BAFINHO** no cartão do idioma. Cada idioma tem o seu
+botão e o seu volume, e tudo pode ser mexido no ar, sem estalo e sem cortar o som.
+
+- **Volume**: de −40 a 0 dB, medido em relação ao original em volume normal. Vem em −18 dB; para base debaixo de voz o
+  costume é de 15 a 20 dB abaixo. Dá para acertar o volume antes de ligar, e desligar não perde o ajuste.
+- **O que toca**: o original inteiro, com o mesmo atraso dos canais, inclusive o som da sala entre as falas (palmas,
+  risos, música).
+- **Quando ele se cala sozinho**: nas falas que este canal já toca em volume normal, por estarem no idioma dele. Assim
+  a mesma frase nunca é ouvida duas vezes.
+- O volume do canal e o MUDO valem para tudo, bafinho incluído. O **FORÇAR ORIGINAL** passa por cima dele.
 
 ## Português do Brasil
 

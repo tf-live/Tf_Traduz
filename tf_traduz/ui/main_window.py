@@ -232,7 +232,8 @@ class MainWindow(QMainWindow):
             self._remove_channel(cid, ask=False)
             return
         i = self.cfg.channels.index(cur)
-        d.cfg.volume_db, d.cfg.mute, d.cfg.force_original = cur.volume_db, cur.mute, cur.force_original
+        for campo in ("volume_db", "mute", "force_original", "bed_on", "bed_db"):     # ajustes que moram no cartão
+            setattr(d.cfg, campo, getattr(cur, campo))
         self.cfg.channels[i] = d.cfg
         self._after_structure_change()
 

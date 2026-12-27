@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from .engine import ChannelCfg, EngineCfg
+from .engine import BAFINHO_DB, BAFINHO_FAIXA, ChannelCfg, EngineCfg
 from .langs import LANGS
 from .paths import config_path
 from .segmenter import SegCfg
@@ -62,6 +62,10 @@ def load(path: Optional[Path] = None) -> AppConfig:
         chans = []
         for c in d.pop("channels", []):
             if c.get("lang") in LANGS:
+                # até a 0.1.3 o fundo era um campo só: bed_db vazio queria dizer desligado
+                c.setdefault("bed_on", c.get("bed_db") is not None)
+                db = c.get("bed_db")
+                c["bed_db"] = float(min(BAFINHO_FAIXA[1], max(BAFINHO_FAIXA[0], BAFINHO_DB if db is None else db)))
                 known = {k: v for k, v in c.items() if k in ChannelCfg.__dataclass_fields__}
                 chans.append(ChannelCfg(**known))
         known = {k: v for k, v in d.items() if k in AppConfig.__dataclass_fields__}

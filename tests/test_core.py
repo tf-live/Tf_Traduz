@@ -131,7 +131,9 @@ def test_canal_forcar_original_e_mudo():
     y = ch.render(4800)
     assert np.allclose(y, 0.25) and ch.mode_now == "original"
     ch.mute = True
-    assert np.all(ch.render(4800) == 0)
+    y = ch.render(4800)
+    assert np.all(y[480:] == 0) and np.all(np.diff(y[:480]) <= 1e-6)      # cala em 10 ms, descendo sem degrau
+    assert np.all(ch.render(4800) == 0) and ch.level == 0.0
 
 
 def test_tom_da_voz_separa_homem_de_mulher():

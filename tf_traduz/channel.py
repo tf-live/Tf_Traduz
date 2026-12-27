@@ -9,6 +9,11 @@ Cada trecho de fala vira um item na fila do canal, sempre na ordem em que foi fa
 
 A fila garante que nada encavala: um item só começa quando o anterior terminou. Quando o canal
 está adiantado, ele espera o atraso alvo; quando está atrasado, come as pausas para alcançar.
+
+Bafinho: o original contínuo, baixinho, por baixo da tradução, fazendo a base. Sai com o mesmo atraso
+dos canais, liga, desliga e muda de volume sem estalo. Ele se cala nas falas que este canal vai tocar em
+volume normal: sem isso, com o canal atrasado, a mesma frase seria ouvida duas vezes, primeiro baixinho
+e depois alta.
 """
 from __future__ import annotations
 
@@ -24,6 +29,9 @@ from .dsp import SR, from_db, soft_limit
 from .ring import Ring
 
 FADE = int(SR * 0.006)
+FADE_VOLUME = int(SR * 0.01)        # volume e mudo: curto o bastante para parecer na hora, sem estalo
+FADE_BAFO = int(SR * 0.15)          # entrada e saída suaves do bafinho
+MAPA = 32                           # quantos trechos recentes o canal lembra (o atraso máximo é de 8 s)
 
 
 @dataclass
@@ -58,7 +66,7 @@ class ChannelOut:
         self.gain = 1.0
         self.mute = False
         self.force_original = False     # botão de pânico: passa o original direto
-        self.bed_gain = 0.0             # original baixinho por baixo da tradução (0 = desligado)
+        self.bed_gain = 0.0             # bafinho: original baixinho por baixo da tradução (0 = desligado)
         # estado
         self.items: deque[Item] = deque()
         self._lock = threading.Lock()
@@ -69,6 +77,10 @@ class ChannelOut:
         self._last_pass_end = -1
         self._bypass_pos: Optional[int] = None
         self._bed_pos: Optional[int] = None
+        self._bed_g = 0.0               # volume do bafinho neste instante (anda até bed_gain aos poucos)
+        self._bed_ref = 0.0             # tamanho da mudança em curso: qualquer uma leva no máximo 0,15 s
+        self._g: Optional[float] = None  # volume do canal neste instante (idem, para não estalar)
+        self._mapa: deque[list] = deque(maxlen=MAPA)   # [trecho, início, fim, este canal toca o original dele?]
         # para a tela
         self.level = 0.0
         self.mode_now = "livre"         # livre | original | traducao | aguardando
@@ -83,6 +95,12 @@ class ChannelOut:
     def add(self, item: Item) -> None:
         with self._lock:
             self.items.append(item)
+            self._mapa.append([item.seg_id, item.onset, item.end, item.kind in ("pass", "wait")])
+
+    def _marca(self, seg_id: int, toca_original: bool) -> None:
+        for m in self._mapa:
+            if m[0] == seg_id:
+                m[3] = toca_original
 
     def _find(self, seg_id: int) -> Optional[Item]:
         for it in self.items:
@@ -105,12 +123,16 @@ class ChannelOut:
                 return                      # já está tocando o original; não dá para "destocar"
             it.kind = kind
             it.t_decided = time.time()
+            self._marca(seg_id, kind in ("pass", "wait"))
 
     def set_end(self, seg_id: int, end: int) -> None:
         with self._lock:
             for it in self.items:           # pode haver dois itens do mesmo trecho (original + tradução)
                 if it.seg_id == seg_id:
                     it.end = end
+            for m in self._mapa:
+                if m[0] == seg_id:
+                    m[2] = end
 
     def set_tts(self, seg_id: int, audio: np.ndarray, text: str) -> None:
         with self._lock:
@@ -130,6 +152,7 @@ class ChannelOut:
                     it.kind = "skip" if it.extra else "pass"
                     it.fallback = True
                     self.n_fallback += 1
+                    self._marca(seg_id, True)
                     return
 
     def drop(self, seg_id: int) -> bool:
@@ -159,6 +182,9 @@ class ChannelOut:
             self._tipo_som = ""
             self._bypass_pos = None
             self._bed_pos = None
+            self._bed_g = 0.0
+            self._g = None
+            self._mapa.clear()
 
     def backlog_s(self) -> float:
         """Quanto o canal está atrás do ao vivo (s)."""
@@ -203,10 +229,34 @@ class ChannelOut:
         w = self.ring.write_pos
         pos = getattr(self, attr)
         target = w - delay - n
-        if pos is None or abs(pos - target) > int(0.12 * SR):
+        if pos is None:
             pos = target
         out = self.ring.read(pos, n)
+        if abs(pos - target) > int(0.12 * SR):       # relógios derivaram: passa para o ponto certo cruzando os dois
+            r = np.linspace(0.0, 1.0, n, dtype=np.float32)
+            out = out * (1.0 - r) + self.ring.read(target, n) * r
+            pos = target
         setattr(self, attr, pos + n)
+        return out
+
+    def _bafinho(self, out: np.ndarray, n: int, passando: bool) -> np.ndarray:
+        """Soma o original baixinho. Chamado com a mixagem do canal pronta, antes do volume."""
+        alvo = self.bed_gain
+        if alvo > 0.0:
+            p = self._bed_pos if self._bed_pos is not None else self.ring.write_pos - self.delay - n
+            fim = p + n + FADE_BAFO                  # olha um pouco à frente: chega calado ao começo da fala
+            with self._lock:
+                cala = passando or any(toca and ini < fim and (f is None or f > p) for _, ini, f, toca in self._mapa)
+            if cala:
+                alvo = 0.0
+        if alvo <= 0.0 and self._bed_g <= 0.0:
+            self._bed_pos = None
+            return out
+        passo = max(self._bed_ref, 1e-4) * n / FADE_BAFO
+        g = self._bed_g + float(np.clip(alvo - self._bed_g, -passo, passo))
+        env = np.linspace(self._bed_g, g, n, endpoint=False, dtype=np.float32)
+        out = out + env * self._continuous("_bed_pos", n, self.delay)
+        self._bed_g = g if g > 1e-6 else 0.0
         return out
 
     def render(self, n: int) -> np.ndarray:
@@ -216,6 +266,7 @@ class ChannelOut:
                 self.items.clear()
                 self._gap_left = 0
             out = self._continuous("_bypass_pos", n, int(0.15 * SR))
+            self._bed_pos, self._bed_g = None, 0.0
             self.mode_now = "original"
             self._opos += n
             return self._finish(out)
@@ -309,10 +360,7 @@ class ChannelOut:
                         self._terminou("traducao", filled)
                     continue
                 self.items.popleft()                # tipo desconhecido: descarta
-        if self.bed_gain > 0.0 and not passing:
-            out = out + self.bed_gain * self._continuous("_bed_pos", n, self.delay)
-        else:
-            self._bed_pos = None
+        out = self._bafinho(out, n, passing)
         self.mode_now = mode
         self._opos += n
         return self._finish(out)
@@ -335,11 +383,19 @@ class ChannelOut:
         return True
 
     def _finish(self, out: np.ndarray) -> np.ndarray:
-        if self.mute:
+        alvo = 0.0 if self.mute else self.gain
+        antes = alvo if self._g is None else self._g
+        self._g = alvo
+        if antes == 0.0 and alvo == 0.0:
             self.level = 0.0
             return np.zeros(len(out), dtype=np.float32)
-        if self.gain != 1.0:
-            out = out * np.float32(self.gain)
+        if antes != alvo:                   # mexeu no volume ou no mudo: anda até o novo valor em 10 ms
+            env = np.full(len(out), alvo, dtype=np.float32)
+            m = min(len(out), FADE_VOLUME)
+            env[:m] = np.linspace(antes, alvo, m, endpoint=False, dtype=np.float32)
+            out = out * env
+        elif alvo != 1.0:
+            out = out * np.float32(alvo)
         out = soft_limit(out)
         self.level = float(np.max(np.abs(out))) if len(out) else 0.0
         return out.astype(np.float32, copy=False)
@@ -348,5 +404,8 @@ class ChannelOut:
     def set_volume_db(self, v: float) -> None:
         self.gain = from_db(v)
 
-    def set_bed_db(self, v: Optional[float]) -> None:
-        self.bed_gain = 0.0 if v is None or v <= -60 else from_db(v)
+    def set_bed(self, ligado: bool, db: float) -> None:
+        """Bafinho: liga/desliga e volume em dB, medido em relação ao original em volume normal."""
+        novo = from_db(db) if ligado else 0.0
+        self._bed_ref = max(novo, self.bed_gain, self._bed_g)
+        self.bed_gain = novo

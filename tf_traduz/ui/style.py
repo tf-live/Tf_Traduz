@@ -46,11 +46,15 @@ QPushButton#icon {{ padding: 3px 7px; border: none; background: transparent; col
 QPushButton#icon:hover {{ color: {TEXT}; background: #262b34; }}
 QPushButton#toggle:checked {{ background: {AMBER}; color: #2b1a00; border-color: {AMBER}; }}
 QPushButton#mute:checked {{ background: {RED}; color: white; border-color: {RED}; }}
+QPushButton#mute, QPushButton#bafo {{ padding: 6px 4px; }}
+QPushButton#bafo:checked {{ background: {ACCENT}; color: #06262b; border-color: {ACCENT}; }}
 QPushButton#add {{ border: 2px dashed #3a414d; background: transparent; color: {MUTED}; font-size: 15px; border-radius: 10px; }}
 QPushButton#add:hover {{ border-color: {ACCENT}; color: {ACCENT}; }}
 QSlider::groove:horizontal {{ height: 4px; background: #2b303a; border-radius: 2px; }}
 QSlider::handle:horizontal {{ width: 14px; height: 14px; margin: -6px 0; border-radius: 7px; background: {TEXT}; }}
 QSlider::sub-page:horizontal {{ background: {ACCENT}; border-radius: 2px; }}
+QSlider[apagado="true"]::sub-page:horizontal {{ background: {OFF}; }}
+QSlider[apagado="true"]::handle:horizontal {{ background: {MUTED}; }}
 QProgressBar {{ background: #12151a; border: 1px solid {BORDER}; border-radius: 6px; text-align: center; height: 18px; }}
 QProgressBar::chunk {{ background: {ACCENT}; border-radius: 5px; }}
 QCheckBox::indicator {{ width: 16px; height: 16px; }}

@@ -10,12 +10,13 @@ from PySide6.QtWidgets import (QComboBox, QFileDialog, QFrame, QHBoxLayout, QLab
 
 from .. import audio_io
 from ..config import AppConfig
-from ..engine import ChannelCfg
+from ..engine import BAFINHO_FAIXA, ChannelCfg
 from ..langs import LANGS, nome
 from . import style
 from .widgets import Badge, LedLabel, Meter, elide
 
 CARD_W = 268
+BOTAO_W = 82            # MUDO e BAFINHO com a mesma largura: os dois volumes ficam alinhados
 
 
 def _combo_devices(combo: QComboBox, devs: list, atual: str, vazio: str) -> None:
@@ -229,7 +230,7 @@ class ChannelCard(QFrame):
         top.addWidget(self.title, 1)
         b_edit = QPushButton("✎")
         b_edit.setObjectName("icon")
-        b_edit.setToolTip("Editar este idioma (voz, saída, original de fundo)")
+        b_edit.setToolTip("Editar este idioma (voz e saída)")
         b_edit.clicked.connect(lambda: self.edit.emit(self.cfg.id))
         top.addWidget(b_edit)
         b_del = QPushButton("✕")
@@ -279,9 +280,31 @@ class ChannelCard(QFrame):
         self.mute = QPushButton("MUDO")
         self.mute.setObjectName("mute")
         self.mute.setCheckable(True)
+        self.mute.setFixedWidth(BOTAO_W)
         self.mute.toggled.connect(self._mute_changed)
         vrow.addWidget(self.mute)
         lay.addLayout(vrow)
+
+        brow = QHBoxLayout()
+        self.bed = QSlider(Qt.Horizontal)
+        self.bed.setRange(*BAFINHO_FAIXA)
+        self.bed.setToolTip("Volume do bafinho. 0 dB é o original em volume normal.")
+        self.bed.valueChanged.connect(self._bed_changed)
+        brow.addWidget(self.bed, 1)
+        self.bed_lbl = QLabel("")
+        self.bed_lbl.setObjectName("small")
+        self.bed_lbl.setFixedWidth(44)
+        self.bed_lbl.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        brow.addWidget(self.bed_lbl)
+        self.bed_on = QPushButton("BAFINHO")
+        self.bed_on.setObjectName("bafo")
+        self.bed_on.setCheckable(True)
+        self.bed_on.setFixedWidth(BOTAO_W)
+        self.bed_on.setToolTip("Deixa o original baixinho por baixo da tradução, fazendo a base.\n"
+                               "Liga, desliga e muda de volume no ar, sem estalo.")
+        self.bed_on.toggled.connect(self._bed_toggled)
+        brow.addWidget(self.bed_on)
+        lay.addLayout(brow)
 
         self.force = QPushButton("FORÇAR ORIGINAL")
         self.force.setObjectName("toggle")
@@ -310,15 +333,16 @@ class ChannelCard(QFrame):
         lang = LANGS.get(self.cfg.lang)
         self.pill.setText(lang.sigla if lang else "??")
         self.title.setText(lang.nome if lang else self.cfg.lang)
-        for w, v in ((self.vol, int(round(self.cfg.volume_db))),):
+        for w, v in ((self.vol, self.cfg.volume_db), (self.bed, self.cfg.bed_db)):
             w.blockSignals(True)
-            w.setValue(v)
+            w.setValue(int(round(v)))
             w.blockSignals(False)
         self.vol_lbl.setText(f"{int(round(self.cfg.volume_db)):+d} dB")
-        for b, v in ((self.mute, self.cfg.mute), (self.force, self.cfg.force_original)):
+        for b, v in ((self.mute, self.cfg.mute), (self.force, self.cfg.force_original), (self.bed_on, self.cfg.bed_on)):
             b.blockSignals(True)
             b.setChecked(bool(v))
             b.blockSignals(False)
+        self._bed_visual()
 
     def reload_devices(self, devs: list) -> None:
         self._devs = {d.label: d for d in devs}
@@ -346,6 +370,22 @@ class ChannelCard(QFrame):
 
     def _mute_changed(self, on: bool) -> None:
         self.cfg.mute = bool(on)
+        self.changed.emit(self.cfg.id)
+
+    def _bed_visual(self) -> None:
+        self.bed_lbl.setText(f"{self.bed.value()} dB")
+        self.bed.setProperty("apagado", "false" if self.cfg.bed_on else "true")
+        self.bed.style().unpolish(self.bed)
+        self.bed.style().polish(self.bed)
+
+    def _bed_changed(self, v: int) -> None:
+        self.cfg.bed_db = float(v)           # dá para acertar o volume antes de ligar
+        self.bed_lbl.setText(f"{v} dB")
+        self.changed.emit(self.cfg.id)
+
+    def _bed_toggled(self, on: bool) -> None:
+        self.cfg.bed_on = bool(on)
+        self._bed_visual()
         self.changed.emit(self.cfg.id)
 
     def _force_changed(self, on: bool) -> None:
