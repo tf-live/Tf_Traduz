@@ -129,15 +129,18 @@ As vozes de Português, Inglês, Espanhol e Chinês passaram pela conferência a
 ([docs/MEDICOES.md](docs/MEDICOES.md)). As outras existem no modelo, mas ainda não foram conferidas: ouça antes
 de usar em evento.
 
-## O que ainda não foi testado
+## O que já foi testado e o que falta
 
-Este build foi conferido por testes automáticos (lógica dos canais, reconhecimento, voz, tradução e o
-executável abrindo no Windows do GitHub). **Ainda não foi testado**:
+Testado a cada montagem, por programa: a lógica dos canais, o reconhecimento, a tradução para o português do Brasil,
+as vozes e o executável rodando no Windows do GitHub, onde ele toca e grava num cabo de áudio virtual (VB-CABLE).
 
-- com placas e cabos de verdade (VAC, XR18, interfaces);
-- com placa NVIDIA (o GitHub não tem placa de vídeo);
-- em evento real, com sala, ruído, música e gente falando junto;
-- a naturalidade e o sotaque das vozes: isso só o ouvido decide.
+**Ainda não foi testado**:
+
+- com o Virtual Audio Cable (VAC) e com a XR18 ou outra interface;
+- com placa de vídeo (o GitHub não tem);
+- o atraso real no seu PC, com o vMix rodando junto;
+- com vozes reais e em evento, com sala, ruído, música e gente falando junto;
+- se as vozes agradam: isso só o ouvido decide.
 
 Se algo der errado, o botão **logs** no rodapé abre a pasta com os arquivos para enviar.
 
