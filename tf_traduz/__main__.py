@@ -26,13 +26,18 @@ def main(argv=None) -> int:
     p.add_argument("--tempo-real", action="store_true", help="roda no ritmo do relógio (mostra o atraso real)")
     p.add_argument("--modelos", default="", help="pasta dos modelos (padrão: pasta de dados do programa)")
     p.add_argument("--tela-teste", default="", help="abre a tela, grava uma foto dela neste arquivo e fecha")
+    p.add_argument("--cabos", action="store_true", help="prova com cabos virtuais (dispositivos de verdade)")
+    p.add_argument("--cabo-a", default="", help="cabo do Original: nome, ou 'nome para tocar|nome para gravar'")
+    p.add_argument("--cabo-b", default="", help="cabo do Português (opcional; com B e C a prova usa os três)")
+    p.add_argument("--cabo-c", default="", help="cabo do Inglês (opcional)")
+    p.add_argument("--cabos-modo", default="logica", choices=["logica", "real"])
     a = p.parse_args(argv)
 
     if a.version:
         from . import __version__
         print(__version__)
         return 0
-    if a.dispositivos or a.baixar or a.selftest or a.e2e or a.arquivo:
+    if a.dispositivos or a.baixar or a.selftest or a.e2e or a.arquivo or a.cabos:
         from . import selftest
         return selftest.run(a)
     from .app import run_gui

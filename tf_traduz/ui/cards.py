@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import time
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QSlider,
@@ -190,7 +191,9 @@ class OriginalCard(QFrame):
     def tick(self, snap: dict, dt: float) -> None:
         lvl = snap.get("in_level", 0.0) if snap.get("running") else 0.0
         self.meter.feed(lvl, dt)
-        tem_sinal = lvl > 0.003
+        if lvl > 0.003:                       # a luz segura 1,2 s para não piscar nas pausas entre palavras
+            self._sinal_ate = time.monotonic() + 1.2
+        tem_sinal = bool(snap.get("running")) and time.monotonic() < getattr(self, "_sinal_ate", 0.0)
         self.sinal.set_on(tem_sinal, "com sinal" if tem_sinal else "sem sinal")
         lang = snap.get("lang")
         self.lang.setText(nome(lang).upper() if lang else "—")
@@ -353,7 +356,9 @@ class ChannelCard(QFrame):
         running = bool(snap.get("running"))
         in_lvl = snap.get("in_level", 0.0) if running else 0.0
         self.feed_meter.feed(in_lvl, dt)
-        self.feed.set_on(running and in_lvl > 0.003)
+        if in_lvl > 0.003:
+            self._sinal_ate = time.monotonic() + 1.2
+        self.feed.set_on(running and time.monotonic() < getattr(self, "_sinal_ate", 0.0))
         spoken = bool(running and ch and ch.get("spoken"))
         self.spoken.set_on(spoken)
         if spoken != self._spoken:

@@ -134,7 +134,8 @@ def _translator(md: Path, pref: str):
     from .session import Session
     s = Session(AppConfig(mt_pref=pref), md)
     tr = s._start_translator()
-    return tr, s.mt_note
+    placa = f"({tr.gpu_name}) " if getattr(tr, "gpu_name", "") else ""
+    return tr, f"{placa}· {tr.ms_frase:.0f} ms por frase curta · {s.mt_note}".rstrip(" ·")
 
 
 def _engine(md: Path, langs: list[str], extras: list[str], tr) -> Engine:
@@ -407,6 +408,13 @@ def run(a) -> int:
             _ensure(md, langs, a.tradutor)
             print("Modelos prontos em", md)
             return 0
+        if a.cabos:
+            from . import cabos
+            if not a.cabo_a:
+                print("Diga o cabo: --cabo-a \"Line 1\" (e, para a prova completa, --cabo-b e --cabo-c).")
+                return 2
+            specs = [s for s in (a.cabo_a, a.cabo_b, a.cabo_c) if s]
+            return cabos.prova(out, specs if len(specs) == 3 else specs[:1], a.cabos_modo, md, a.tradutor)
         if a.selftest:
             return selftest(md, out, a.tradutor)
         if a.e2e:

@@ -106,6 +106,10 @@ class Tts:
 class FakeTts:
     """Voz falsa para testes: um tom por idioma/gênero, com a duração proporcional ao texto."""
 
+    @staticmethod
+    def tom(lang_code: str, sid: int) -> float:
+        return 200.0 + 40.0 * (sum(map(ord, lang_code)) % 7) + sid
+
     def ready_for(self, lang_code: str) -> bool:
         return True
 
@@ -113,5 +117,5 @@ class FakeTts:
         dur = max(0.3, 0.06 * len(texto) / max(speed, 0.1))
         sr = 24000
         t = np.arange(int(dur * sr)) / sr
-        f = 200.0 + 40.0 * (sum(map(ord, lang_code)) % 7) + sid
+        f = self.tom(lang_code, sid)
         return (0.2 * np.sin(2 * np.pi * f * t)).astype(np.float32), sr

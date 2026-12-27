@@ -9,9 +9,9 @@ from tf_traduz.offline import run_offline
 from tf_traduz.tts import FakeTts
 
 
-def _motor(canais, tr=None, cfg=None):
+def _motor(canais, tr=None, cfg=None, tts=None):
     tr = tr or FakeTranslator()
-    eng = Engine(cfg or EngineCfg(delay_s=2.0, early_s=1.0), None, translator=tr, stt=FakeStt(), tts=FakeTts(),
+    eng = Engine(cfg or EngineCfg(delay_s=2.0, early_s=1.0), None, translator=tr, stt=FakeStt(), tts=tts or FakeTts(),
                  gender=FakeGender(), frame_fn=vad_energia)
     eng.set_channels(canais)
     eng.load()
@@ -145,3 +145,129 @@ def test_um_canal_so_considera_todos_os_idiomas_na_entrada():
     outs, _ = run_offline(eng, x, tail_s=6)
     eng.stop()
     assert [(c[1], c[2]) for c in tr.calls] == [("en", "pt")]
+
+
+def _alimenta(eng, x):
+    for i in range(0, len(x), 960):
+        eng.feed(x[i:i + 960])
+        eng.wait_idle(5)
+
+
+def test_luz_do_idioma_apaga_ate_decidir_depois_de_uma_pausa():
+    eng, _ = _motor([ChannelCfg("p", "pt"), ChannelCfg("e", "en")])
+    _alimenta(eng, np.concatenate([silencio(0.5), fala("pt", 2.5), silencio(3.0), fala("en", 0.7)]))
+    s = eng.snapshot()
+    assert s["speaking"] and s["lang"] is None          # voltou a falar: ainda não sabe, não mostra o idioma antigo
+    assert not any(c["spoken"] for c in s["channels"])
+    _alimenta(eng, fala("en", 1.0))
+    s = eng.snapshot()
+    assert s["lang"] == "en"
+    # pausa curta entre duas frases do mesmo idioma: a luz continua acesa
+    _alimenta(eng, np.concatenate([fala("en", 0.5), silencio(0.6), fala("en", 0.7)]))
+    s = eng.snapshot()
+    eng.stop()
+    assert s["speaking"] and s["lang"] == "en"
+
+
+class _TtsEspiao(FakeTts):
+    def __init__(self):
+        self.speeds = []
+
+    def synth(self, texto, lang_code, sid, speed=1.0):
+        self.speeds.append(round(float(speed), 2))
+        return super().synth(texto, lang_code, sid, speed)
+
+
+class _TradutorFalador(FakeTranslator):
+    """Devolve sempre um texto com n letras (a voz de mentira dura 0,06 s por letra)."""
+
+    def __init__(self, n):
+        super().__init__()
+        self.n = n
+
+    def translate(self, texto, src, tgt, timeout=20.0):
+        self.calls.append((texto, src, tgt))
+        return "x" * self.n
+
+
+def test_frase_longa_sozinha_nao_acelera_a_voz():
+    tts = _TtsEspiao()
+    eng, _ = _motor([ChannelCfg("p", "pt")], tts=tts, cfg=EngineCfg(delay_s=2.0, early_s=1.0, extra_langs=["en"]))
+    run_offline(eng, np.concatenate([silencio(0.5), fala("en", 6.5), silencio(1.0)]))
+    eng.stop()
+    assert tts.speeds == [1.0]
+
+
+def test_fila_grande_acelera_a_voz_e_fila_enorme_descarta():
+    fala3 = np.concatenate([silencio(0.5)] + [np.concatenate([fala("en", 2.0), silencio(0.6)]) for _ in range(3)])
+    tts = _TtsEspiao()
+    eng, _ = _motor([ChannelCfg("p", "pt")], tr=_TradutorFalador(100), tts=tts,
+                    cfg=EngineCfg(delay_s=2.0, early_s=1.0, extra_langs=["en"]))
+    run_offline(eng, fala3)
+    eng.stop()
+    assert tts.speeds[:2] == [1.0, 1.0] and 1.05 < tts.speeds[2] <= 1.3      # só a terceira encontra fila
+    assert eng.stats["dropped"] == 0
+
+    tts = _TtsEspiao()
+    eng, _ = _motor([ChannelCfg("p", "pt")], tr=_TradutorFalador(300), tts=tts,
+                    cfg=EngineCfg(delay_s=2.0, early_s=1.0, extra_langs=["en"], max_lag_s=8.0))
+    outs, _ = run_offline(eng, fala3)
+    ch = eng.channel("p")
+    eng.stop()
+    assert eng.stats["dropped"] == 2 and len(tts.speeds) == 1                 # a 2ª e a 3ª desistiram
+    assert ch.n_tts == 1 and not ch.items                                      # nada ficou preso na fila
+    assert len(_regioes(outs["p"])) == 1
+
+
+def test_traducao_emendada_que_falha_nao_repete_o_original():
+    from tf_traduz.channel import ChannelOut, Item
+    from tf_traduz.ring import Ring
+    ring = Ring(30.0, SR)
+    ring.write(fala("pt", 4.0))
+    ch = ChannelOut("p", "pt", ring, delay_s=1.0)
+    ch.add(Item(seg_id=1, onset=0, end=2 * SR, kind="pass"))
+    ch.render(SR)                                   # o original começou a tocar
+    ch.append_translation_after(1)                  # ...mas o trecho era de outro idioma
+    ch.fallback(1)                                  # ...e a tradução falhou
+    y = np.concatenate([ch.render(SR) for _ in range(4)])
+    assert ch.n_pass == 1 and not ch.items
+    assert float(np.max(np.abs(y[int(1.1 * SR):]))) < 1e-3      # tocou 2 s do original uma vez só
+    ch.add(Item(seg_id=2, onset=2 * SR, end=4 * SR, kind="pass"))
+    ch.render(SR)
+    ch.append_translation_after(2)
+    assert ch.drop(2) and [it.kind for it in ch.items] == ["pass", "skip"]
+
+
+def test_escuta_do_idioma_nao_e_repetida_sem_necessidade():
+    # fala longa, cortada à força em pedaços: o idioma é ouvido uma vez só, os pedaços seguintes herdam
+    eng, _ = _motor([ChannelCfg("p", "pt"), ChannelCfg("e", "en")])
+    run_offline(eng, np.concatenate([silencio(0.5), fala("pt", 20.0), silencio(1.0)]))
+    eng.stop()
+    assert eng.stt.calls.count("lid") == 1 and eng.stt.calls.count("final") >= 2
+    # máquina ocupada: quando chega a vez de ouvir o idioma a frase já acabou -> pula, a transcrição resolve
+    eng, _ = _motor([ChannelCfg("p", "pt"), ChannelCfg("e", "en")])
+    _alimenta(eng, np.concatenate([silencio(0.5), fala("en", 0.9)]))
+    seg = eng._segs[eng.segmenter.open_id]
+    _alimenta(eng, np.concatenate([fala("en", 1.5), silencio(1.0)]))
+    antes = list(eng.stt.calls)
+    eng._do_lid(seg)
+    assert eng.stt.calls == antes and seg.lang == "en"
+    eng.stop()
+
+
+def test_respiro_entre_o_original_e_a_voz_da_traducao():
+    from tf_traduz.channel import ChannelOut, Item
+    from tf_traduz.ring import Ring
+    ring = Ring(30.0, SR)
+    ring.write(fala("pt", 3.0))
+    ch = ChannelOut("p", "pt", ring, delay_s=0.5)
+    ch.add(Item(seg_id=1, onset=0, end=2 * SR, kind="pass"))
+    ch.add(Item(seg_id=2, onset=2 * SR, end=3 * SR, kind="tts", audio=fala("en", 1.0)))    # tradução já pronta
+    y = np.concatenate([ch.render(960) for _ in range(250)])
+    regs = _regioes(y, gap=0.1)
+    assert len(regs) == 2 and abs((regs[1][0] - regs[0][1]) - 0.30) < 0.03
+    # entre dois originais seguidos não entra respiro a mais
+    ch.add(Item(seg_id=3, onset=0, end=SR, kind="pass"))
+    ch.add(Item(seg_id=4, onset=SR, end=2 * SR, kind="pass"))
+    y = np.concatenate([ch.render(960) for _ in range(150)])
+    assert len(_regioes(y, gap=0.1)) == 1

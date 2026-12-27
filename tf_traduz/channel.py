@@ -40,6 +40,7 @@ class Item:
     text: str = ""
     t_decided: float = 0.0
     fade_in: bool = False
+    extra: bool = False             # tradução emendada depois do original (o original deste trecho já tocou aqui)
 
 
 class ChannelOut:
@@ -51,6 +52,7 @@ class ChannelOut:
         self.delay = int(delay_s * SR)
         self.timeout = int(timeout_s * SR)
         self.gap = int(gap_s * SR)
+        self.gap_voz = int(0.30 * SR)   # respiro entre o fim do original e uma tradução (troca de voz)
         self.guard = int(0.03 * SR)
         # ajustes do usuário
         self.gain = 1.0
@@ -118,21 +120,31 @@ class ChannelOut:
                     return
 
     def fallback(self, seg_id: int) -> None:
-        """A tradução falhou: toca o original desse trecho."""
+        """A tradução falhou: toca o original desse trecho (se ele já tocou aqui, só desiste)."""
         with self._lock:
             for it in self.items:
                 if it.seg_id == seg_id and it.kind == "pending":
-                    it.kind = "pass"
+                    it.kind = "skip" if it.extra else "pass"
                     it.fallback = True
                     self.n_fallback += 1
                     return
+
+    def drop(self, seg_id: int) -> bool:
+        """Desiste da tradução deste trecho (canal atrasado demais). Devolve se havia algo a descartar."""
+        with self._lock:
+            for it in self.items:
+                if it.seg_id == seg_id and it.kind in ("pending", "wait"):
+                    it.kind = "skip"
+                    return True
+        return False
 
     def append_translation_after(self, seg_id: int) -> None:
         """O original já começou a tocar, mas o trecho era de outro idioma: emenda a tradução depois."""
         with self._lock:
             for i, it in enumerate(self.items):
                 if it.seg_id == seg_id:
-                    novo = Item(seg_id=seg_id, onset=it.onset, end=it.end, kind="pending", t_decided=time.time())
+                    novo = Item(seg_id=seg_id, onset=it.onset, end=it.end, kind="pending", t_decided=time.time(),
+                                extra=True)
                     self.items.insert(i + 1, novo)
                     return
 
@@ -149,6 +161,26 @@ class ChannelOut:
             if not self.items:
                 return 0.0
             return max(0.0, (self.ring.write_pos - self.items[0].onset) / SR)
+
+    def ahead_s(self, seg_id: int) -> float:
+        """Quanto áudio ainda vai tocar neste canal ANTES da tradução do trecho seg_id (s).
+
+        É a fila de verdade: o que está tocando agora mais o que já está na frente. Traduções que
+        ainda não ficaram prontas entram pela duração da fala original (estimativa)."""
+        with self._lock:
+            w = self.ring.write_pos
+            tot = self._gap_left
+            for it in self.items:
+                if it.seg_id == seg_id and it.kind in ("pending", "wait", "tts"):
+                    break
+                if it.kind == "tts" and it.audio is not None:
+                    tot += len(it.audio) - it.pos + self.gap
+                elif it.kind == "pass":
+                    fim = it.end if it.end is not None else w
+                    tot += max(0, fim - (it.pos if it.started else it.onset))
+                elif it.kind in ("pending", "wait") and it.end is not None:
+                    tot += it.end - it.onset + self.gap
+            return tot / SR
 
     def queued_audio_s(self) -> float:
         with self._lock:
@@ -204,7 +236,8 @@ class ChannelOut:
                     continue
                 if it.kind in ("wait", "pending"):
                     if it.end is not None and (w - it.end) > self.timeout:
-                        it.kind = "pass"            # demorou demais: melhor o original do que o silêncio
+                        # demorou demais: melhor o original do que o silêncio (se ele já tocou aqui, segue em frente)
+                        it.kind = "skip" if it.extra else "pass"
                         it.fallback = True
                         self.n_timeout += 1
                         continue
@@ -226,6 +259,7 @@ class ChannelOut:
                             self._last_pass_end = it.end
                             self.items.popleft()
                             self.n_pass += 1
+                            self._respiro_apos_original()
                             continue
                         break                       # encostou no ao vivo: espera chegar mais áudio
                     chunk = self.ring.read(it.pos, k)
@@ -243,6 +277,7 @@ class ChannelOut:
                         self._last_pass_end = it.end
                         self.items.popleft()
                         self.n_pass += 1
+                        self._respiro_apos_original()
                     out[filled:filled + k] = chunk
                     filled += k
                     mode = "original"
@@ -270,6 +305,13 @@ class ChannelOut:
             self._bed_pos = None
         self.mode_now = mode
         return self._finish(out)
+
+    def _respiro_apos_original(self) -> None:
+        """Acabou de tocar um original: se o próximo da fila não for outro original, deixa um respiro
+        antes da voz da tradução (chamado com a trava do canal)."""
+        nxt = self.items[0] if self.items else None
+        if nxt is None or nxt.kind != "pass":
+            self._gap_left = max(self._gap_left, self.gap_voz)
 
     def _finish(self, out: np.ndarray) -> np.ndarray:
         if self.mute:

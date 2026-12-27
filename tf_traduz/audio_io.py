@@ -124,14 +124,19 @@ class InputStream:
         self.rs = StreamResampler(dev.sr, SR)
         self.stream = None
         self.overflows = 0
-        self.error = ""
+        self.errors = 0
 
     def _cb(self, indata, frames, t, status) -> None:
         if status and status.input_overflow:
             self.overflows += 1
-        x = indata[:, self.sel]
-        mono = x[:, 0] if x.shape[1] == 1 else x.mean(axis=1)
-        self.on_block(self.rs.process(np.ascontiguousarray(mono, dtype=np.float32)))
+        try:
+            x = indata[:, self.sel]
+            mono = x[:, 0] if x.shape[1] == 1 else x.mean(axis=1)
+            self.on_block(self.rs.process(np.ascontiguousarray(mono, dtype=np.float32)))
+        except Exception:  # noqa: BLE001  (um erro aqui não pode derrubar a entrada)
+            self.errors += 1
+            if self.errors <= 3:
+                log.exception("erro na entrada %s", self.dev.name)
 
     def start(self) -> None:
         s = sd()
@@ -164,6 +169,7 @@ class OutputStream:
         self._fifo = np.zeros(0, dtype=np.float32)
         self.stream = None
         self.underflows = 0
+        self.errors = 0
 
     def _cb(self, outdata, frames, t, status) -> None:
         if status and status.output_underflow:
@@ -179,7 +185,9 @@ class OutputStream:
                 outdata[:, c] = mono
         except Exception:  # noqa: BLE001
             outdata.fill(0.0)
-            log.exception("erro na saída %s", self.dev.name)
+            self.errors += 1
+            if self.errors <= 3:
+                log.exception("erro na saída %s", self.dev.name)
 
     def start(self) -> None:
         s = sd()

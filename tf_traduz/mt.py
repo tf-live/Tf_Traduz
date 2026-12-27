@@ -1,10 +1,12 @@
 """Tradução local com o TranslateGemma (modelo aberto do Google), servido pelo llama.cpp.
 
-O llama-server roda como um processo à parte, só na própria máquina (127.0.0.1). Com placa NVIDIA
-usa a placa; sem ela, usa o processador (funciona, porém mais lento).
+O llama-server roda como um processo à parte, só na própria máquina (127.0.0.1). Usa a placa de vídeo
+quando consegue (NVIDIA pelo CUDA; qualquer placa pelo Vulkan); sem ela, usa o processador (mais lento).
 """
 from __future__ import annotations
 
+import atexit
+import contextlib
 import json
 import logging
 import os
@@ -65,12 +67,146 @@ def _free_port() -> int:
         return int(s.getsockname()[1])
 
 
+_JOB = None
+
+
+def _morre_com_o_pai(proc: subprocess.Popen) -> None:
+    """Windows: amarra o processo do tradutor ao programa. Se o programa fechar ou travar,
+    o Windows encerra o tradutor junto (senão ele ficaria ocupando a placa de vídeo)."""
+    global _JOB
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class IO_COUNTERS(ctypes.Structure):
+            _fields_ = [(n, ctypes.c_ulonglong) for n in
+                        ("ReadOperationCount", "WriteOperationCount", "OtherOperationCount",
+                         "ReadTransferCount", "WriteTransferCount", "OtherTransferCount")]
+
+        class BASIC(ctypes.Structure):
+            _fields_ = [("PerProcessUserTimeLimit", ctypes.c_longlong), ("PerJobUserTimeLimit", ctypes.c_longlong),
+                        ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                        ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+                        ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD),
+                        ("SchedulingClass", wintypes.DWORD)]
+
+        class EXTENDED(ctypes.Structure):
+            _fields_ = [("BasicLimitInformation", BASIC), ("IoInfo", IO_COUNTERS),
+                        ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
+                        ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
+
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.CreateJobObjectW.restype = wintypes.HANDLE
+        k32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
+        k32.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+        k32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+        if _JOB is None:
+            job = k32.CreateJobObjectW(None, None)
+            if not job:
+                return
+            info = EXTENDED()
+            info.BasicLimitInformation.LimitFlags = 0x2000      # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            if not k32.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)):
+                return
+            _JOB = job
+        ok = k32.AssignProcessToJobObject(_JOB, wintypes.HANDLE(int(proc._handle)))
+        log.info("tradutor amarrado ao programa: %s", bool(ok))
+    except Exception:  # noqa: BLE001
+        log.debug("não amarrei o tradutor ao programa", exc_info=True)
+
+
+@contextlib.contextmanager
+def _filho_sem_caixa_de_erro():
+    """Windows: o processo criado aqui dentro não abre janela de erro do sistema.
+
+    Sem isto, um motor que não acha uma biblioteca (DLL) ou que trava abre uma janela do Windows e fica
+    parado esperando um clique, e o programa ficaria esperando junto. O processo filho herda este modo
+    no momento em que é criado; o modo do próprio programa volta ao que era logo em seguida."""
+    if sys.platform != "win32":
+        yield
+        return
+    antigo = None
+    try:
+        import ctypes
+        k32 = ctypes.windll.kernel32
+        antigo = k32.SetErrorMode(0x0001 | 0x0002 | 0x8000)   # FAILCRITICALERRORS | NOGPFAULTERRORBOX | NOOPENFILEERRORBOX
+        k32.SetErrorMode(antigo | 0x0001 | 0x0002 | 0x8000)
+    except Exception:  # noqa: BLE001
+        log.debug("não mudei o modo de erro", exc_info=True)
+    try:
+        yield
+    finally:
+        if antigo is not None:
+            try:
+                ctypes.windll.kernel32.SetErrorMode(antigo)
+            except Exception:  # noqa: BLE001
+                pass
+
+
+def nome_da_placa(linha: str) -> str:
+    """'CUDA0: NVIDIA GeForce RTX 4070 (8188 MiB, 7000 MiB free)' -> 'NVIDIA GeForce RTX 4070'."""
+    t = linha.split(":", 1)[1] if ":" in linha else linha
+    return t.rsplit("(", 1)[0].strip() if "(" in t else t.strip()
+
+
+def placa_principal(linhas: list[str]) -> str:
+    """Entre as placas listadas, o nome da que o motor usa: a dedicada, se houver, senão a primeira."""
+    nomes = [nome_da_placa(l) for l in linhas]
+    for n in nomes:
+        if any(k in n.lower() for k in ("nvidia", "geforce", "rtx", "radeon", "amd", " arc")):
+            return n
+    return nomes[0] if nomes else ""
+
+
 def has_nvidia() -> bool:
     """Tem placa NVIDIA com driver? (procura a biblioteca do driver, sem depender de programa externo)"""
     if sys.platform == "win32":
         root = os.environ.get("SystemRoot", r"C:\Windows")
         return (Path(root) / "System32" / "nvcuda.dll").exists()
     return any(Path(p).exists() for p in ("/usr/lib/x86_64-linux-gnu/libcuda.so.1", "/usr/lib64/libcuda.so.1"))
+
+
+def list_gpu_devices(server_exe: str | Path, timeout: float = 30.0) -> list[str]:
+    """Placas de vídeo que este motor de tradução consegue usar (saída de --list-devices)."""
+    exe = Path(server_exe)
+    env = dict(os.environ)
+    env["PATH"] = str(exe.parent) + os.pathsep + env.get("PATH", "")
+    if sys.platform != "win32":
+        env["LD_LIBRARY_PATH"] = str(exe.parent) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
+    kw = {"creationflags": 0x08000000} if sys.platform == "win32" else {}
+    try:
+        with _filho_sem_caixa_de_erro():
+            p = subprocess.Popen([str(exe), "--list-devices"], cwd=str(exe.parent), env=env, stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kw)
+        try:
+            so, se = p.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.communicate()
+            raise
+        r = subprocess.CompletedProcess(p.args, p.returncode, so, se)
+    except Exception as e:  # noqa: BLE001
+        log.warning("não consegui listar placas com %s: %s", exe, e)
+        return []
+    txt = (r.stdout or b"").decode("utf-8", "ignore") + "\n" + (r.stderr or b"").decode("utf-8", "ignore")
+    if r.returncode != 0:
+        log.warning("%s --list-devices saiu com o código %s", exe.parent.name, r.returncode)
+    devs, dentro = [], False
+    for linha in txt.splitlines():
+        if "Available devices" in linha:
+            dentro = True
+            continue
+        if dentro:
+            l = linha.strip()
+            if l and "(none)" not in l and ":" in l:
+                devs.append(l)
+    log.info("placas que o motor %s enxerga: %s", exe.parent.name, devs or "nenhuma")
+    return devs
+
+
+VC_REDIST = "https://aka.ms/vs/17/release/vc_redist.x64.exe"
 
 
 class LlamaTranslator:
@@ -90,6 +226,8 @@ class LlamaTranslator:
         self.proc: Optional[subprocess.Popen] = None
         self.gpu_layers = -1          # camadas na placa (lido do log); -1 = desconhecido
         self.backend = "?"            # "GPU" ou "CPU"
+        self.gpu_name = ""            # nome da placa em uso (quem liga o tradutor preenche)
+        self.ms_frase = 0.0           # tempo medido de uma frase curta, depois de aquecido
         self._slots: dict[str, int] = {}
         self._lock = threading.Lock()
         self.last_error = ""
@@ -104,11 +242,16 @@ class LlamaTranslator:
             raise FileNotFoundError(f"Modelo de tradução não encontrado: {self.model_path}")
         self.port = _free_port()
         cmd = self.cmd_prefix + [str(self.server_exe), "-m", str(self.model_path), "--host", "127.0.0.1", "--port", str(self.port),
-               "-c", str(2048 * self.parallel), "-np", str(self.parallel), "--no-webui", "--offline"]
+               "-c", str(2048 * self.parallel), "-np", str(self.parallel), "--no-webui", "--offline",
+               "--swa-full"]      # guarda o começo do pedido (igual em toda frase) em vez de reprocessar
+        threads = self.threads
         if self.device == "cpu":
             cmd += ["-dev", "none"]
-        if self.threads > 0:
-            cmd += ["-t", str(self.threads)]
+            if threads <= 0:       # no processador, usa os núcleos que houver (o padrão do servidor usa metade)
+                n = os.cpu_count() or 4
+                threads = n if n <= 4 else n // 2
+        if threads > 0:
+            cmd += ["-t", str(threads)]
         if self.log_path:
             self.log_path.parent.mkdir(parents=True, exist_ok=True)
             cmd += ["--log-file", str(self.log_path)]
@@ -121,12 +264,21 @@ class LlamaTranslator:
         if sys.platform == "win32":
             kw["creationflags"] = 0x08000000  # CREATE_NO_WINDOW
         log.info("subindo tradutor: %s", " ".join(cmd))
-        self.proc = subprocess.Popen(cmd, cwd=bindir, env=env, stdin=subprocess.DEVNULL,
-                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kw)
+        with _filho_sem_caixa_de_erro():
+            self.proc = subprocess.Popen(cmd, cwd=bindir, env=env, stdin=subprocess.DEVNULL,
+                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kw)
+        _morre_com_o_pai(self.proc)
+        atexit.register(self.stop)
         t0 = time.time()
         while time.time() - t0 < timeout:
             if self.proc.poll() is not None:
-                raise RuntimeError(f"O tradutor (llama-server) fechou ao iniciar, código {self.proc.returncode}. "
+                rc = self.proc.returncode
+                if rc is not None and (rc & 0xFFFFFFFF) == 0xC0000135:      # o Windows não achou uma DLL
+                    if self.device == "cpu":
+                        raise RuntimeError("O tradutor não abriu porque falta o Microsoft Visual C++ Redistributable "
+                                           f"(x64) neste Windows. Instale por {VC_REDIST} e tente de novo.")
+                    raise RuntimeError("faltou uma biblioteca da placa de vídeo")
+                raise RuntimeError(f"O tradutor (llama-server) fechou ao iniciar, código {rc}. "
                                    f"Veja o log: {self.log_path}")
             if self._health():
                 self._read_backend()
@@ -145,7 +297,11 @@ class LlamaTranslator:
 
     def _read_backend(self) -> None:
         """Lê do log do servidor quantas camadas foram para a placa de vídeo."""
-        self.backend = "CPU" if self.device == "cpu" else "?"
+        self.gpu_layers = -1
+        if self.device == "cpu":
+            self.backend = "CPU"
+            return
+        self.backend = "?"
         if not self.log_path or not self.log_path.exists():
             return
         try:

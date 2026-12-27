@@ -34,7 +34,8 @@ jobs:
       - name: Bibliotecas do sistema
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q libportaudio2 libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+          sudo apt-get install -y -q libportaudio2 libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 \
+            pulseaudio pulseaudio-utils
       - name: Dependências
         run: pip install -q -r requirements-build.txt
       - name: Testes de lógica (sem modelos)
@@ -44,6 +45,26 @@ jobs:
           python -m pytest tests -q 2>&1 | tee ci-out/pytest.txt
       - name: Tela abre
         run: python -m tf_traduz --tela-teste ci-out/tela.png
+      - name: Prova com cabos virtuais (dispositivos de áudio de verdade, no ritmo do relógio)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg"
+          mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
+          export PULSE_SERVER="unix:$XDG_RUNTIME_DIR/pulse/native"
+          # três cabos de mão única, como as linhas do VAC; um deles em 44,1 kHz para exercitar a conversão
+          pulseaudio -D --exit-idle-time=-1 -n -L "module-native-protocol-unix" \
+            -L "module-null-sink sink_name=CaboOriginal rate=48000 sink_properties=device.description=CaboOriginal" \
+            -L "module-null-sink sink_name=CaboPT rate=48000 sink_properties=device.description=CaboPT" \
+            -L "module-null-sink sink_name=CaboEN rate=44100 sink_properties=device.description=CaboEN" \
+            -L "module-always-sink"
+          sleep 1
+          pactl list short sinks
+          mkdir -p ci-out/cabos
+          python -m tf_traduz --dispositivos | tee ci-out/cabos/dispositivos.txt
+          set -o pipefail
+          python -m tf_traduz --cabos --cabo-a CaboOriginal --cabo-b CaboPT --cabo-c CaboEN --saida ci-out/cabos 2>&1 \
+            | grep -v "underrun occurred" | tee ci-out/cabos.txt
       - name: Modelos (cache)
         uses: actions/cache@v4
         with:
@@ -97,7 +118,8 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          "dist/TF Traduz/tf-traduz-diag.exe" --selftest --modelos "$USERPROFILE/tf-modelos" --saida ci-out/autoteste --tradutor cpu 2>&1 \
+          # --tradutor auto: passa pela escolha de placa de vídeo (aqui não há placa, então termina no processador)
+          "dist/TF Traduz/tf-traduz-diag.exe" --selftest --modelos "$USERPROFILE/tf-modelos" --saida ci-out/autoteste --tradutor auto 2>&1 \
             | grep -v -E "Creating a resampler|in_sample_rate|output_sample_rate|token limit|^$" | tee ci-out/autoteste.txt
       - name: Tela do executável abre
         shell: pwsh
@@ -142,3 +164,35 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash packaging/ci_publica.sh ci-out windows
+
+  cabos:
+    name: Prova com cabo virtual (Windows)
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    continue-on-error: true          # é uma conferência a mais: se falhar, o executável já está publicado
+    permissions:
+      contents: read                 # este job instala um driver de terceiros; não recebe permissão de escrita
+    steps:
+      # Instala o VB-CABLE (cabo de áudio virtual) na máquina de teste, fixado na versão v1.0.6 da ação
+      - uses: LABSN/sound-ci-helpers@19599c3a177e6420c061a473b5aa63d1bc73c925
+      - name: Baixar o executável desta montagem
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "build-${{ github.run_number }}" --repo "$env:GITHUB_REPOSITORY" --pattern "TF-Traduz-windows.zip"
+          Expand-Archive -LiteralPath TF-Traduz-windows.zip -DestinationPath .
+      - name: Prova (o executável toca e grava num cabo de áudio do Windows)
+        shell: bash
+        run: |
+          "TF Traduz/tf-traduz-diag.exe" --dispositivos
+          "TF Traduz/tf-traduz-diag.exe" --cabos --cabo-a "CABLE Input|CABLE Output" --saida cabos-out
+      - name: Resultado
+        if: always()
+        shell: bash
+        run: |
+          f=cabos-out/relatorio-cabos.md
+          [ -f "$f" ] || { echo "::notice title=Prova com cabo virtual::sem relatório"; exit 0; }
+          cat "$f" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Prova com cabo virtual::$(awk '{gsub(/\r/,""); gsub(/%/,"%25"); printf "%s%%0A", $0}' "$f")"

@@ -55,6 +55,7 @@ QProgressBar {{ background: #12151a; border: 1px solid {BORDER}; border-radius: 
 QProgressBar::chunk {{ background: {ACCENT}; border-radius: 5px; }}
 QCheckBox::indicator {{ width: 16px; height: 16px; }}
 QStatusBar {{ background: {CARD_ALT}; color: {MUTED}; border-top: 1px solid {BORDER}; }}
+QStatusBar::item {{ border: none; }}
 QStatusBar QLabel {{ color: {MUTED}; font-size: 12px; }}
 QToolTip {{ background: #262b34; color: {TEXT}; border: 1px solid {BORDER}; }}
 QScrollBar:horizontal {{ height: 10px; background: {BG}; }}

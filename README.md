@@ -21,11 +21,15 @@ O Master da transmissão não passa pelo programa: continua sendo o áudio origi
 2. Baixe `TF-Traduz-windows.zip` do build mais recente, descompacte numa pasta e abra `TF Traduz.exe`.
 3. O Windows pode mostrar “O Windows protegeu o computador” (o programa não tem assinatura digital):
    clique em **Mais informações** e **Executar assim mesmo**.
-4. No primeiro **INICIAR** o programa baixa os modelos, cerca de 4 GB com placa NVIDIA (3,2 GB sem).
+4. No primeiro **INICIAR** o programa baixa os modelos, cerca de 4 GB com placa NVIDIA (3,3 GB sem).
    Depois disso funciona sem internet.
 
-Precisa de Windows 10 ou 11 de 64 bits. Com placa NVIDIA a tradução usa a placa; sem ela roda no
-processador, mais devagar.
+Precisa de Windows 10 ou 11 de 64 bits.
+
+**Placa de vídeo.** A tradução é a parte pesada e roda na placa de vídeo quando dá. O programa tenta, nesta
+ordem: placa NVIDIA (CUDA), qualquer placa de vídeo (Vulkan) e, por último, o processador. Cada tentativa só
+vale depois de traduzir duas frases de verdade; se uma falhar, ele passa para a próxima sozinho. O rodapé
+mostra onde a tradução ficou (“placa de vídeo” ou “processador”) e os tempos de ouvir, traduzir e falar.
 
 ## A tela
 
@@ -67,6 +71,22 @@ Cuidados tirados do manual do VAC:
 - Não é preciso mexer no ajuste de relógio do cabo (“Clock corr ratio”): o TF Traduz compensa a diferença
   de relógio entre a placa e o cabo sozinho.
 - Por área de trabalho remota (RDP) os cabos podem não aparecer. Use o programa direto na máquina.
+- Se a entrada abrir mas ficar sempre em “sem sinal”, confira no Windows: Configurações → Privacidade e
+  segurança → Microfone → “Permitir que aplicativos da área de trabalho acessem o microfone”. Com isso
+  desligado o Windows entrega silêncio para qualquer programa que grava, inclusive de um cabo virtual.
+
+### Prova dos cabos no seu PC (1 minuto)
+
+Com três linhas do VAC livres, o programa testa o caminho inteiro sozinho: toca uma conversa de teste na
+linha do Original, escuta, traduz, entrega nas outras duas e confere o que chegou em cada uma. Na pasta do
+programa:
+
+```
+tf-traduz-diag.exe --cabos --cabo-a "Line 1" --cabo-b "Line 2" --cabo-c "Line 3" --cabos-modo real
+```
+
+O resultado sai na tela e na pasta `tf-traduz-saida` (relatório e um MP3 do que saiu em cada linha). Sem
+`--cabos-modo real` ele faz a mesma prova com tons no lugar da fala: confere só o caminho do áudio, em 30 s.
 
 O TF Traduz abre os dispositivos em WASAPI compartilhado, o modo mais compatível: outros programas podem
 usar o mesmo cabo ao mesmo tempo.
@@ -113,6 +133,8 @@ tf-traduz-diag.exe --dispositivos        lista entradas e saídas de áudio
 tf-traduz-diag.exe --selftest            confere a instalação inteira e grava um relatório
 tf-traduz-diag.exe --e2e                 conversa de teste em inglês, português e espanhol
 tf-traduz-diag.exe --arquivo fala.wav    passa um áudio pelo programa e grava um WAV por idioma
+tf-traduz-diag.exe --cabos --cabo-a "Line 1" --cabo-b "Line 2" --cabo-c "Line 3"
+                                         prova com cabos virtuais (veja acima)
 ```
 
 ## Por dentro

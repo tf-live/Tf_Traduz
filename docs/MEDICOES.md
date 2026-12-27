@@ -64,8 +64,72 @@ saiu com 2,5 s de atraso.
 
 O mesmo teste com o tradutor de verdade roda no GitHub a cada build; o resultado fica nas notas do Release.
 
+## 27/12/2026 — prova com cabos virtuais (dispositivos de verdade, no ritmo do relógio)
+
+Máquina de teste (Linux, 2 núcleos ARM) com três cabos virtuais do PulseAudio, que funcionam como as
+linhas do VAC: o que se toca num cabo aparece para quem grava dele. Os dispositivos estavam em 44,1 kHz
+com 32 canais, então a conversão de taxa nos dois sentidos entrou na prova. A conversa de teste tocou no
+cabo A; o programa escutou o cabo A e entregou Português no cabo B e Inglês no cabo C; a prova gravou B e C.
+
+Fala de mentira (um tom por idioma), para medir só o caminho do áudio:
+
+| O que foi medido | Resultado |
+|---|---|
+| Original no canal do próprio idioma | 2,04 a 2,09 s depois do ao vivo (alvo configurado: 2,0 s) |
+| Tradução | começou 0,39 a 0,48 s depois do fim da fala (é a pausa de 0,4 s que fecha a frase) |
+| Duração do original entregue | 2,41 s para 2,40 s falados; 1,81 s para 1,80 s |
+| Som picotado | nenhum buraco nas gravações |
+| Luz do idioma falado | Inglês → Português → Inglês → Espanhol, na ordem certa |
+| Erros de dispositivo | nenhum |
+
+O mesmo passou com um cabo só (primeiro a entrada, depois a saída), que é o jeito que roda no Windows do
+GitHub com o cabo VB-CABLE. O resultado dessa prova no Windows fica no registro de cada montagem.
+
+**Na mesma máquina, com os modelos de verdade, não deu tempo real.** O reconhecimento levou 4,2 s por frase
+(2 núcleos), a fila encheu e os canais caíram no plano B: tocar o original com atraso em vez da tradução.
+Nenhum erro, nada travou, a ordem das falas foi mantida. Serve de aviso: o programa precisa de uma máquina
+em que “ouvir” (rodapé) fique abaixo de mais ou menos 1 s.
+
+## 27/12/2026 — quanto silêncio o Whisper precisa para acertar o idioma
+
+A decisão de idioma usa os primeiros 1,6 s de fala. Medido com 12 trechos (português, inglês e espanhol,
+voz masculina e feminina), mudando só o silêncio acrescentado no fim, na máquina de 2 núcleos:
+
+| Silêncio no fim | Acertos | Tempo |
+|---|---|---|
+| 0,5 s | 5 de 12 | 0,43 s |
+| 1 s | 8 de 12 | 0,51 s |
+| 2 s | 11 de 12 | 0,68 s |
+| 10 s (padrão, em uso) | 12 de 12 | 2,49 s |
+
+Menos silêncio é mais rápido e erra o idioma. Ficou o padrão: errar o idioma manda o original para o canal
+errado, que é o pior erro que o programa pode cometer.
+
+## 27/12/2026 — primeira montagem no GitHub (build 1)
+
+Máquinas do GitHub, sem placa de vídeo, com o tradutor de verdade (TranslateGemma no processador):
+
+- Conversa de teste completa: passou. Exemplos: “Today we will talk about the results of the third quarter.”
+  → “Hoje, vamos discutir os resultados do terceiro trimestre.”; “Eu vou apresentar os planos para o próximo
+  ano.” → “I will be presenting the plans for next year.”
+- Tempos por frase nessas máquinas: ouvir 3,3 s, traduzir 10,0 s, falar 1,2 s. Não servem de referência para
+  o PC do evento (são máquinas fracas e a tradução rodou com 1 núcleo); servem para mostrar que sem placa de
+  vídeo a tradução é o gargalo.
+- Executável do Windows: autoteste passou (bibliotecas, download dos modelos, tradução, voz, reconhecimento,
+  fluxo completo) e a tela abriu.
+
+## 27/12/2026 — ajustes depois da revisão
+
+- A voz da tradução só acelera quando o canal está de fato atrasado (fila na frente). Antes, toda frase longa
+  saía até 30% mais rápida, mesmo sem atraso nenhum.
+- Entre o fim de um original e a voz da tradução entra um respiro de 0,3 s.
+- Depois de mais de 1 s de silêncio, a luz do idioma falado apaga até a nova decisão, em vez de mostrar por
+  2 s o idioma de quem falou antes.
+- Se o original de um trecho já tocou num canal e a tradução emendada falha, o canal não repete o original.
+
 ## Falta medir
 
 - Tempo de ouvir, traduzir e falar no PC do evento (o rodapé do programa mostra esses três tempos).
-- Atraso real de ponta a ponta com VAC e vMix.
-- Uso de placa de vídeo e de processador com o vMix rodando junto.
+- A tradução na placa de vídeo (NVIDIA pelo CUDA ou qualquer placa pelo Vulkan): nenhuma máquina de teste tem placa.
+- Atraso real de ponta a ponta com VAC e vMix, e uso de placa e de processador com o vMix rodando junto.
+- Detecção de voz masculina/feminina e de idioma com vozes reais de evento.

@@ -339,14 +339,20 @@ class MainWindow(QMainWindow):
             card.tick(snap, por_id.get(cid), dt)
         mt = snap.get("mt_backend") or ""
         self.sb_mt.setText(f"Tradução: {'placa de vídeo' if mt == 'GPU' else 'processador' if mt == 'CPU' else mt}" if mt else "")
+        self.sb_mt.setToolTip(snap.get("mt_gpu") or "")
         st = snap.get("stats") or {}
         if st.get("segs"):
             self.sb_perf.setText(f"ouvir {st.get('stt_ms', 0) / 1000:.1f} s · traduzir {st.get('mt_ms', 0) / 1000:.1f} s · "
                                  f"falar {st.get('tts_ms', 0) / 1000:.1f} s".replace(".", ","))
         if snap.get("running"):
             errs = snap.get("errors") or []
-            if errs:
+            idade = snap.get("err_age")
+            if errs and idade is not None and idade < 20:
                 self.sb_msg.setText(errs[-1])
+                self._msg_erro = True
+            elif getattr(self, "_msg_erro", False):      # o aviso já passou: volta ao normal
+                self._msg_erro = False
+                self.sb_msg.setText(self.session.mt_note or "No ar.")
             if snap.get("file_done") and self.cfg.input_file:
                 self.session.stop()
                 self._set_running_ui(False)

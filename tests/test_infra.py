@@ -84,8 +84,21 @@ def test_manifesto_coerente():
         for url, sha in a.urls:
             assert url.startswith("https://") and (sha is None or len(sha) == 64)
     ids = [a.id for a in models.needed(["pt", "en"])]
-    assert ids[:4] == ["vad", "stt", "tagger", "voz"] and "mt" in ids and "voz_zh" not in ids
+    assert ids[:4] == ["vad", "stt", "tagger", "voz"] and ids[-1] == "mt" and "voz_zh" not in ids
+    assert any(i.startswith("llama-") for i in ids)
     assert "voz_zh" in [a.id for a in models.needed(["pt", "zh"])]
+
+
+def test_ordem_de_tentativa_do_tradutor_no_windows(monkeypatch):
+    monkeypatch.setattr(models.sys, "platform", "win32")
+    monkeypatch.setattr(models, "has_nvidia", lambda: True)
+    assert models.translator_chain("auto") == [("win-cuda", "auto"), ("win-vulkan", "auto"), ("win-cpu", "cpu")]
+    ids = [a.id for a in models.needed(["pt", "en"])]
+    assert {"llama-win-cuda", "cudart", "llama-win-vulkan", "llama-win-cpu"} <= set(ids)
+    monkeypatch.setattr(models, "has_nvidia", lambda: False)
+    assert models.translator_chain("auto") == [("win-vulkan", "auto"), ("win-cpu", "cpu")]
+    assert models.translator_chain("cpu") == [("win-cpu", "cpu")]
+    assert "cudart" not in [a.id for a in models.needed(["pt"], "cpu")]
 
 
 def test_pedido_de_traducao_no_formato_do_modelo():
@@ -124,3 +137,63 @@ def test_configuracao_padrao_e_ida_e_volta(tmp_path):
     assert [(ch.lang, ch.device, ch.voice_mode, ch.volume_db) for ch in d.channels][-1] == ("zh", "Line 3 (Virtual Audio Cable)", "F", -3)
     p.write_text("{isso não é json", encoding="utf-8")
     assert [ch.lang for ch in config.load(p).channels] == ["pt", "en"]   # arquivo ruim: volta ao padrão
+
+
+def test_tradutor_tenta_placa_nvidia_depois_vulkan_depois_processador(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    from tf_traduz import session as S
+    from tf_traduz.config import AppConfig
+
+    cena = {"falha_start": {"win-cuda"}, "falha_frase": set(), "placas": True}
+    ligados, parados = [], []
+
+    class Falso:
+        def __init__(self, exe, model, logf, parallel=4, device="auto"):
+            self.variant, self.device = Path(exe).parent.name, device
+            self.backend, self.gpu_layers, self.gpu_name, self.ms_frase = "?", -1, "", 0.0
+
+        def start(self):
+            ligados.append(self.variant)
+            if self.variant in cena["falha_start"]:
+                raise RuntimeError("faltou uma biblioteca da placa de vídeo")
+
+        def translate(self, texto, src, tgt, timeout=20.0):
+            if self.variant in cena["falha_frase"]:
+                raise TimeoutError("demorou demais")
+            return "ok"
+
+        def stop(self):
+            parados.append(self.variant)
+
+    monkeypatch.setattr(S.models, "translator_chain",
+                        lambda pref: [("win-cuda", "auto"), ("win-vulkan", "auto"), ("win-cpu", "cpu")])
+    monkeypatch.setattr(S, "find_server", lambda d: Path(d) / "llama-server.exe")
+    monkeypatch.setattr(S, "list_gpu_devices",
+                        lambda exe: ["X0: Placa Teste (8000 MiB, 7000 MiB free)"] if cena["placas"] else [])
+    monkeypatch.setattr(S, "LlamaTranslator", Falso)
+    monkeypatch.setattr(S, "logs_dir", lambda: tmp_path)
+
+    s = S.Session(AppConfig.padrao(), tmp_path)
+    tr = s._start_translator()                       # CUDA não sobe -> Vulkan serve
+    assert ligados == ["win-cuda", "win-vulkan"] and parados == ["win-cuda"]
+    assert (tr.variant, tr.backend, tr.gpu_name, s.mt_note) == ("win-vulkan", "GPU", "Placa Teste", "")
+
+    ligados.clear(); parados.clear()
+    cena["falha_frase"] = {"win-vulkan"}             # Vulkan sobe mas não traduz -> processador, com aviso
+    tr = s._start_translator()
+    assert ligados == ["win-cuda", "win-vulkan", "win-cpu"] and parados == ["win-cuda", "win-vulkan"]
+    assert tr.variant == "win-cpu" and tr.backend == "CPU" and "processador" in s.mt_note
+
+    ligados.clear()
+    cena["placas"] = False                           # sem placa utilizável: nem tenta os motores de placa
+    tr = s._start_translator()
+    assert ligados == ["win-cpu"] and tr.backend == "CPU"
+
+    cena["falha_start"] = {"win-cuda", "win-vulkan", "win-cpu"}   # nada serve: erro claro, com o motivo
+    cena["placas"] = True
+    try:
+        s._start_translator()
+        raise AssertionError("devia ter falhado")
+    except RuntimeError as e:
+        assert "Não consegui ligar o tradutor" in str(e) and "biblioteca" in str(e)

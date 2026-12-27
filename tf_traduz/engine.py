@@ -122,7 +122,10 @@ class Engine:
         self.last_lang: Optional[str] = None
         self._last_speech_t = 0.0
         self._last_seg_end_t = 0.0
+        self._last_end16: Optional[int] = None
+        self._incerto_desde: Optional[int] = None   # voltou a falar depois de uma pausa e o idioma ainda não saiu
         self._speech_rms = 0.0
+        self._err_t = 0.0
         self.errors: list[str] = []
         self.stats = {"segs": 0, "stt_ms": 0.0, "mt_ms": 0.0, "tts_ms": 0.0, "total_ms": 0.0,
                       "mt_fail": 0, "dropped": 0, "in_overflow": 0}
@@ -214,13 +217,18 @@ class Engine:
         for ch in self.channels:
             ch.ring = self.ring
             ch.clear()
-        while not self._in_q.empty():
-            try:
-                self._in_q.get_nowait()
-            except queue.Empty:
-                break
+        for q_ in (self._in_q, self._q):          # sobras da partida anterior não valem para esta
+            while True:
+                try:
+                    q_.get_nowait()
+                except queue.Empty:
+                    break
+        with self._jobs_cv:
+            self._jobs = 0
         self.current_lang = None
         self.current_gender = None
+        self._last_end16 = None
+        self._incerto_desde = None
         self.running = True
         self._pool = ThreadPoolExecutor(max_workers=3, thread_name_prefix="traduz")
         self._stt_thread = threading.Thread(target=self._stt_loop, name="stt", daemon=True)
@@ -295,6 +303,9 @@ class Engine:
         seg = self._segs.get(sid)
         if seg is None or seg.early_sent:
             return
+        if seg.contiguous and seg.lang_early is not None:
+            seg.early_sent = True            # continuação de fala longa: já herdou a decisão, não gasta outra escuta
+            return
         if self.segmenter.pos - seg.onset16 >= int(self.cfg.early_s * SR_ANA):
             seg.early_sent = True
             self._submit(0, "lid", seg)
@@ -302,6 +313,11 @@ class Engine:
     # ------------------------------------------------------------------ eventos do detector de fala
     def _on_start(self, sid: int, onset16: int, contiguous: bool) -> None:
         seg = Segment(id=sid, onset16=onset16, contiguous=contiguous, t_start=time.time())
+        if not contiguous and self._incerto_desde is None and (
+                self._last_end16 is None or onset16 - self._last_end16 > SR_ANA):
+            # voltou a falar depois de mais de 1 s de silêncio: pode ser outra pessoa, em outro idioma.
+            # A luz de "idioma falado" fica apagada até a nova decisão, em vez de mostrar o idioma anterior.
+            self._incerto_desde = sid
         with self._lock:
             self._segs[sid] = seg
             if len(self._segs) > 400:
@@ -325,6 +341,7 @@ class Engine:
         seg.end16 = end16
         seg.t_end = time.time()
         self._last_seg_end_t = seg.t_end
+        self._last_end16 = end16
         for ch in self.channels:
             ch.set_end(sid, end16 * 3)
         dur = (end16 - seg.onset16) / SR_ANA
@@ -384,6 +401,10 @@ class Engine:
     def _do_lid(self, seg: Segment) -> None:
         if seg.final_done or not self.running:
             return
+        if seg.end16 is not None:
+            # a pessoa já terminou a frase antes de chegar a vez desta escuta (máquina ocupada): a
+            # transcrição, que já está na fila, descobre o idioma e o texto de uma vez só
+            return
         upto = seg.end16 if seg.end16 is not None else self.segmenter.pos
         n = max(0, min(int(self.cfg.early_s * SR_ANA), upto - seg.onset16))
         if n < SR_ANA // 2:
@@ -397,11 +418,16 @@ class Engine:
             return
         seg.lang_early = lang
         with self._lock:
-            self.current_lang = lang
+            self._decidiu(seg, lang)
             for ch in self.channels:
                 kind, started = ch.state(seg.id)
                 if kind == "wait":
                     ch.decide(seg.id, "pass" if ch.lang == lang else "pending")
+
+    def _decidiu(self, seg: Segment, lang: Optional[str]) -> None:
+        self.current_lang = lang
+        if self._incerto_desde is not None and seg.id >= self._incerto_desde:
+            self._incerto_desde = None
 
     def _update_gender(self, seg: Segment, clip: np.ndarray) -> None:
         if self.gender is None:
@@ -449,7 +475,7 @@ class Engine:
                     ch.decide(seg.id, "skip")
             return
         with self._lock:
-            self.current_lang = lang
+            self._decidiu(seg, lang)
             self.last_text = text
             self.last_lang = lang
             alvo: dict[str, dict[int, list[ChannelOut]]] = {}
@@ -489,20 +515,32 @@ class Engine:
         return 0.08
 
     @staticmethod
-    def _speed_for(backlog_s: float) -> float:
+    def _speed_for(atraso_s: float) -> float:
         """Canal atrasado fala um pouco mais rápido para alcançar (no máximo 30% a mais)."""
-        if backlog_s <= 5.0:
+        if atraso_s <= 4.0:
             return 1.0
-        return float(min(1.3, 1.0 + (backlog_s - 5.0) * 0.04))
+        return float(min(1.3, 1.0 + (atraso_s - 4.0) * 0.05))
+
+    def _atraso(self, seg: Segment, ch: ChannelOut) -> float:
+        """Quanto tempo depois do fim da frase a tradução começaria a tocar neste canal (s):
+        o tempo que já passou desde que a pessoa terminou de falar mais o que ainda está na fila do canal.
+        Medido no relógio do áudio, para valer tanto ao vivo quanto no teste por arquivo."""
+        desde_fim = max(0.0, (self.ring.write_pos - seg.end16 * 3) / SR)
+        return desde_fim + ch.ahead_s(seg.id)
 
     def _do_translate(self, seg: Segment, tgt: str, groups: dict[int, list[ChannelOut]], stt_ms: float) -> None:
         try:
-            chs_all = [ch for chs in groups.values() for ch in chs]
-            lag = (time.time() - seg.t_end)
-            if lag > self.cfg.max_lag_s:
-                for ch in chs_all:
-                    ch.decide(seg.id, "skip")
-                self.stats["dropped"] += 1
+            # canal atrasado demais desiste desta frase para alcançar o ao vivo
+            vivos: dict[int, list[ChannelOut]] = {}
+            for sid, chs in groups.items():
+                for ch in chs:
+                    if self._atraso(seg, ch) > self.cfg.max_lag_s:
+                        ch.drop(seg.id)
+                        self.stats["dropped"] += 1
+                    else:
+                        vivos.setdefault(sid, []).append(ch)
+            groups = vivos
+            if not groups:
                 return
             if self.translator is None or not self.tts or not self.tts.ready_for(tgt):
                 raise RuntimeError(f"sem tradutor ou sem voz para {tgt}")
@@ -513,7 +551,7 @@ class Engine:
                 raise RuntimeError("tradução vazia")
             tts_ms = 0.0
             for sid, chs in groups.items():
-                speed = self._speed_for(max(ch.backlog_s() for ch in chs))
+                speed = self._speed_for(max(self._atraso(seg, ch) for ch in chs))
                 t1 = time.time()
                 x, sr = self.tts.synth(out, tgt, sid, speed)
                 a = finish_tts(x, sr, self._tts_target())
@@ -536,6 +574,7 @@ class Engine:
     # ------------------------------------------------------------------ tela
     def _error(self, msg: str) -> None:
         log.warning(msg)
+        self._err_t = time.time()
         self.errors.append(f"{time.strftime('%H:%M:%S')} {msg}")
         del self.errors[:-30]
 
@@ -543,7 +582,8 @@ class Engine:
         now = time.time()
         speaking = bool(self.segmenter and self.segmenter.open_id is not None)
         ativo = speaking or (now - self._last_speech_t) < 1.5
-        lang = self.current_lang if ativo else None
+        decidido = ativo and self._incerto_desde is None
+        lang = self.current_lang if decidido else None
         chs = []
         for ch in self.channels:
             chs.append({
@@ -553,8 +593,9 @@ class Engine:
             })
         return {
             "running": self.running, "in_level": self.in_level, "speaking": speaking, "lang": lang,
-            "gender": self.current_gender if ativo else None, "f0": self.current_f0,
+            "gender": self.current_gender if decidido else None, "f0": self.current_f0,
             "text": self.last_text, "text_lang": self.last_lang, "channels": chs,
             "stats": dict(self.stats), "errors": list(self.errors[-5:]),
+            "err_age": (now - self._err_t) if self._err_t else None,
             "candidates": list(self.candidates),
         }

@@ -11,17 +11,17 @@ from . import audio_io, models
 from .config import AppConfig
 from .engine import Engine
 from .langs import LANGS
-from .mt import MODEL_FILE, LlamaTranslator, find_server
+from .mt import MODEL_FILE, LlamaTranslator, find_server, list_gpu_devices, placa_principal
 from .paths import logs_dir
 
 log = logging.getLogger("tf_traduz.session")
 
 
 class Session:
-    def __init__(self, cfg: AppConfig, models_dir: Path, translator=None):
+    def __init__(self, cfg: AppConfig, models_dir: Path, translator=None, engine: Optional[Engine] = None):
         self.cfg = cfg
         self.models_dir = Path(models_dir)
-        self.engine: Optional[Engine] = None
+        self.engine: Optional[Engine] = engine      # só os testes passam um motor pronto
         self.translator = translator
         self._own_translator = translator is None
         self.inp = None
@@ -60,30 +60,57 @@ class Session:
             say("Pronto")
 
     def _start_translator(self):
-        variant = models.llama_variant(self.cfg.mt_pref)
-        exe = find_server(models.llama_dir(self.models_dir, variant))
-        if exe is None:
-            raise RuntimeError("Motor de tradução não instalado")
+        """Liga o tradutor tentando, em ordem: placa NVIDIA (CUDA), placa de vídeo (Vulkan), processador.
+
+        Cada tentativa só vale depois de traduzir duas frases de verdade: a primeira carrega e aquece,
+        a segunda mede a velocidade. Se algo falhar, passa para a próxima sem incomodar ninguém."""
         model = self.models_dir / "tradutor" / MODEL_FILE
         logf = logs_dir() / "tradutor.log"
-        if self.cfg.mt_pref == "cpu":
-            tr = LlamaTranslator(exe, model, logf, parallel=2, device="cpu")
-            tr.start()
-            self.mt_note = "Tradução no processador (escolhido nos Ajustes)."
+        falhas: list[tuple[str, str]] = []
+        for variant, device in models.translator_chain(self.cfg.mt_pref):
+            exe = find_server(models.llama_dir(self.models_dir, variant))
+            if exe is None:
+                falhas.append((variant, "o motor de tradução não está instalado"))
+                continue
+            placa = ""
+            if device == "auto":
+                devs = list_gpu_devices(exe)
+                if not devs:
+                    falhas.append((variant, "nenhuma placa de vídeo que este motor consiga usar"))
+                    continue
+                placa = placa_principal(devs)
+            tr = LlamaTranslator(exe, model, logf, parallel=4 if device == "auto" else 2, device=device)
+            espera = 60.0 if device == "auto" else 300.0      # no processador a primeira frase pode demorar
+            try:
+                tr.start()
+                tr.translate("Good morning everyone.", "en", "pt", timeout=espera)
+                t0 = time.time()
+                tr.translate("Thank you very much for coming today.", "en", "pt", timeout=espera)
+                tr.ms_frase = (time.time() - t0) * 1000
+                if device == "auto" and tr.gpu_layers == 0:
+                    raise RuntimeError("o modelo não coube na memória da placa de vídeo")
+            except Exception as e:  # noqa: BLE001
+                log.warning("tradutor %s (%s) não serviu: %s", variant, device, e)
+                tr.stop()
+                falhas.append((variant, str(e)))
+                continue
+            if tr.backend == "?":
+                tr.backend = "GPU" if device == "auto" else "CPU"
+            tr.gpu_name = placa
+            log.info("tradutor: %s, %s %s, %.0f ms por frase curta", variant, tr.backend, placa, tr.ms_frase)
+            if device == "cpu":
+                self.mt_note = ("Tradução no processador (escolhido nos Ajustes)." if self.cfg.mt_pref == "cpu" else
+                                "Nenhuma placa de vídeo pôde ser usada: a tradução está no processador (mais lenta).")
+            elif tr.ms_frase > 2500:
+                self.mt_note = (f"A tradução está lenta ({tr.ms_frase / 1000:.1f} s por frase). "
+                                "A placa de vídeo está ocupada com outro programa?").replace(".", ",", 1)
+            else:
+                self.mt_note = ""
+            if falhas:
+                log.info("tentativas anteriores: %s", falhas)
             return tr
-        tr = LlamaTranslator(exe, model, logf, parallel=4, device="auto")
-        try:
-            tr.start()
-            self.mt_note = ""
-        except Exception as e:  # noqa: BLE001
-            log.warning("tradutor não subiu com a placa de vídeo (%s); tentando no processador", e)
-            tr.stop()
-            tr = LlamaTranslator(exe, model, logf, parallel=2, device="cpu")
-            tr.start()
-            self.mt_note = "A placa de vídeo não pôde ser usada; a tradução está no processador (mais lenta)."
-        if tr.backend == "CPU" and not self.mt_note and variant != "win-cuda":
-            self.mt_note = "Sem placa NVIDIA: a tradução roda no processador (mais lenta)."
-        return tr
+        log.error("nenhum motor de tradução subiu: %s", falhas)
+        raise RuntimeError("Não consegui ligar o tradutor: " + (falhas[-1][1] if falhas else "nenhum motor disponível"))
 
     # ------------------------------------------------------------------ partida e parada
     def start(self) -> None:
@@ -211,8 +238,16 @@ class Session:
         snap["in_err"] = self.in_err
         snap["out_err"] = dict(self.out_err)
         snap["mt_backend"] = getattr(self.translator, "backend", "") if self.translator is not None else ""
+        snap["mt_gpu"] = getattr(self.translator, "gpu_name", "") if self.translator is not None else ""
         snap["mt_note"] = self.mt_note
         snap["file_done"] = self.file_done
         if self.inp is not None and hasattr(self.inp, "overflows"):
             snap["in_overflows"] = self.inp.overflows
+        if self.running:
+            # dispositivo que some no meio do uso (cabo USB solto, cabo virtual removido)
+            if self.inp is not None and not self.cfg.input_file and not self.inp.active():
+                snap["in_err"] = "A entrada parou. O dispositivo foi desconectado?"
+            for cid, o in self.outs.items():
+                if not o.active() and cid not in snap["out_err"]:
+                    snap["out_err"][cid] = "A saída parou. O dispositivo foi desconectado?"
         return snap

@@ -93,15 +93,21 @@ ASSETS: dict[str, Asset] = {a.id: a for a in [
 ]}
 
 
-def llama_variant(pref: str = "auto") -> str:
-    """Qual motor de tradução usar nesta máquina. pref: auto | cpu | vulkan."""
+def translator_chain(pref: str = "auto") -> list[tuple[str, str]]:
+    """Ordem de tentativa do motor de tradução nesta máquina: (variante, dispositivo).
+
+    dispositivo "auto" = usa a placa de vídeo; "cpu" = só o processador.
+    pref: auto | cpu | vulkan.
+    """
     if sys.platform == "win32":
         if pref == "cpu":
-            return "win-cpu"
+            return [("win-cpu", "cpu")]
         if pref == "vulkan":
-            return "win-vulkan"
-        return "win-cuda" if has_nvidia() else "win-cpu"
-    return "linux-arm64" if platform.machine().lower() in ("aarch64", "arm64") else "linux-x64"
+            return [("win-vulkan", "auto"), ("win-cpu", "cpu")]
+        chain = [("win-cuda", "auto")] if has_nvidia() else []
+        return chain + [("win-vulkan", "auto"), ("win-cpu", "cpu")]
+    v = "linux-arm64" if platform.machine().lower() in ("aarch64", "arm64") else "linux-x64"
+    return [(v, "cpu")]
 
 
 def llama_dir(models_dir: Path, variant: str) -> Path:
@@ -113,10 +119,10 @@ def needed(langs: list[str], mt_pref: str = "auto") -> list[Asset]:
     ids = ["vad", "stt", "tagger", "voz"]
     if any(LANGS[c].tts == "kokoro" for c in langs if c in LANGS):
         ids.append("voz_zh")
-    variant = llama_variant(mt_pref)
-    ids.append(f"llama-{variant}")
-    if variant == "win-cuda":
-        ids.append("cudart")
+    for variant, _dev in translator_chain(mt_pref):
+        ids.append(f"llama-{variant}")
+        if variant == "win-cuda":
+            ids.append("cudart")
     ids.append("mt")
     return [ASSETS[i] for i in ids]
 
