@@ -26,6 +26,22 @@ def _limpa(texto: str) -> str:
     return t
 
 
+def tira_repeticao(texto: str, dur_s: float) -> str:
+    """O Whisper às vezes não fecha a frase e escreve de novo o começo dela ("Vamos começar com os números. Vamos
+    começar"). Só corta quando as duas coisas acontecem juntas: a última frase repete a anterior (inteira ou o
+    começo) E há texto demais para o tempo de áudio. Quem repete de verdade ("Muito bem. Muito bem.") não é cortado."""
+    limite = 9.0 if re.search(r"[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]", texto) else 20.0      # letras por segundo
+    norm = lambda f: re.sub(r"[^\w ]", "", f.lower()).strip()      # noqa: E731
+    frases = [f.strip() for f in re.findall(r"[^.!?。！？]+[.!?。！？]*", texto) if f.strip()]
+    while len(frases) >= 2 and dur_s > 0 and len(" ".join(frases)) / dur_s > limite:
+        ult, ant = norm(frases[-1]), norm(frases[-2])
+        if not ult or not ant.startswith(ult):
+            break
+        frases.pop()
+        texto = " ".join(frases)
+    return texto
+
+
 def parece_alucinacao(texto: str, dur_s: float) -> bool:
     t = texto.lower().strip()
     if not t:
@@ -86,7 +102,7 @@ class Stt:
         s.accept_waveform(16000, x16)
         self.rec.decode_stream(s)
         r = s.result
-        texto = _limpa(r.text)
+        texto = tira_repeticao(_limpa(r.text), len(x16) / 16000.0)
         if parece_alucinacao(texto, len(x16) / 16000.0):
             texto = ""
         return self._lang(r.lang) or (lang or ""), texto

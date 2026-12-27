@@ -161,3 +161,15 @@ def test_acabamento_da_fala_corta_silencio_e_iguala_volume():
 ])
 def test_filtro_de_texto_inventado(texto, dur, esperado):
     assert parece_alucinacao(texto, dur) is esperado
+
+
+def test_repeticao_inventada_pelo_reconhecimento_e_cortada():
+    from tf_traduz.stt import tira_repeticao as t
+    assert t("Vamos começar com os números. Vamos começar", 1.6) == "Vamos começar com os números."
+    assert t("Estou muito feliz por estar aqui. Estou muito feliz por estar aqui.", 2.4) == "Estou muito feliz por estar aqui."
+    # repetição de verdade, com tempo para ela, fica
+    assert t("Muito bem. Muito bem.", 2.0) == "Muito bem. Muito bem."
+    assert t("Vamos começar com os números. Vamos começar", 3.2) == "Vamos começar com os números. Vamos começar"
+    # texto rápido sem repetição não é mexido
+    assert t("Bom dia a todos. Vamos começar a reunião de hoje.", 2.0) == "Bom dia a todos. Vamos começar a reunião de hoje."
+    assert t("你好，欢迎大家。你好，欢迎大家。", 1.2) == "你好，欢迎大家。"

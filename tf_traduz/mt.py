@@ -186,11 +186,21 @@ def has_nvidia() -> bool:
     return any(Path(p).exists() for p in ("/usr/lib/x86_64-linux-gnu/libcuda.so.1", "/usr/lib64/libcuda.so.1"))
 
 
+def _path_do_motor(bindir: str) -> str:
+    """PATH do motor de tradução: a pasta dele primeiro e, por último, a do próprio programa, que traz uma cópia do
+    Visual C++ Runtime. O Windows só chega nela se a biblioteca não estiver instalada no sistema."""
+    partes = [bindir, os.environ.get("PATH", "")]
+    base = getattr(sys, "_MEIPASS", None)
+    if base:
+        partes += [base, os.path.join(base, "PySide6")]
+    return os.pathsep.join(p for p in partes if p)
+
+
 def list_gpu_devices(server_exe: str | Path, timeout: float = 30.0) -> list[str]:
     """Placas de vídeo que este motor de tradução consegue usar (saída de --list-devices)."""
     exe = Path(server_exe)
     env = dict(os.environ)
-    env["PATH"] = str(exe.parent) + os.pathsep + env.get("PATH", "")
+    env["PATH"] = _path_do_motor(str(exe.parent))
     if sys.platform != "win32":
         env["LD_LIBRARY_PATH"] = str(exe.parent) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
     kw = {"creationflags": 0x08000000} if sys.platform == "win32" else {}
@@ -275,7 +285,7 @@ class LlamaTranslator:
             cmd += ["--log-file", str(self.log_path)]
         env = dict(os.environ)
         bindir = str(self.server_exe.parent)
-        env["PATH"] = bindir + os.pathsep + env.get("PATH", "")
+        env["PATH"] = _path_do_motor(bindir)
         if sys.platform != "win32":
             env["LD_LIBRARY_PATH"] = bindir + os.pathsep + env.get("LD_LIBRARY_PATH", "")
         kw = {}

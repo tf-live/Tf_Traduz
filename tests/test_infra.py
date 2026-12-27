@@ -153,7 +153,7 @@ def test_tradutor_tenta_placa_nvidia_depois_vulkan_depois_processador(tmp_path, 
             self.variant, self.device = Path(exe).parent.name, device
             self.backend, self.gpu_layers, self.gpu_name, self.ms_frase = "?", -1, "", 0.0
 
-        def start(self):
+        def start(self, timeout=240.0):
             ligados.append(self.variant)
             if self.variant in cena["falha_start"]:
                 raise RuntimeError("faltou uma biblioteca da placa de vídeo")

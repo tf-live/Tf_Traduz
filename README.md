@@ -31,6 +31,9 @@ ordem: placa NVIDIA (CUDA), qualquer placa de vídeo (Vulkan) e, por último, o 
 vale depois de traduzir duas frases de verdade; se uma falhar, ele passa para a próxima sozinho. O rodapé
 mostra onde a tradução ficou (“placa de vídeo” ou “processador”) e os tempos de ouvir, traduzir e falar.
 
+Na série RTX 50 o primeiro INICIAR pode levar alguns minutos em “Ligando o tradutor”: o driver da NVIDIA prepara
+o motor para a placa e guarda o resultado. Nas vezes seguintes é rápido. Faça esse primeiro INICIAR antes do evento.
+
 ## A tela
 
 - **ORIGINAL** (à esquerda): escolha a entrada e os canais dela. Mostra o nível, o **idioma falado agora**

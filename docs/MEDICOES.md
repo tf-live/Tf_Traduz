@@ -82,8 +82,10 @@ Fala de mentira (um tom por idioma), para medir só o caminho do áudio:
 | Luz do idioma falado | Inglês → Português → Inglês → Espanhol, na ordem certa |
 | Erros de dispositivo | nenhum |
 
-O mesmo passou com um cabo só (primeiro a entrada, depois a saída), que é o jeito que roda no Windows do
-GitHub com o cabo VB-CABLE. O resultado dessa prova no Windows fica no registro de cada montagem.
+O mesmo passou com um cabo só (primeiro a entrada, depois a saída). É essa prova que roda no **Windows** do GitHub a
+cada montagem, com o executável final e o cabo virtual VB-CABLE, em WASAPI: passou na 0.1.2 (original 2,10 s depois
+do ao vivo para um alvo de 2,0 s; tradução 0,45 a 0,52 s depois do fim da fala; nenhum erro). O VB-CABLE é de outra
+marca; com o VAC ainda falta testar.
 
 **Na mesma máquina, com os modelos de verdade, não deu tempo real.** O reconhecimento levou 4,2 s por frase
 (2 núcleos), a fila encheu e os canais caíram no plano B: tocar o original com atraso em vez da tradução.
@@ -163,5 +165,7 @@ A voz lê bem palavras e tropeça em algarismos. Antes e depois de escrever por 
 
 - Tempo de ouvir, traduzir e falar no PC do evento (o rodapé do programa mostra esses três tempos).
 - A tradução na placa de vídeo (NVIDIA pelo CUDA ou qualquer placa pelo Vulkan): nenhuma máquina de teste tem placa.
+  Conferido até aqui: os arquivos baixam, batem com o SHA-256 e se instalam; o motor traz código pronto para a
+  RTX 4070 e código genérico para a RTX 5070 Ti, que o driver adapta na primeira partida.
 - Atraso real de ponta a ponta com VAC e vMix, e uso de placa e de processador com o vMix rodando junto.
 - Detecção de voz masculina/feminina e de idioma com vozes reais de evento.

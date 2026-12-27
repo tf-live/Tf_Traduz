@@ -46,7 +46,7 @@ class Session:
         say = progress or (lambda s: None)
         with self._lock:
             if self.translator is None:
-                say("Ligando o tradutor…")
+                say("Ligando o tradutor… (na primeira vez a placa de vídeo pode levar alguns minutos)")
                 self.translator = self._start_translator()
             elif hasattr(self.translator, "alive") and not self.translator.alive():
                 say("Religando o tradutor…")
@@ -80,9 +80,11 @@ class Session:
                     continue
                 placa = placa_principal(devs)
             tr = LlamaTranslator(exe, model, logf, parallel=4 if device == "auto" else 2, device=device)
-            espera = 60.0 if device == "auto" else 300.0      # no processador a primeira frase pode demorar
+            # A primeira vez pode demorar: no processador pela lentidão; numa placa mais nova que este motor
+            # (série RTX 50), porque o driver da NVIDIA traduz o motor para a placa e guarda o resultado.
+            espera = 300.0
             try:
-                tr.start()
+                tr.start(timeout=900.0 if variant == "win-cuda" else 300.0)
                 tr.translate("Good morning everyone.", "en", "pt", timeout=espera)
                 t0 = time.time()
                 tr.translate("Thank you very much for coming today.", "en", "pt", timeout=espera)
