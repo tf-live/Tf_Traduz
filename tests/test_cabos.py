@@ -24,7 +24,7 @@ def test_conferencia_dos_cabos_aprova_a_saida_certa_e_reprova_a_errada():
     for canal in ("pt", "en"):
         ok, notas = cabos.confere(canal, outs[canal], marcas)
         assert ok, notas
-    assert [round(f) for _, f, _, _ in cabos.esperado("pt", marcas)] == [365, 300, 365, 360]
+    assert [round(f) for _, f, _, _ in cabos.esperado("pt", marcas)] == [368, 300, 368, 362]
     assert [round(f) for _, f, _, _ in cabos.esperado("en", marcas)] == [500, 240, 500, 240]
     # canais trocados, som faltando e som atrasado têm de reprovar
     assert not cabos.confere("pt", outs["en"], marcas)[0]

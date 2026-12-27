@@ -10,7 +10,7 @@ root = os.path.abspath(os.path.join(SPECPATH, ".."))
 ico = os.path.join(root, "packaging", "icone.ico")
 
 binaries = collect_dynamic_libs("sherpa_onnx")
-hidden = collect_submodules("sherpa_onnx") + collect_submodules("tf_traduz")
+hidden = collect_submodules("sherpa_onnx") + collect_submodules("tf_traduz") + collect_submodules("num2words")
 datas = [(ico, "packaging"), (os.path.join(root, "packaging", "icone.png"), "packaging")]
 
 a = Analysis(

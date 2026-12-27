@@ -329,6 +329,9 @@ def prova(out: Path, specs: list[str], modo: str = "logica", md: Optional[Path] 
     diz(f"# TF Traduz {__version__} — prova com cabos virtuais", "",
         f"- sistema: {platform.platform()} · executável: {'sim' if getattr(sys, 'frozen', False) else 'não'}",
         f"- modo: {'modelos de verdade' if modo == 'real' else 'lógica (fala de mentira, um tom por idioma)'}", "")
+    for kind, rotulo in (("output", "saídas"), ("input", "entradas")):
+        diz(f"- {rotulo} que o programa enxerga: " + ("; ".join(d.label for d in audio_io.list_devices(kind)) or "nenhuma"))
+    diz("")
     try:
         cabos = [cabo(s) for s in specs]
     except Exception as e:  # noqa: BLE001

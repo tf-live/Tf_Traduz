@@ -66,6 +66,52 @@ FALSO = {
 }
 
 
+# Frases em que o português do Brasil e o de Portugal usam palavras ou construções diferentes:
+# (inglês, marcas do Brasil, marcas de Portugal)
+PT_BR = [
+    ("I am watching the game on my cell phone.", [r"assistindo", r"\bvendo\b", r"celular"],
+     [r"\ba (ver|assistir)\b", r"telem[óo]vel"]),
+    ("The bus leaves from the train station at seven.", [r"[ôo]nibus", r"\btrem\b", r"\btrens\b"],
+     [r"autocarro", r"comboio"]),
+    ("Please save the file and turn off the screen.", [r"arquivo", r"\btela\b"], [r"ficheiro", r"ecr[ãa]"]),
+    ("Our team is working on this project right now.", [r"\bequipe\b", r"\btime\b", r"trabalhando"],
+     [r"\bequipa\b", r"\ba trabalhar\b"]),
+    ("We had breakfast and then went to the bathroom.", [r"caf[ée] da manh[ãa]", r"banheiro"],
+     [r"pequeno[- ]almo[çc]o", r"casa de banho"]),
+    ("Use the mouse to register your user name.", [r"\bmouse\b", r"registr", r"cadastr", r"usu[áa]rio"],
+     [r"\brato\b", r"regist[aeo]", r"utilizador"]),
+    ("The kids are eating ice cream on the sidewalk.", [r"sorvete", r"cal[çc]ada", r"comendo", r"tomando"],
+     [r"\bgelado", r"\bpasseio\b", r"\ba comer\b"]),
+    ("I am going to take the subway and call you later.", [r"metrô", r"\bte lig", r"ligar para voc[êe]", r"\bvou te\b"],
+     [r"\bmetro\b", r"ligo-te", r"ligar-te", r"telefono-te"]),
+]
+
+
+def confere_pt_br(tr, com_contraste: bool = False) -> tuple[bool, str, list[str]]:
+    """A tradução para o português sai no português do Brasil? Devolve (ok, resumo, linhas de detalhe)."""
+    n_br = n_pt = 0
+    achadas: list[str] = []
+    det: list[str] = []
+    for ingles, m_br, m_pt in PT_BR:
+        txt = tr.translate(ingles, "en", "pt", timeout=120.0)
+        t = _norm(txt)
+        br = [m.group(0) for p in m_br for m in [re.search(p, t)] if m]
+        pt = [m.group(0) for p in m_pt for m in [re.search(p, t)] if m]
+        n_br += bool(br) and not pt
+        n_pt += bool(pt)
+        achadas += br
+        det.append(f"{'✗' if pt else '✓' if br else '·'} “{ingles}” → “{txt}”" + (f"  (forma de Portugal: {', '.join(pt)})" if pt else ""))
+    ok = n_pt == 0 and n_br >= 4
+    resumo = (f"{n_br} de {len(PT_BR)} frases com palavras do Brasil ({', '.join(dict.fromkeys(achadas))}); "
+              f"formas de Portugal: {n_pt}")
+    if com_contraste:
+        det.append("")
+        det.append("Para comparar, as mesmas frases pedidas como português de Portugal (pt-PT), que o programa NÃO usa:")
+        for ingles, _, _ in PT_BR[:5]:
+            det.append(f"· “{ingles}” → “{tr.translate(ingles, 'en', 'pt', timeout=120.0, tgt_code='pt-PT')}”")
+    return ok, resumo, det
+
+
 class _Fuzzy(FakeTranslator):
     """Tradutor de mentira que acha a frase mais parecida no dicionário de teste."""
 
@@ -219,7 +265,12 @@ def e2e(md: Path, out: Path, langs: list[str], extras: list[str], pref: str, rea
     t0 = time.time()
     tr, nota = _translator(md, pref)
     _say(rel, [f"- tradutor: {getattr(tr, 'backend', '?')} (subiu em {time.time() - t0:.1f} s) {nota}"])
+    br_ok = True
     try:
+        if pref != "falso" and "pt" in langs:
+            br_ok, resumo, det = confere_pt_br(tr, com_contraste=True)
+            _say(rel, ["", f"## Português do Brasil — {'OK' if br_ok else 'COM PROBLEMA'}", "", f"- {resumo}", ""]
+                 + [f"- {d}" if d else "" for d in det])
         eng = _engine(md, langs, extras, tr)
         partes, marcas, t = [np.zeros(SR, np.float32)], [], 1.0
         for lang, genero, fala in CENA:
@@ -236,7 +287,7 @@ def e2e(md: Path, out: Path, langs: list[str], extras: list[str], pref: str, rea
         dt = time.time() - t0
         eng.stop()
         cands = list(eng.candidates)
-        tudo_ok = True
+        tudo_ok = br_ok
         res = {}
         for cid, y in outs.items():
             sf.write(str(out / f"saida-{cid}.mp3"), y, SR, format="MP3")
@@ -288,6 +339,8 @@ def selftest(md: Path, out: Path, pref: str) -> int:
         import sherpa_onnx
         import soxr  # noqa: F401
         from PySide6 import QtCore
+        from .numeros import falavel
+        assert falavel("R$ 250,00", "pt") == "duzentos e cinquenta reais", "números por extenso não funcionam"
         return f"sherpa-onnx {sherpa_onnx.__version__}, Qt {QtCore.qVersion()}, numpy {np.__version__}"
 
     def p_audio():
@@ -310,13 +363,19 @@ def selftest(md: Path, out: Path, pref: str) -> int:
         assert _tem_chaves(txt, ["bom dia", "resultados"]) >= 0.5, f"tradução estranha: {txt!r}"
         return f"→ “{txt}” em {(time.time() - t0) * 1000:.0f} ms"
 
+    def p_br():
+        ok, resumo, det = confere_pt_br(estado["tr"])
+        assert ok, resumo + " | " + " | ".join(d for d in det if d.startswith("✗"))
+        return resumo
+
     def p_eng():
         estado["eng"] = _engine(md, ["pt", "en"], [], estado["tr"])
 
     def p_tts_stt():
         eng = estado["eng"]
         res = []
-        for g, sid in (("M", 5), ("F", 0)):
+        from .langs import voz_padrao
+        for g, sid in (("M", voz_padrao("pt", "M")), ("F", voz_padrao("pt", "F"))):
             t0 = time.time()
             x, sr = eng.tts.synth(estado["pt"], "pt", sid)
             t_tts = time.time() - t0
@@ -353,6 +412,8 @@ def selftest(md: Path, out: Path, pref: str) -> int:
     if passo("modelos instalados", p_models) and passo("tradutor no ar", p_tr):
         try:
             passo("tradução inglês → português", p_mt)
+            if pref != "falso":
+                passo("a tradução sai em português do Brasil", p_br)
             if passo("motor carregado", p_eng):
                 passo("voz e reconhecimento (ida e volta)", p_tts_stt)
                 passo("fluxo completo (inglês entra, português e inglês saem)", p_fluxo)

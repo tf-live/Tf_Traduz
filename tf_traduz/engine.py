@@ -24,6 +24,7 @@ import numpy as np
 from .channel import ChannelOut, Item
 from .dsp import SR, SR_ANA, StreamResampler, finish_tts, speech_level
 from .langs import LANGS, ORDEM, voz_padrao
+from .mt import concorda_genero
 from .ring import Ring
 from .segmenter import SegCfg, Segmenter
 
@@ -553,11 +554,13 @@ class Engine:
             for sid, chs in groups.items():
                 speed = self._speed_for(max(self._atraso(seg, ch) for ch in chs))
                 t1 = time.time()
-                x, sr = self.tts.synth(out, tgt, sid, speed)
+                modo = self.ch_cfg[chs[0].cid].voice_mode if chs[0].cid in self.ch_cfg else "auto"
+                dito = concorda_genero(out, tgt, modo if modo in ("M", "F") else (seg.gender or "M"))
+                x, sr = self.tts.synth(dito, tgt, sid, speed)
                 a = finish_tts(x, sr, self._tts_target())
                 tts_ms = (time.time() - t1) * 1000
                 for ch in chs:
-                    ch.set_tts(seg.id, a, out)
+                    ch.set_tts(seg.id, a, dito)
             self.stats["mt_ms"] = mt_ms
             self.stats["tts_ms"] = tts_ms
             self.stats["total_ms"] = (time.time() - seg.t_end) * 1000

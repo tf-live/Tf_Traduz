@@ -103,6 +103,20 @@ usar o mesmo cabo ao mesmo tempo.
 - **Um canal só**: sem saber o que pode ser falado, o programa considera todos os idiomas da lista. Marque nos
   Ajustes os idiomas que podem aparecer no evento; quanto menos opções, mais certeira a detecção.
 
+## Português do Brasil
+
+O canal Português é o do **Brasil**:
+
+- a tradução é pedida como `pt-BR` (celular, ônibus, tela, equipe, “estou assistindo”), e cada montagem confere
+  isso sozinha com oito frases em que Brasil e Portugal falam diferente;
+- as vozes padrão são a **M4** e a **F3**, escolhidas por medição como as de sotaque mais brasileiro entre as dez
+  do modelo ([docs/MEDICOES.md](docs/MEDICOES.md)). No lápis do canal dá para ouvir e trocar;
+- números, dinheiro, horas, datas e porcentagens são escritos por extenso antes da voz (“R$ 250,00” vira
+  “duzentos e cinquenta reais”); vale também para inglês e espanhol;
+- voz feminina agradece com “obrigada” e masculina com “obrigado”.
+
+Na entrada, o reconhecimento entende qualquer sotaque.
+
 ## Idiomas
 
 Entrada (o que o palestrante fala) e saída (canais): Português, Inglês, Espanhol, Chinês (Mandarim), Francês,

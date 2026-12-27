@@ -10,6 +10,7 @@ import contextlib
 import json
 import logging
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -27,12 +28,17 @@ log = logging.getLogger("tf_traduz.mt")
 MODEL_FILE = "translategemma-4b-it-Q4_K_M.gguf"
 
 
-def build_prompt(texto: str, src: str, tgt: str) -> str:
-    """Formato com que o TranslateGemma foi treinado (duas linhas em branco antes do texto)."""
+def build_prompt(texto: str, src: str, tgt: str, tgt_code: Optional[str] = None) -> str:
+    """Formato com que o TranslateGemma foi treinado (duas linhas em branco antes do texto).
+
+    O código do idioma escolhe a variante: o português vai como "Portuguese (pt-BR)", português do Brasil.
+    No modelo oficial, pt-BR e pt-PT têm o mesmo nome ("Portuguese") e só o código muda.
+    tgt_code só é usado nas conferências, para comparar com outra variante."""
     s, t = LANGS[src], LANGS[tgt]
+    t_code = tgt_code or t.mt_code
     return (
         "<start_of_turn>user\n"
-        f"You are a professional {s.mt_name} ({s.mt_code}) to {t.mt_name} ({t.mt_code}) translator. "
+        f"You are a professional {s.mt_name} ({s.mt_code}) to {t.mt_name} ({t_code}) translator. "
         f"Your goal is to accurately convey the meaning and nuances of the original {s.mt_name} text "
         f"while adhering to {t.mt_name} grammar, vocabulary, and cultural sensitivities.\n"
         f"Produce only the {t.mt_name} translation, without any additional explanations or commentary. "
@@ -48,6 +54,18 @@ def _limpa_saida(texto: str) -> str:
     if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'“”":
         t = t[1:-1].strip()
     return " ".join(t.split())
+
+
+_OBRIGADO = re.compile(r"((?:^|[.!?…,;:]\s+|\bmuit[íi]ssimo\s+|\bmuito\s+|\b(?:e|mas)\s+))(obrigad)([oa])\b(?!\s+a\s+\w+[aei]r\b)", re.I)
+
+
+def concorda_genero(texto: str, lang: str, genero: Optional[str]) -> str:
+    """Mulher agradece com "obrigada", homem com "obrigado". O tradutor não sabe quem fala e costuma escrever
+    sempre no masculino. Só mexe no agradecimento; "foi obrigado a sair" fica como está."""
+    if lang != "pt" or genero not in ("M", "F"):
+        return texto
+    fim = "a" if genero == "F" else "o"
+    return _OBRIGADO.sub(lambda m: m.group(1) + m.group(2) + (fim.upper() if m.group(3).isupper() else fim), texto)
 
 
 def find_server(bin_dir: str | Path) -> Optional[Path]:
@@ -308,7 +326,6 @@ class LlamaTranslator:
             txt = self.log_path.read_text(encoding="utf-8", errors="ignore")[-200000:]
         except Exception:
             return
-        import re
         m = re.findall(r"offloaded (\d+)/(\d+) layers to GPU", txt)
         if m:
             self.gpu_layers = int(m[-1][0])
@@ -336,12 +353,12 @@ class LlamaTranslator:
                 self._slots[tgt] = len(self._slots) % self.parallel
             return self._slots[tgt]
 
-    def translate(self, texto: str, src: str, tgt: str, timeout: float = 20.0) -> str:
+    def translate(self, texto: str, src: str, tgt: str, timeout: float = 20.0, tgt_code: Optional[str] = None) -> str:
         texto = (texto or "").strip()
         if not texto or src == tgt:
             return texto
         body = {
-            "prompt": build_prompt(texto, src, tgt),
+            "prompt": build_prompt(texto, src, tgt, tgt_code),
             "n_predict": int(min(400, 60 + 3 * len(texto))),
             "temperature": 0.0,
             "top_k": 1,

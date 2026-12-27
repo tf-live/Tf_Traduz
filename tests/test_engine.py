@@ -265,7 +265,13 @@ def test_respiro_entre_o_original_e_a_voz_da_traducao():
     ch.add(Item(seg_id=2, onset=2 * SR, end=3 * SR, kind="tts", audio=fala("en", 1.0)))    # tradução já pronta
     y = np.concatenate([ch.render(960) for _ in range(250)])
     regs = _regioes(y, gap=0.1)
-    assert len(regs) == 2 and abs((regs[1][0] - regs[0][1]) - 0.30) < 0.03
+    assert len(regs) == 2 and abs((regs[1][0] - regs[0][1]) - 0.40) < 0.03
+    # e na volta, da tradução para o original (atrasado, pronto para tocar), também
+    ch.add(Item(seg_id=5, onset=0, end=SR, kind="tts", audio=fala("en", 1.0)))
+    ch.add(Item(seg_id=6, onset=0, end=SR, kind="pass"))
+    y = np.concatenate([ch.render(960) for _ in range(150)])
+    regs = _regioes(y, gap=0.1)
+    assert len(regs) == 2 and abs((regs[1][0] - regs[0][1]) - 0.40) < 0.03
     # entre dois originais seguidos não entra respiro a mais
     ch.add(Item(seg_id=3, onset=0, end=SR, kind="pass"))
     ch.add(Item(seg_id=4, onset=SR, end=2 * SR, kind="pass"))

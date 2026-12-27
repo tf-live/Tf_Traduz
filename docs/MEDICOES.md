@@ -127,6 +127,38 @@ Máquinas do GitHub, sem placa de vídeo, com o tradutor de verdade (TranslateGe
   2 s o idioma de quem falou antes.
 - Se o original de um trecho já tocou num canal e a tradução emendada falha, o canal não repete o original.
 
+## 27/12/2026 — sotaque: Brasil ou Portugal?
+
+O modelo de voz só diz “Portuguese”, sem dizer de onde. Então o sotaque foi medido no som, comparando cada voz
+com ela mesma falando inglês (que tem os dois sons de referência):
+
+- **“ti” e “te”** (tia, tipo, noite, leite): no Brasil viram “tch”; em Portugal são “t” seco. **As dez vozes fazem
+  “tch”**: 45 a 67 ms de chiado antes da vogal, contra 10 a 27 ms do “t” seco do espanhol na mesma voz.
+- **“s” no fim da palavra** (três, depois, amigos): no Brasil é “s” (como em *kiss*); em Portugal, e também no
+  Rio, é “x” (como em *fish*). Aqui as vozes são bem diferentes entre si:
+
+| Voz | “s” final do lado do “s” | “s” no meio (gosto, lista) | Situação em português |
+|---|---|---|---|
+| M4 | 100% | 61% | **padrão masculina** |
+| M3 | 88% | 78% | boa opção, fala mais rápido |
+| M5 | 75% | 83% | boa opção, voz mais grave |
+| M1 | 25% | 72% | era o padrão até a 0.1.1 |
+| F3 | 96% | 83% | **padrão feminina** |
+| F1 | não repetido (na 1ª rodada, quase sempre “x”) | 39% | era o padrão até a 0.1.1 |
+
+F5 e F4 também ficaram do lado do “s” na primeira rodada; F2 e M2, do lado do “x”. São 18 a 24 falas por célula,
+medidas por programa. **Quem decide se o sotaque agrada é o ouvido.**
+
+## 27/12/2026 — números na voz
+
+A voz lê bem palavras e tropeça em algarismos. Antes e depois de escrever por extenso, ouvido pelo Whisper:
+
+| Texto | Antes | Depois |
+|---|---|---|
+| R$ 250,00 e temos 1.500 lugares | “2,5 mil e 5 mil e temos 1 e 5 mil lugares” | “R$ 250 e temos 1.500 lugares” |
+| 12,5% no 3º trimestre (voz F1) | “12 ossos a Sins of Sins Nutri do trimestre” | “12,5% no terceiro trimestre” |
+| $1,500 in sales | “won $500 in sales” | “$1,500 in sales” |
+
 ## Falta medir
 
 - Tempo de ouvir, traduzir e falar no PC do evento (o rodapé do programa mostra esses três tempos).

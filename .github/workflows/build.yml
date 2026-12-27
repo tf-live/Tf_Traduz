@@ -187,7 +187,8 @@ jobs:
         shell: bash
         run: |
           "TF Traduz/tf-traduz-diag.exe" --dispositivos
-          "TF Traduz/tf-traduz-diag.exe" --cabos --cabo-a "CABLE Input|CABLE Output" --saida cabos-out
+          # as duas pontas do VB-CABLE têm "VB-Audio Virtual Cable" no nome; o nome da frente muda com o Windows
+          "TF Traduz/tf-traduz-diag.exe" --cabos --cabo-a "VB-Audio Virtual Cable" --saida cabos-out
       - name: Resultado
         if: always()
         shell: bash

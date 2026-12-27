@@ -17,10 +17,12 @@ class Lang:
 
     @property
     def nome_longo(self) -> str:
-        return "Chinês (Mandarim)" if self.code == "zh" else self.nome
+        return {"zh": "Chinês (Mandarim)", "pt": "Português (Brasil)"}.get(self.code, self.nome)
 
 
 _L = [
+    # Português é o do Brasil: a tradução é pedida como pt-BR e a voz foi medida com sotaque brasileiro
+    # (docs/MEDICOES.md). Na entrada, o reconhecimento entende qualquer sotaque.
     Lang("pt", "Português", "PT", "Portuguese", "pt-BR", "supertonic", "pt", True),
     Lang("en", "Inglês", "EN", "English", "en", "supertonic", "en", True),
     Lang("es", "Espanhol", "ES", "Spanish", "es", "supertonic", "es", True),
@@ -54,6 +56,9 @@ VOZ_PADRAO = {
     "supertonic": {"M": 5, "F": 0},
     "kokoro": {"M": 49, "F": 47},
 }
+# Em português, M4 e F3: são tão claras quanto as outras e têm o sotaque mais brasileiro. As vozes M1 e F1 falam
+# o "s" final quase sempre como "x" ("trêx", "depoix"), jeito de Portugal (medido em docs/MEDICOES.md).
+VOZ_PADRAO_IDIOMA = {"pt": {"M": 8, "F": 2}}
 
 
 def vozes(lang_code: str) -> dict[str, list[tuple[str, int]]]:
@@ -65,7 +70,7 @@ def vozes(lang_code: str) -> dict[str, list[tuple[str, int]]]:
 
 def voz_padrao(lang_code: str, genero: str) -> int:
     lang = LANGS[lang_code]
-    return VOZ_PADRAO[lang.tts][genero]
+    return VOZ_PADRAO_IDIOMA.get(lang_code, VOZ_PADRAO[lang.tts])[genero]
 
 
 def nome(code: str | None) -> str:

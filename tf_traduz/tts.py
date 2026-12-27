@@ -9,6 +9,7 @@ from typing import Optional
 import numpy as np
 
 from .langs import LANGS
+from .numeros import falavel
 
 SUPERTONIC_DIR = "sherpa-onnx-supertonic-3-tts-int8-2026-05-11"
 KOKORO_DIR = "kokoro-multi-lang-v1_0"
@@ -82,7 +83,7 @@ class Tts:
         """Gera a fala. Devolve (amostras float32, taxa)."""
         import sherpa_onnx
         lang = LANGS[lang_code]
-        texto = _prepara_texto(texto)
+        texto = falavel(_prepara_texto(texto), lang_code)      # números, dinheiro, horas... por extenso
         if not texto:
             return np.zeros(0, np.float32), 48000
         speed = float(max(0.8, min(1.5, speed)))

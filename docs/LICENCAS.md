@@ -18,6 +18,7 @@ terceiros, confira cada licença no site oficial: algumas pedem aviso de autoria
 | libsndfile / soundfile | leitura de arquivos de áudio | LGPL 2.1 / BSD |
 | soxr | conversão de taxa de amostragem | LGPL 2.1 |
 | NumPy | contas | BSD |
+| num2words | números por extenso antes da voz | LGPL |
 
 O modelo Seamless, da Meta, ficou de fora de propósito: a licença dele não permite uso comercial.
 
