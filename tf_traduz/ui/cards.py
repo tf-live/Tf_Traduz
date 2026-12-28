@@ -63,8 +63,10 @@ def _fill(combo: QComboBox, ops: list[tuple[str, str]], atual: str) -> None:
     combo.blockSignals(False)
 
 
-AVISO_CABO = ("Nada tocando neste cabo. No vMix: Settings → Audio Outputs → escolha este cabo no bus do original.")
-AVISO_ENTRADA = ("Nada chegando nesta entrada. Confira o cabo e, no Windows, Privacidade → Microfone.")
+AVISO_CABO = "Nada tocando neste cabo. No vMix: Settings → Audio Outputs → escolha este cabo no bus do original."
+AVISO_ENTRADA = "Nada chegando nesta entrada. Confira o cabo e o volume dela no Windows."
+AVISO_BLOQUEIO = ("O Windows está bloqueando o som para os programas. Abra Configurações → Privacidade e segurança → "
+                  "Microfone e ligue o acesso para apps da área de trabalho.")
 TIPOS_TESTE = ("Áudio ou vídeo (*.wav *.mp3 *.m4a *.aac *.flac *.ogg *.wma *.mp4 *.mov *.mkv *.avi *.webm *.mts *.mpg);;"
                "Todos (*.*)")
 
@@ -104,6 +106,14 @@ class OriginalCard(QFrame):
 
         self.meter = Meter(height=12)
         lay.addWidget(self.meter)
+        self.aviso = QLabel("")               # colado no medidor: é ali que a pessoa olha quando o som não chega
+        self.aviso.setObjectName("aviso")
+        self.err = QLabel("")
+        self.err.setObjectName("error")
+        for l in (self.aviso, self.err):
+            l.setWordWrap(True)
+            l.setVisible(False)
+            lay.addWidget(l)
 
         lay.addSpacing(4)
         lay.addWidget(self._lbl("IDIOMA FALADO AGORA"))
@@ -138,15 +148,6 @@ class OriginalCard(QFrame):
         self.file_clear.clicked.connect(self._clear_file)
         row.addWidget(self.file_clear)
         lay.addLayout(row)
-        self.aviso = QLabel("")
-        self.aviso.setObjectName("aviso")
-        self.aviso.setWordWrap(True)
-        self.aviso.setVisible(False)
-        lay.addWidget(self.aviso)
-        self.err = QLabel("")
-        self.err.setObjectName("error")
-        self.err.setWordWrap(True)
-        lay.addWidget(self.err)
         self._sync_file()
 
     @staticmethod
@@ -211,7 +212,8 @@ class OriginalCard(QFrame):
         mudo = snap.get("silencio_s", 0.0) > 5.0
         if mudo != self.aviso.isVisibleTo(self):
             d = getattr(self, "_devs", {}).get(self.cfg.input_device)
-            self.aviso.setText(AVISO_CABO if d is not None and d.is_vac else AVISO_ENTRADA)
+            self.aviso.setText(AVISO_BLOQUEIO if audio_io.microfone_bloqueado() else
+                               AVISO_CABO if d is not None and d.is_vac else AVISO_ENTRADA)
             self.aviso.setVisible(mudo)
         lang = snap.get("lang")
         self.lang.setText(nome(lang).upper() if lang else "—")

@@ -135,6 +135,12 @@ def test_cabo_calado_diz_o_que_conferir_no_vmix(app, cabo, tmp_path, monkeypatch
     assert "vMix" in w.original.aviso.text() and "Audio Outputs" in w.original.aviso.text()
     cabo.volume = 0.2
     assert roda(app, 2, lambda: not w.original.aviso.isVisible())
+    # se quem cala tudo é o Windows (privacidade do microfone), o aviso é outro
+    monkeypatch.setattr(audio_io, "microfone_bloqueado", lambda: True)
+    cabo.volume = 0.0
+    roda(app, 0.2)
+    s.monitor._som_t -= 10
+    assert roda(app, 1, lambda: w.original.aviso.isVisible()) and "Privacidade" in w.original.aviso.text()
     w.close()
 
 

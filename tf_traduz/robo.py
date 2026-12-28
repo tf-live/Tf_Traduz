@@ -315,8 +315,9 @@ class Robo(QObject):
         yield 0.5
         self.exige(w.session.monitor.ativo() and not w.session.running, "escolheu a entrada: já está escutando, sem INICIAR")
         yield 6.0
-        self.exige(w.original.aviso.isVisible() and not w.original.sinal.isOn(),
-                   "sem nada tocando no cabo, avisa o que conferir no vMix" if c.grava.is_vac else "sem nada tocando, avisa")
+        self.diz(not w.original.sinal.isOn(), "sem nada tocando no cabo: “sem sinal”"
+                 + (f" e o aviso “{w.original.aviso.text()}”" if w.original.aviso.isVisible() else
+                    " (sem aviso: este cabo não fica em silêncio absoluto)"))
         self.foto("escuta-silencio")
         t = np.arange(4 * SR) / SR
         toca = _Toca(c.toca, (0.3 * np.sin(2 * np.pi * 440 * t)).astype(np.float32))

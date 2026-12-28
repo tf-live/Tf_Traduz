@@ -1,0 +1,123 @@
+﻿; Instalador completo do TF Traduz: programa, reconhecimento de fala, tradutor, vozes e motores de placa de vídeo.
+; Depois de instalado, nada é baixado: funciona num computador sem internet.
+;
+; Montado pelo GitHub (.github/workflows/build.yml):
+;   ISCC /DVersao=0.1.5 /DPrograma=<pasta do executável> /DModelos=<pasta dos modelos> /DSaida=<pasta> tf_traduz.iss
+;
+; O resultado são três arquivos (o .exe e dois .bin), porque o GitHub não aceita arquivo de 2 GB ou mais.
+
+#ifndef Versao
+  #error Falta /DVersao
+#endif
+#ifndef Partes
+  #define Partes 2
+#endif
+#ifndef Fatia
+  ; 2 GB menos uma folga: o limite do GitHub é 2.147.483.648 bytes por arquivo
+  #define Fatia "2147000000"
+#endif
+#define Nome "TF-Traduz-Instalador"
+
+[Setup]
+; O AppId nunca muda: é por ele que uma versão nova reconhece a antiga e instala por cima
+AppId={{994919A7-CD21-4653-BA88-F1A171CE6C92}
+AppName=TF Traduz
+AppVersion={#Versao}
+AppVerName=TF Traduz {#Versao}
+AppPublisher=TF
+VersionInfoVersion={#Versao}
+DefaultDirName={autopf}\TF Traduz
+DisableProgramGroupPage=yes
+DisableReadyPage=yes
+; instala só para quem está usando o computador: não pede senha de administrador
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0.17763
+OutputDir={#Saida}
+OutputBaseFilename={#Nome}
+SetupIconFile=..\packaging\icone.ico
+UninstallDisplayIcon={app}\TF Traduz.exe
+UninstallDisplayName=TF Traduz
+WizardStyle=modern
+ShowLanguageDialog=no
+DiskSpanning=yes
+DiskSliceSize={#Fatia}
+Compression=lzma2/max
+SolidCompression=yes
+LZMAUseSeparateProcess=yes
+LZMANumBlockThreads=4
+; programa aberto durante a atualização: fecha sozinho
+CloseApplications=force
+RestartApplications=no
+SetupLogging=yes
+
+[Languages]
+Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+
+[Messages]
+ptbr.ChangeDiskTitle=Falta uma parte do instalador
+ptbr.SelectDiskLabel2=Não achei o arquivo {#Nome}-%1.bin.%n%nOs arquivos baixados precisam estar juntos na mesma pasta, com os nomes originais. Coloque-o na pasta abaixo e clique em OK.
+ptbr.FinishedLabel=O TF Traduz está instalado, com tudo dentro: não precisa baixar mais nada nem ter internet.%n%nO ícone está na área de trabalho e no menu Iniciar.
+
+[InstallDelete]
+; bibliotecas da versão anterior
+Type: filesandordirs; Name: "{app}\_internal"
+; marcas de "instalado": só voltam no fim, se a cópia dos modelos chegar até o fim
+Type: files; Name: "{app}\modelos\.ok-*"
+; modelos que a versão 0.1.4 e anteriores baixavam por fora (até 6 GB): agora vêm no instalador
+Type: filesandordirs; Name: "{localappdata}\TF Traduz\modelos"
+
+[Files]
+Source: "{#Programa}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\docs\LICENCAS.md"; DestDir: "{app}"; DestName: "LICENCAS.txt"; Flags: ignoreversion
+Source: "AVISO-GEMMA.txt"; DestDir: "{app}"; Flags: ignoreversion
+; reconhecimento, voz masculina/feminina e vozes. Sem as subpastas: são só exemplos e peças que o programa não usa
+Source: "{#Modelos}\silero_vad_v5.onnx"; DestDir: "{app}\modelos"; Flags: ignoreversion
+Source: "{#Modelos}\sherpa-onnx-whisper-turbo\*"; DestDir: "{app}\modelos\sherpa-onnx-whisper-turbo"; Flags: ignoreversion
+Source: "{#Modelos}\sherpa-onnx-ced-tiny-audio-tagging-2024-04-19\*"; Excludes: "model.onnx"; DestDir: "{app}\modelos\sherpa-onnx-ced-tiny-audio-tagging-2024-04-19"; Flags: ignoreversion
+Source: "{#Modelos}\sherpa-onnx-supertonic-3-tts-int8-2026-05-11\*"; DestDir: "{app}\modelos\sherpa-onnx-supertonic-3-tts-int8-2026-05-11"; Flags: ignoreversion
+Source: "{#Modelos}\kokoro-multi-lang-v1_0\*"; Excludes: "lexicon-gb-en.txt"; DestDir: "{app}\modelos\kokoro-multi-lang-v1_0"; Flags: ignoreversion
+; motores de tradução: placa NVIDIA, outras placas (Vulkan) e processador
+Source: "{#Modelos}\llama\win-cuda\llama-server.exe"; DestDir: "{app}\modelos\llama\win-cuda"; Flags: ignoreversion
+Source: "{#Modelos}\llama\win-cuda\*.dll"; DestDir: "{app}\modelos\llama\win-cuda"; Flags: ignoreversion
+Source: "{#Modelos}\llama\win-cuda\LICENSE*"; DestDir: "{app}\modelos\llama\win-cuda"; Flags: ignoreversion
+Source: "{#Modelos}\llama\win-vulkan\llama-server.exe"; DestDir: "{app}\modelos\llama\win-vulkan"; Flags: ignoreversion
+Source: "{#Modelos}\llama\win-vulkan\*.dll"; DestDir: "{app}\modelos\llama\win-vulkan"; Flags: ignoreversion
+Source: "{#Modelos}\llama\win-vulkan\LICENSE*"; DestDir: "{app}\modelos\llama\win-vulkan"; Flags: ignoreversion
+Source: "{#Modelos}\llama\win-cpu\llama-server.exe"; DestDir: "{app}\modelos\llama\win-cpu"; Flags: ignoreversion
+Source: "{#Modelos}\llama\win-cpu\*.dll"; DestDir: "{app}\modelos\llama\win-cpu"; Flags: ignoreversion
+Source: "{#Modelos}\llama\win-cpu\LICENSE*"; DestDir: "{app}\modelos\llama\win-cpu"; Flags: ignoreversion
+; tradutor: 2,5 GB que não comprimem, então vão como estão (instala mais rápido)
+Source: "{#Modelos}\tradutor\*.gguf"; DestDir: "{app}\modelos\tradutor"; Flags: ignoreversion nocompression
+; por último, as marcas de "instalado"
+Source: "{#Modelos}\.ok-*"; DestDir: "{app}\modelos"; Flags: ignoreversion
+
+[Icons]
+Name: "{autoprograms}\TF Traduz"; Filename: "{app}\TF Traduz.exe"
+Name: "{autodesktop}\TF Traduz"; Filename: "{app}\TF Traduz.exe"
+
+[Run]
+Filename: "{app}\TF Traduz.exe"; Description: "Abrir o TF Traduz agora"; Flags: nowait postinstall skipifsilent
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\_internal"
+Type: filesandordirs; Name: "{app}\modelos"
+
+[Code]
+{ O .exe baixa em segundos e as partes de 2 GB em minutos: quem abre o instalador antes da hora precisa saber disso }
+function InitializeSetup(): Boolean;
+var
+  i: Integer;
+  falta: String;
+begin
+  falta := '';
+  for i := 1 to {#Partes} do
+    if not FileExists(ExpandConstant('{src}\{#Nome}-') + IntToStr(i) + '.bin') then
+      falta := falta + #13#10 + '    {#Nome}-' + IntToStr(i) + '.bin';
+  Result := falta = '';
+  if not Result then
+    SuppressibleMsgBox('Ainda falta nesta pasta:' + #13#10 + falta + #13#10#13#10 +
+      'Baixe os três arquivos do TF Traduz na mesma pasta, espere os downloads terminarem e abra o instalador de novo.',
+      mbError, MB_OK, IDOK);
+end;

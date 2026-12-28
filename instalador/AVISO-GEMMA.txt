@@ -1,0 +1,7 @@
+O tradutor deste programa usa o modelo TranslateGemma 4B, do Google, convertido para o formato GGUF (Q4_K_M).
+
+Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms
+
+Uso proibido do modelo: ai.google.dev/gemma/prohibited_use_policy
+
+As outras peças e as licenças delas estão em LICENCAS.txt.

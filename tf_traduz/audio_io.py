@@ -98,6 +98,24 @@ def find(label: str, kind: str) -> Optional[Dev]:
     return None
 
 
+def microfone_bloqueado() -> bool:
+    """O Windows está negando o microfone aos programas? Isso cala qualquer entrada, inclusive a de um cabo virtual:
+    ela abre normalmente e só entrega silêncio."""
+    if sys.platform != "win32":
+        return False
+    import winreg
+    base = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone"
+    for raiz, chave in ((winreg.HKEY_LOCAL_MACHINE, base), (winreg.HKEY_CURRENT_USER, base),
+                        (winreg.HKEY_CURRENT_USER, base + r"\NonPackaged")):
+        try:
+            with winreg.OpenKey(raiz, chave) as k:
+                if str(winreg.QueryValueEx(k, "Value")[0]).lower() == "deny":
+                    return True
+        except OSError:
+            pass
+    return False
+
+
 def parse_channels(sel: str, n_avail: int) -> list[int]:
     """'LR' -> [0,1]; '1' -> [0]; '3-4' ou '3+4' -> [2,3]. Canais que não existem são ignorados."""
     sel = (sel or "LR").strip().upper()
