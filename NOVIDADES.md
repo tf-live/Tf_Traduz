@@ -13,7 +13,8 @@ original e o atraso passava de 20 segundos.
 - **Frases mais curtas.** Quem fala sem parar é traduzido a cada 2 a 5 segundos, em vez de até 12. O tradutor recebe o começo da
   frase junto, para continuar de onde parou.
 - **O idioma não troca por engano.** Um palpite errado, ou uma frase em português cheia de nomes em inglês, não derruba mais os
-  canais. Quando outra pessoa fala outro idioma, a troca continua na hora.
+  canais. Quando outra pessoa fala outro idioma, a troca continua na hora. Ele lembra em que idioma cada pessoa fala, então uma
+  resposta curta como “Thank you” também vai para o canal certo.
 - **Voz de homem e de mulher.** O programa agora reconhece quem está falando, e a voz da tradução não muda no meio da fala da
   mesma pessoa. O detector antigo tomava 1 em cada 3 homens brasileiros por mulher.
 - **O canal de quem está falando é o original inteiro**, com as pausas, as risadas e a música. Antes ele ficava mudo entre uma

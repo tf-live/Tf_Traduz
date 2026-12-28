@@ -87,7 +87,8 @@ class Segment:
     certo: bool = False              # já não há dúvida: não precisa de outra escuta antes do fim
     escutas: int = 0
     escutando: bool = False
-    mesma: Optional[bool] = None     # é a mesma pessoa do trecho anterior? (None = não se sabe)
+    mesma: Optional[float] = None    # chance de ser a mesma pessoa do trecho anterior (None = não se sabe)
+    quem: int = 0                    # a pessoa que fala (0 = não se sabe)
     lang: Optional[str] = None
     gender: Optional[str] = None
     text: str = ""
@@ -107,6 +108,7 @@ class _Linha:
         self.fala = ThreadPoolExecutor(1, thread_name_prefix=f"fala-{lang}")
         self.origem = self.dito = self.idioma = ""      # a frase em andamento: o que a pessoa disse e o que já foi traduzido
         self.ultimo = -1
+        self.quem = 0                       # e quem a está dizendo
         self.ritmo = 1.0                    # velocidade da voz agora; muda aos poucos, para não soar aos trancos
 
     def fecha(self) -> None:
@@ -120,7 +122,8 @@ class _Linha:
     def frase_ate_aqui(self, seg: Segment) -> tuple[str, str]:
         """O começo da frase que este trecho continua (texto e tradução já dita), ou vazio se ele começa outra."""
         nova = (seg.id != self.ultimo + 1 or seg.lang != self.idioma or not self.dito or seg.pausa >= 0.7
-                or len(self.origem) > 260 or (seg.pausa >= 0.25 and re.search(r"[.!?…。！？]\s*$", self.origem) is not None))
+                or (seg.quem != self.quem and not seg.contiguous) or len(self.origem) > 260
+                or (seg.pausa >= 0.25 and re.search(r"[.!?…。！？]\s*$", self.origem) is not None))
         if nova:
             self.origem = self.dito = ""
         return self.origem, self.dito
@@ -129,7 +132,7 @@ class _Linha:
         junta = "" if self.lang in ("zh", "ja") else " "
         self.origem = f"{self.origem} {seg.text}".strip()
         self.dito = f"{self.dito}{junta}{saida}".strip()
-        self.idioma, self.ultimo = seg.lang or "", seg.id
+        self.idioma, self.ultimo, self.quem = seg.lang or "", seg.id, seg.quem
 
 
 def auto_threads() -> int:
@@ -530,7 +533,8 @@ class Engine:
                             ch.decide(sid, "pass" if ch.lang == novo else "pending")
 
     def _mesma_pessoa(self, seg: Segment, clip: np.ndarray) -> Optional[np.ndarray]:
-        """É quem falava antes? Uma pessoa quase nunca muda de idioma no meio da fala: isso pesa na escolha do idioma."""
+        """Quem está falando? Isso pesa na escolha do idioma: uma pessoa quase nunca muda de idioma no meio da fala, e quem volta
+        a falar quase sempre volta no idioma em que falou antes."""
         if self.gender is None:
             return None
         try:
@@ -539,8 +543,9 @@ class Engine:
             log.exception("não reconheci a voz")
             return None
         if a is not None:
-            seg.mesma = self.quem.reconhece(Voz(assinatura=a), len(clip) / SR_ANA)[1]
+            pessoa, certeza, seg.mesma = self.quem.reconhece(Voz(assinatura=a), len(clip) / SR_ANA)
             self.idioma.fica(seg.id, continua(seg.pausa, seg.contiguous, seg.mesma))
+            self.idioma.quem(seg.id, pessoa.n if pessoa else 0, certeza)
         return a
 
     # ------------------------------------------------------------------ texto (fim do trecho)
@@ -576,6 +581,9 @@ class Engine:
             v = voz.result(10) if voz is not None else None
             if v is not None:
                 pessoa, placar, self.current_f0 = self.quem.soma(v, seg.dur), v.placar, v.f0
+                if pessoa is not None:
+                    seg.quem = pessoa.n
+                    self.idioma.quem(seg.id, pessoa.n, self.quem.certeza)
         except Exception:  # noqa: BLE001
             log.exception("não medi a voz do trecho %d", seg.id)
         genero = pessoa.genero if pessoa is not None and pessoa.trechos and pessoa.placar else None
@@ -714,7 +722,7 @@ class Engine:
                 self._media("tts_ms", ms)
                 pronta = (self.ring.write_pos - seg.end16 * 3) / SR
                 for ch in chs:
-                    ch.set_tts(seg.id, a, dito, v)
+                    ch.set_tts(seg.id, a, dito, v, (sid, seg.quem))
                 log.info("trecho %d em %s: traduzir %.0f ms, falar %.0f ms (%.1f s, velocidade %.2f), pronta %.1f s depois da frase, "
                          "%.1f s na frente", seg.id, tgt, mt_ms, ms, len(a) / SR, v, pronta, chs[0].ahead_s(seg.id))
         except Exception as e:  # noqa: BLE001

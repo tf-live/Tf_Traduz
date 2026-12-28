@@ -276,9 +276,18 @@ Os erros do português têm motivo: nomes em inglês no meio da frase (“...da 
 falando. Na dúvida, o trecho é escrito nos dois idiomas. Com as mesmas gravações: os cinco trechos de português com nomes em
 inglês ficaram em português, e quando outra pessoa passou a falar outro idioma a troca foi na primeira frase em 7 de 7.
 
+O programa também lembra em que idioma cada pessoa falou por último: sem isso, um “Thank you.” de 1 segundo, depois de uma
+pergunta em português, era tomado por português. Em 600 conversas montadas com palpites e assinaturas de vozes reais, cheias de
+respostas de 1 segundo:
+
+| | Frases no idioma errado | Erro na primeira frase depois de trocar de idioma |
+|---|---|---|
+| Sem lembrar das pessoas | 6,2% | 30 a 34% |
+| **Lembrando** | **1,4%** | **3 a 4%** (12% se o apresentador fala os dois idiomas) |
+
 **Homem ou mulher.** Com 60 gravações de homens brasileiros, o detector da 0.1.6 tomou 21 por mulher: ele se guiava pelo tom, e
 esses homens falam em 157 Hz de mediana, contra 110 a 135 Hz em inglês, espanhol, mandarim e coreano. O novo junta o classificador
-de sons e a assinatura da voz (CAM++), com pesos aprendidos em 1.230 gravações de 13 idiomas. Deixando de fora do aprendizado o
+de sons e a assinatura da voz (CAM++), com pesos aprendidos em 1.230 gravações de 13 idiomas e em 63 vozes geradas por computador. Deixando de fora do aprendizado o
 idioma testado: 98% dos homens brasileiros certos, 96% na média dos idiomas. Quando o placar é forte (4 ou mais, que é o caso de
 dois terços dos trechos) acerta 99%. Em 30 conversas montadas com vozes reais, 598 trechos: nenhuma voz errada e nenhuma troca no
 meio da mesma pessoa. As vozes dessas conversas são das mesmas gravações do aprendizado: em evento pode ser um pouco pior.

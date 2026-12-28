@@ -197,6 +197,40 @@ def test_a_mesma_pessoa_tem_o_idioma_mais_firme_do_que_uma_pessoa_nova():
     assert chance[True] < 0.1 < chance[None] < chance[False] and chance[False] > 0.4
 
 
+def _conversa(r, falas):
+    """falas = [(pessoa, chances pelo som, duração)]: cada uma vem depois de uma pausa, com a pessoa reconhecida."""
+    ant = None
+    for i, (quem, p, dur) in enumerate(falas, 1):
+        r.trecho(i, continua(0.8))
+        r.fica(i, continua(0.8, mesma=None if ant is None else float(quem == ant)))
+        r.quem(i, quem, 1.0)
+        r.prova(i, prova_do_idioma(p, dur))
+        ant = quem
+    c = r.chances(len(falas), ["pt", "en", "es", "zh"])
+    return max(c, key=c.get), c
+
+
+def test_quem_volta_a_falar_volta_no_idioma_dela():
+    en, pt = _p(en=0.97), _p(pt=0.97)
+    # o convidado falou inglês, a apresentadora falou português e ele responde só "Thank you."
+    falas = [(1, en, 1.4), (1, en, 3.5), (2, pt, 1.5), (2, pt, 2.9), (1, en, 1.0)]
+    lang, c = _conversa(Rastro(), falas)
+    assert lang == "en" and c["en"] > 0.9
+    # outro brasileiro volta depois do inglês, com uma frase cheia de nomes em inglês: continua português
+    lang, c = _conversa(Rastro(), [(3, pt, 3.0), (3, pt, 3.0), (1, en, 3.0), (1, en, 3.0), (3, _p(en=0.80, pt=0.15), 1.5)])
+    assert lang == "pt"
+    # e quem muda de idioma de verdade é ouvido assim que fala uma frase inteira
+    lang, c = _conversa(Rastro(), [(3, pt, 3.0), (3, pt, 3.0), (1, en, 3.0), (3, _p(en=0.99, pt=0.002), 3.0)])
+    assert lang == "en"
+
+
+def test_a_lembranca_do_idioma_sobrevive_a_uma_conversa_longa():
+    en, pt = _p(en=0.97), _p(pt=0.97)
+    falas = [(1, en, 3.0)] + [(2, pt, 3.0)] * 40 + [(1, en, 1.0)]             # 40 frases depois, ele volta
+    lang, c = _conversa(Rastro(), falas)
+    assert lang == "en" and c["en"] > 0.9
+
+
 def _alguem(rng, base, ruido=0.55):
     v = base + ruido * rng.standard_normal(len(base)) / np.sqrt(len(base)) * np.linalg.norm(base)
     return v / np.linalg.norm(v)
@@ -222,3 +256,20 @@ def test_sem_o_modelo_de_assinatura_ainda_segura_a_voz():
     q = QuemFala()
     for placar, certo in ((-3.0, "M"), (0.8, "M"), (-1.0, "M"), (1.0, "M"), (3.5, "F"), (-0.5, "F")):
         assert q.soma(Voz(placar), 3.0).genero == certo
+
+
+def test_voz_duvidosa_nao_se_mistura_no_retrato_da_pessoa():
+    rng = np.random.default_rng(4)
+    ele, outro = (v / np.linalg.norm(v) for v in rng.standard_normal((2, 192)))
+    q = QuemFala()
+    for _ in range(4):
+        q.soma(Voz(-4.0, 0.0, _alguem(rng, ele, 0.3)), 3.0)
+    antes = q.atual.soma.copy()
+    dele = antes / np.linalg.norm(antes)
+    fora = outro - (outro @ dele) * dele
+    meio = 0.32 * dele + np.sqrt(1 - 0.32 ** 2) * fora / np.linalg.norm(fora)  # parecida, mas não o bastante
+    p, chance, mesma = q.reconhece(Voz(-4.0, 0.0, meio), 1.2)
+    assert p is q.atual and 0.1 < chance < 0.5 and mesma < 0.5
+    assert q.soma(Voz(-4.0, 0.0, meio), 1.2) is q.pessoas[0] and np.allclose(q.atual.soma, antes)
+    novo = q.soma(Voz(-4.0, 0.0, _alguem(rng, outro, 0.3)), 3.0)              # quando fala mais, é reconhecido como outro
+    assert novo is not q.pessoas[0] and len(q.pessoas) == 2 and q.certeza == 1.0

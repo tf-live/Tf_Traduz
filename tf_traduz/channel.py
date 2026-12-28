@@ -56,6 +56,7 @@ class Item:
     pausa: float = 9.0              # silêncio antes deste trecho (s)
     outro: bool = False             # é fala de outro idioma: o original dela não pode sair aqui, nem se a tradução falhar
     velocidade: float = 1.0
+    quem: object = None             # de quem é a fala: entre duas pessoas a tradução respira mais
 
 
 class ChannelOut:
@@ -68,6 +69,7 @@ class ChannelOut:
         self.timeout = int(timeout_s * SR)
         self.gap = int(gap_s * SR)
         self.gap_voz = int(0.40 * SR)   # respiro quando troca entre original e tradução (troca de voz)
+        self.gap_pessoa = int(0.35 * SR)     # e entre as traduções de duas pessoas diferentes
         self.guard = int(0.03 * SR)
         # ajustes do usuário
         self.gain = 1.0
@@ -81,6 +83,7 @@ class ChannelOut:
         self._opos = 0                  # quantas amostras este canal já entregou
         self._fim_som = -10 * SR        # em que ponto da saída terminou o último trecho
         self._tipo_som = ""             # e o que ele era: original | traducao
+        self._quem_som: object = None   # e de quem era, se foi tradução
         self._orig: Optional[int] = None     # o original está no ar: próxima amostra dele a tocar
         self._entra = False             # o original vai começar: a primeira ponta entra suave
         self._bypass_pos: Optional[int] = None
@@ -155,13 +158,14 @@ class ChannelOut:
                 if m[0] == seg_id:
                     m[2] = end
 
-    def set_tts(self, seg_id: int, audio: np.ndarray, text: str, velocidade: float = 1.0) -> bool:
+    def set_tts(self, seg_id: int, audio: np.ndarray, text: str, velocidade: float = 1.0, quem: object = None) -> bool:
         with self._lock:
             for it in self.items:
                 if it.seg_id == seg_id and it.kind == "pending":
                     it.audio = audio
                     it.text = text
                     it.velocidade = velocidade
+                    it.quem = quem
                     it.pos = 0
                     it.kind = "tts" if len(audio) else "skip"
                     return True
@@ -183,6 +187,7 @@ class ChannelOut:
             self._gap_left = 0
             self._fim_som = -10 * SR
             self._tipo_som = ""
+            self._quem_som = None
             self._orig = None
             self._bypass_pos = None
             self._bed_pos = None
@@ -379,9 +384,11 @@ class ChannelOut:
                 if it.kind == "tts":
                     a = it.audio
                     if not it.started:
-                        if self._respira("traducao", filled, 0 if it.contiguous or it.pausa < 0.3 else self.gap):
+                        outra = it.quem is not None and self._quem_som is not None and it.quem != self._quem_som
+                        respiro = self.gap_pessoa if outra else 0 if it.contiguous or it.pausa < 0.3 else self.gap
+                        if self._respira("traducao", filled, respiro):
                             continue
-                        it.started = True
+                        it.started, self._quem_som = True, it.quem
                         self.last_text = it.text
                         self.atraso_s = (w - it.onset) / SR
                     k = min(n - filled, len(a) - it.pos)

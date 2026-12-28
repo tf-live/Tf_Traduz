@@ -22,7 +22,7 @@ jobs:
   testes:
     name: Testes (Linux)
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     env:
       QT_QPA_PLATFORM: offscreen
       TF_TRADUZ_HOME: ${{ github.workspace }}/.tf-home
@@ -77,14 +77,16 @@ jobs:
           python -m tf_traduz --e2e --modelos ~/tf-modelos --saida ci-out/e2e --tradutor cpu 2>&1 \
             | grep -v -E "Creating a resampler|in_sample_rate|output_sample_rate|token limit|^$" | tee ci-out/e2e.txt
       - name: Conversa sem pausa em quatro idiomas (tudo de verdade, em câmera lenta)
-        timeout-minutes: 30
+        if: ${{ !cancelled() }}      # uma prova reprovada não esconde o resultado das outras
+        timeout-minutes: 45
         run: |
-          # a máquina daqui não tem placa de vídeo: com o relógio 15 vezes mais lento, ela passa pelo mesmo aperto que um
-          # computador com placa passa em tempo real
+          # a máquina daqui não tem placa de vídeo: com o relógio mais lento (ela mede e escolhe quanto), passa pelo mesmo
+          # aperto que um computador com placa passa em tempo real
           set -o pipefail
-          python -m tf_traduz --conversa --idiomas pt,en,es,zh --ritmo 0.065 --modelos ~/tf-modelos --saida ci-out/conversa --tradutor cpu 2>&1 \
+          python -m tf_traduz --conversa --idiomas pt,en,es,zh --ritmo 0 --modelos ~/tf-modelos --saida ci-out/conversa --tradutor cpu 2>&1 \
             | grep -v -E "Creating a resampler|in_sample_rate|output_sample_rate|token limit|^$" | tee ci-out/conversa.txt
       - name: Robô (abre a tela e clica em tudo, com cabo virtual e tradutor de verdade)
+        if: ${{ !cancelled() }}
         timeout-minutes: 15
         run: |
           export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg"
@@ -106,9 +108,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash packaging/ci_publica.sh ci-out linux
 
-  windows:
+  windows:                           # junto com os testes, para sair mais cedo; só vira versão se os dois passarem
     name: Programa e atualização (Windows)
-    needs: testes
     runs-on: windows-latest
     timeout-minutes: 100
     env:
@@ -213,7 +214,7 @@ jobs:
 
   instalacao:
     name: Instalação num Windows limpo
-    needs: windows
+    needs: [testes, windows]
     runs-on: windows-latest
     timeout-minutes: 60
     permissions:

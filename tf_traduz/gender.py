@@ -6,8 +6,8 @@ Duas escutas do mesmo trecho:
    uma para outra. Dela também sai um palpite de homem ou mulher.
 
 O placar é o logaritmo da chance: -3 quer dizer "20 para 1 que é homem"; perto de zero, dúvida. Os pesos foram aprendidos em
-1.230 gravações de 13 idiomas (docs/MEDICOES.md). O tom da voz, que era a medida principal até a 0.1.6, ficou só para mostrar
-na tela: errava 1 em cada 3 homens brasileiros, que falam mais agudo e com mais melodia que os de outros idiomas."""
+1.230 gravações de 13 idiomas e em 63 vozes geradas (docs/MEDICOES.md). O tom da voz, que era a medida principal até a
+0.1.6, ficou só para mostrar na tela: errava 1 em cada 3 homens brasileiros, que falam mais agudo e com mais melodia que os de outros idiomas."""
 from __future__ import annotations
 
 import logging
@@ -96,20 +96,22 @@ class Pessoa:
     soma: Optional[np.ndarray] = None          # assinaturas somadas, cada uma com o peso do tamanho do trecho
     placar: float = 0.0                        # palpites de homem ou mulher somados
     trechos: int = 0
+    dur: float = 0.0                           # segundos de voz já guardados
 
     def semelhanca(self, a: Optional[np.ndarray]) -> float:
         if a is None or self.soma is None:
             return 0.0
         return float(a @ self.soma) / (float(np.linalg.norm(self.soma)) + 1e-9)
 
+    def chance(self, a: Optional[np.ndarray], dur_s: float) -> float:
+        """Chance de a voz deste trecho ser desta pessoa. Medido em 2.310 trechos de gente de verdade: a mesma pessoa dá
+        semelhança de 0,56 com 1 s de voz e 0,89 com 3 s; pessoas diferentes dão 0,1, e 1 em cada 100 passa de 0,33 a 0,39."""
+        meio = 0.34 + 0.055 * (min(3.0, max(1.0, min(dur_s, self.dur))) - 1.0)
+        return 1.0 / (1.0 + math.exp(-(self.semelhanca(a) - meio) / 0.03))
+
     @property
     def genero(self) -> str:
         return "F" if self.placar > 0 else "M"
-
-
-def igual_acima_de(dur_s: float) -> float:
-    """A partir de que semelhança é a mesma pessoa (medido: trecho curto parece menos com a própria pessoa)."""
-    return min(0.50, 0.33 + 0.10 * max(0.0, dur_s - 1.2))
 
 
 class QuemFala:
@@ -123,46 +125,54 @@ class QuemFala:
     def zera(self) -> None:
         self.pessoas: list[Pessoa] = []
         self.atual: Optional[Pessoa] = None
+        self.certeza = 0.0                                 # de ser mesmo a `atual` no último trecho guardado
+        self._n = 0
 
-    def reconhece(self, voz: Voz, dur_s: float) -> tuple[Optional[Pessoa], Optional[bool]]:
-        """De quem é esta voz e se é a mesma pessoa do trecho anterior (None = não dá para dizer)."""
+    def reconhece(self, voz: Voz, dur_s: float) -> tuple[Optional[Pessoa], float, Optional[float]]:
+        """(de quem é esta voz, chance de ser mesmo essa pessoa, chance de ser quem falou o trecho anterior).
+
+        Ninguém conhecido: (None, 0, chance). Sem como comparar: (a pessoa de antes, 0, None)."""
         if voz.assinatura is None or self.atual is None or self.atual.soma is None:
-            return self.atual, None
-        limite, com_a_atual = igual_acima_de(dur_s), self.atual.semelhanca(voz.assinatura)
+            return self.atual, 0.0, None
+        mesma = self.atual.chance(voz.assinatura, dur_s)
         outra = max((p for p in self.pessoas if p is not self.atual), key=lambda p: p.semelhanca(voz.assinatura), default=None)
-        com_outra = outra.semelhanca(voz.assinatura) if outra is not None else -1.0
-        if com_a_atual >= limite and com_a_atual >= com_outra - 0.05:
-            return self.atual, True
-        if com_outra >= limite - 0.05 and com_outra > com_a_atual + 0.05:
-            return outra, False
-        if max(com_a_atual, com_outra) < limite - 0.12:
-            return None, False                             # ninguém conhecido
-        return (outra if com_outra > com_a_atual + 0.05 else self.atual), None
+        p, chance = self.atual, mesma
+        if outra is not None and outra.semelhanca(voz.assinatura) > self.atual.semelhanca(voz.assinatura) + 0.05:
+            p, chance = outra, outra.chance(voz.assinatura, dur_s)
+            mesma = min(mesma, 1.0 - chance)
+        return (p, chance, mesma) if chance >= 0.1 else (None, 0.0, mesma)
 
     def soma(self, voz: Voz, dur_s: float) -> Optional[Pessoa]:
         """Guarda este trecho e devolve de quem ele é."""
-        p, certeza = self.reconhece(voz, dur_s)
-        if p is not None and certeza is None and voz.assinatura is not None and abs(voz.placar) >= 2.5 \
-                and abs(p.placar) >= 1.0 and (voz.placar > 0) != (p.placar > 0):
+        p, chance, _ = self.reconhece(voz, dur_s)
+        duvida = voz.assinatura is not None and p is not None and p.soma is not None and chance < 0.5
+        if duvida and abs(voz.placar) >= 2.5 and abs(p.placar) >= 1.0 and (voz.placar > 0) != (p.placar > 0):
             # a assinatura deixou dúvida, mas a voz é claramente do outro tipo: não é quem parecia
             iguais = [q for q in self.pessoas if (q.placar > 0) == (voz.placar > 0)
-                      and q.semelhanca(voz.assinatura) >= igual_acima_de(dur_s) - 0.15]
+                      and q.chance(voz.assinatura, dur_s) >= 0.1]
             p = max(iguais, key=lambda q: q.semelhanca(voz.assinatura), default=None)
         if p is None:
             if self.atual is not None and dur_s < 1.0 and abs(voz.placar) < 2.5:
+                self.certeza = 0.0
                 return self.atual                          # curto demais para apresentar alguém novo
-            p = Pessoa(n=len(self.pessoas) + 1)
+            chance = 1.0
+            self._n += 1
+            p = Pessoa(n=self._n)
             self.pessoas.append(p)
             if len(self.pessoas) > self.MAX:
                 self.pessoas.remove(min((q for q in self.pessoas if q is not p), key=lambda q: q.trechos))
+        elif duvida:
+            self.atual, self.certeza = p, chance           # não mistura no retrato dela uma voz que pode ser de outro
+            return p
         peso = max(0.2, min(1.0, dur_s / 3.0))
         if voz.assinatura is not None:
             p.soma = voz.assinatura * peso if p.soma is None else p.soma + voz.assinatura * peso
+            p.dur += dur_s
         if voz.vale:
             if voz.assinatura is None:                     # sem a assinatura não se sabe se mudou de pessoa: prova forte troca
                 p.placar = voz.placar if abs(voz.placar) >= 2.5 else 0.8 * p.placar + 0.7 * voz.placar
             else:
                 p.placar = max(-15.0, min(15.0, p.placar + 0.8 * peso * voz.placar))
         p.trechos += 1
-        self.atual = p
+        self.atual, self.certeza = p, chance
         return p

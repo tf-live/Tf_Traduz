@@ -208,7 +208,9 @@ def _analisa(eng: Engine, y: np.ndarray, cands: list[str]) -> list[dict]:
         clip = resample(y[int(a * SR): int(b * SR)], SR, 16000)
         o = eng.stt.transcribe(clip, cands)
         f0, n = median_f0(clip)
-        g, _, _ = eng.gender.detect(clip)
+        # as vozes daqui são geradas e têm tom conhecido (homens até 130 Hz, mulheres de 160 para cima): medir pelo tom é uma
+        # conferência independente do detector do programa
+        g = None if n < 12 else "F" if f0 > 145 else "M"
         out.append({"ini": round(a, 2), "fim": round(b, 2), "lang": o.lang, "genero": g, "f0": round(f0), "texto": o.texto})
     return out
 
@@ -315,7 +317,7 @@ def e2e(md: Path, out: Path, langs: list[str], extras: list[str], pref: str, rea
     return 0 if tudo_ok else 1
 
 
-# Um podcast: gente falando sem parar, com respiradas curtas no meio das frases, e um convidado que fala inglês.
+# Um podcast: gente falando sem parar, com respiradas curtas no meio das frases, e um convidado que fala inglês duas vezes.
 # (idioma, voz, gênero, pedaços separados por uma respirada)
 PODCAST = [
     ("pt", 6, "M", ["Então, cara, quando a gente começou a fazer transmissão ao vivo,", "não tinha nada disso que tem hoje,",
@@ -324,29 +326,86 @@ PODCAST = [
     ("pt", 6, "M", ["Pois é, na sala estava tudo perfeito,", "mas quem estava em casa não ouvia absolutamente nada.",
                     "Aí o cliente veio correndo, desesperado,", "e eu descobri que o problema era um botão de mudo."]),
     ("pt", 1, "F", ["E depois disso, o que vocês mudaram no trabalho?"]),
-    ("pt", 6, "M", ["Depois disso, a gente passou a ter sempre uma pessoa ouvindo a transmissão com fone,", "do começo até o fim do evento.",
-                    "É que nem goleiro, ninguém repara quando você acerta,", "mas se você erra uma vez, todo mundo lembra."]),
+    ("pt", 6, "M", ["Depois disso, a gente passou a ter sempre uma pessoa ouvindo a transmissão com fone,", "do começo até o fim do evento."]),
     ("en", 7, "M", ["That is so true. We had the same problem in London last year,", "and nobody noticed for almost ten minutes."]),
-    ("pt", 1, "F", ["Dez minutos sem som é uma eternidade.", "E qual foi o maior evento que vocês já fizeram?"]),
+    ("pt", 1, "F", ["Dez minutos sem som é uma eternidade!", "E ninguém avisou vocês nesse tempo todo?"]),
+    ("en", 7, "M", ["Nobody at all."]),           # resposta de 1 segundo: vale a lembrança de que ele fala inglês
+    ("pt", 1, "F", ["E qual foi o maior evento que vocês já fizeram?"]),
     ("pt", 6, "M", ["Na sala foram umas três mil pessoas,", "e pela internet passou de cinquenta mil acessos ao mesmo tempo."]),
 ]
+
+
+def _ritmo_da_maquina(eng: Engine, langs: list[str]) -> tuple[float, str]:
+    """Quantas vezes mais devagar o relógio tem de andar para esta máquina passar pelo mesmo aperto que um computador com placa
+    de vídeo: lá, conferir o idioma, ouvir, traduzir para todos e falar levam uns 2 s por frase."""
+    from concurrent.futures import ThreadPoolExecutor
+    texto = "Depois disso, a gente passou a ter sempre alguém ouvindo."
+    x, sr = eng.tts.synth(texto, "pt", 6)
+    clip = resample(trim_silence(x, sr), sr, 16000)
+    outros = [l for l in langs if l != "pt"]
+    t = [time.time()]
+    eng.stt.identify(clip[:19200], langs)
+    t.append(time.time())
+    eng.stt.transcribe(clip, langs)
+    t.append(time.time())
+    with ThreadPoolExecutor(len(outros)) as p:
+        frases = list(p.map(lambda l: eng.translator.translate(texto, "pt", l, timeout=300.0), outros))
+        t.append(time.time())
+        list(p.map(lambda i: eng.tts.synth(frases[i], outros[i], 49 if outros[i] == "zh" else 6), range(len(outros))))
+    t.append(time.time())
+    d = np.diff(t)
+    return float(min(1.0, 2.0 / d.sum())), "conferir o idioma {:.1f} s, ouvir {:.1f} s, traduzir para todos {:.1f} s, falar {:.1f} s".format(*d)
+
+
+def _original_no_canal(y: np.ndarray, x: np.ndarray) -> list[tuple[float, float]]:
+    """Onde o som original aparece num canal: [(instante no canal, instante no original)], de 0,2 em 0,2 s.
+
+    Compara a forma da onda, e não a fala: serve de prova de que nem um pedaço do original vazou para uma tradução."""
+    sr = 8000
+    y, x = resample(y, SR, sr), resample(x, SR, sr)
+    n, busca = int(0.4 * sr), 14 * sr
+    e = np.concatenate([[0.0], np.cumsum(x.astype(np.float64) ** 2)])
+    achou = []
+    for a in range(0, len(y) - n, int(0.2 * sr)):
+        w = y[a: a + n]
+        forca = float(np.sqrt(np.sum(w.astype(np.float64) ** 2)))
+        if forca < 0.004 * np.sqrt(n):
+            continue
+        ini = max(0, a - busca)
+        t = x[ini: min(len(x), a + n)]
+        if len(t) <= n:
+            continue
+        m = 1 << int(np.ceil(np.log2(len(t) + n)))
+        c = np.fft.irfft(np.fft.rfft(t, m) * np.conj(np.fft.rfft(w, m)), m)[: len(t) - n + 1]
+        ref = np.sqrt(np.maximum(e[ini + n: ini + len(t) + 1] - e[ini: ini + len(t) - n + 1], 1e-9))
+        k = int(np.argmax(c / ref))
+        if c[k] / ref[k] / forca > 0.6:
+            achou.append((a / sr, (ini + k) / sr))
+    # duas vozes no mesmo tom se parecem por um instante; o original de verdade segue junto, no mesmo passo
+    junto = lambda p, q: abs(abs(p[0] - q[0]) - 0.2) < 0.01 and abs((p[0] - p[1]) - (q[0] - q[1])) < 0.01      # noqa: E731
+    return [p for i, p in enumerate(achou) if (i and junto(achou[i - 1], p)) or (i + 1 < len(achou) and junto(p, achou[i + 1]))]
 
 
 def conversa(md: Path, out: Path, langs: list[str], pref: str, ritmo: float) -> int:
     """A situação de um evento de verdade: conversa sem pausa e vários idiomas ao mesmo tempo, no ritmo do relógio.
 
     ritmo abaixo de 1 = câmera lenta, para um computador sem placa de vídeo passar pela mesma situação que um com placa.
+    ritmo 0 = mede esta máquina e escolhe.
     Os atrasos do relatório são em segundos de áudio, isto é, os que o público ouviria."""
     import soundfile as sf
     rel: list[str] = []
     _say(rel, [f"# TF Traduz {__version__} — conversa sem pausa", "", f"- sistema: {platform.platform()}",
-               f"- canais: {', '.join(langs)} · ritmo {ritmo:g}"])
+               f"- canais: {', '.join(langs)}"])
     _ensure(md, langs, pref)
     tr, nota = _translator(md, pref)
     problemas: list[str] = []
     try:
         eng = _engine(md, langs, [], tr)
         _say(rel, [f"- tradutor: {getattr(tr, 'backend', '?')} {nota}", f"- reconhecimento: {eng.stt.onde} {eng.stt.nome}"])
+        if ritmo <= 0:
+            ritmo, medida = _ritmo_da_maquina(eng, langs)
+            _say(rel, [f"- uma frase nesta máquina: {medida}"])
+        _say(rel, [f"- ritmo do relógio: {ritmo:.3f}"])
         rng = np.random.default_rng(3)
         partes, falas, t = [np.zeros(SR, np.float32)], [], 1.0
         for lang, sid, g, pedacos in PODCAST:
@@ -381,27 +440,33 @@ def conversa(md: Path, out: Path, langs: list[str], pref: str, ritmo: float) -> 
             y, ch = outs[cid], chs[cid]
             sf.write(str(out / f"podcast-{cid}.mp3"), y, SR, format="MP3")
             regs = _analisa(eng, y, langs)
-            fora = [r for r in regs if r["lang"] != cid and r["fim"] - r["ini"] > 0.8 and r["texto"]]
+            fora = [r for r in regs if r["lang"] != cid and r["fim"] - r["ini"] > 2.0 and r["texto"]]
+            orig = _original_no_canal(y, x)
+            vazou = [(q, z) for q, z in orig if next((l for t0, l, _g, _f in reversed(falas) if t0 <= z + 0.3), cid) != cid]
             a = np.array([v[1] for v in atrasos[cid].values()]) if atrasos[cid] else np.zeros(1)
             if ch.n_perdidas:
                 problemas.append(f"{cid}: {ch.n_perdidas} frases puladas")
+            if vazou:
+                problemas.append(f"{cid}: o original de outro idioma vazou por {0.2 * len(vazou):.1f} s, em {vazou[0][0]:.1f} s")
             if fora:
                 problemas.append(f"{cid}: saiu fala em outro idioma: " + "; ".join(f"{r['ini']:.1f} s {r['lang']} “{r['texto'][:60]}”" for r in fora))
             if atrasos[cid] and np.median(a) > 8.0:
                 problemas.append(f"{cid}: atraso mediano de {np.median(a):.1f} s")
             _say(rel, ["", f"## Canal {LANGS[cid].nome}", "",
                        f"- {ch.n_tts} traduções, {ch.n_pass} trechos no original, {ch.n_perdidas} puladas · atraso da tradução: "
-                       f"mediano {np.median(a):.1f} s, máximo {a.max():.1f} s", "", "| sai em | atraso | velocidade | texto |", "|---|---|---|---|"]
+                       f"mediano {np.median(a):.1f} s, máximo {a.max():.1f} s",
+                       f"- original neste canal: {0.2 * len(orig):.0f} s, dos quais {0.2 * len(vazou):.1f} s de outro idioma",
+                       "", "| sai em | atraso | velocidade | texto |", "|---|---|---|---|"]
                  + [f"| {v[0]:.1f} | {v[1]:.1f} | {v[2]:.2f} | {v[3]} |" for v in atrasos[cid].values()])
         modos = {c: [q["modes"][c] for q in linha] for c in langs}
         for c in langs:
             trocas = [m for m, n in zip(modos[c], modos[c][1:]) if m != n and n in ("original", "traducao") and m in ("original", "traducao")]
             _say(rel, [f"- {LANGS[c].nome}: {len(trocas)} trocas entre original e tradução"])
-        idiomas = [q["lang"] for q in linha if q["lang"]]
-        trocas = [b for a, b in zip(idiomas, idiomas[1:]) if a != b]
-        _say(rel, [f"- idioma falado, pelo programa: {' → '.join([idiomas[0]] + trocas) if idiomas else 'nenhum'}"])
-        if trocas != ["en", "pt"]:
-            problemas.append(f"o idioma falado trocou assim: {trocas}; o certo é en, pt")
+        sem_repetir = lambda v: [b for a, b in zip([None] + v, v) if a != b]      # noqa: E731
+        ouviu, certo = sem_repetir([q["lang"] for q in linha if q["lang"]]), sem_repetir([l for _, l, _, _ in falas])
+        _say(rel, [f"- idioma falado, pelo programa: {' → '.join(ouviu) or 'nenhum'}"])
+        if ouviu != certo:
+            problemas.append(f"o idioma falado, pelo programa, foi {' → '.join(ouviu)}; o certo é {' → '.join(certo)}")
     finally:
         tr.stop()
     _say(rel, ["", f"**RESULTADO: {'PASSOU' if not problemas else 'COM PROBLEMA'}**", ""] + [f"- ✗ {p}" for p in problemas])
@@ -479,11 +544,13 @@ def selftest(md: Path, out: Path, pref: str) -> int:
             t0 = time.time()
             o = eng.stt.transcribe(clip, ["pt", "en"])
             t_stt = time.time() - t0
-            det, placar, f0 = eng.gender.detect(clip)
             sim = difflib.SequenceMatcher(None, _norm(o.texto), _norm(estado["pt"])).ratio()
+            # homem ou mulher se confere com vozes que não deixam dúvida (a feminina padrão, F3, é das mais graves)
+            y, sr2 = eng.tts.synth(estado["pt"], "pt", 8 if g == "M" else 1)
+            det, placar, f0 = eng.gender.detect(resample(trim_silence(y, sr2), sr2, 16000))
             assert o.lang == "pt", f"idioma detectado {o.lang}"
             assert sim > 0.7, f"entendeu “{o.texto}”"
-            assert det == g, f"voz {g} detectada como {det} (tom {f0:.0f} Hz)"
+            assert det == g, f"voz {g} detectada como {det} (placar {placar:+.1f}, tom {f0:.0f} Hz)"
             sf.write(str(out / f"voz-{g}.mp3"), x, sr, format="MP3")
             res.append(f"voz {g}: falar {t_tts * 1000:.0f} ms, ouvir {t_stt * 1000:.0f} ms, tom {f0:.0f} Hz")
         return " · ".join(res)

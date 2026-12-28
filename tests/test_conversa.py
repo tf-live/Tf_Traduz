@@ -265,3 +265,28 @@ def test_canal_com_acontecimentos_sorteados_so_toca_o_que_lhe_cabe(semente):
     ditos = [int(round(-v / 0.01)) for v in y[(y < -0.005)][::200]]
     assert ditos == sorted(ditos)                                                  # em ordem, sem repetir
     assert not ch.items and ch.n_tts + ch.n_perdidas == sum(not q["meu"] for q in trechos)
+
+
+def test_entre_as_traducoes_de_duas_pessoas_ha_um_respiro_maior():
+    from tf_traduz.channel import ChannelOut, Item
+    from tf_traduz.ring import Ring
+    SR = 48000
+
+    def silencio(quem2):
+        ring = Ring(60.0, SR)
+        ch = ChannelOut("en", "en", ring, 2.5, 10.0)
+        for i, ini in ((1, 1.0), (2, 2.4)):
+            ch.add(Item(seg_id=i, onset=int(ini * SR), kind="pending", pausa=0.4))
+            ch.set_end(i, int((ini + 1.0) * SR))
+        ch.set_tts(1, np.full(SR, 0.2, np.float32), "um", 1.0, (6, 1))
+        ch.set_tts(2, np.full(SR, 0.2, np.float32), "dois", 1.0, quem2)
+        y = []
+        for _ in range(800):
+            ring.write(np.zeros(480, np.float32))
+            y.append(ch.render(480))
+        som = np.abs(np.concatenate(y)) > 0.05
+        i = np.flatnonzero(som)
+        return float(np.diff(i).max()) / SR
+    assert silencio((6, 1)) < 0.15                      # a mesma pessoa segue falando
+    assert 0.3 < silencio((1, 2)) < 0.45                # outra pessoa respondeu
+    assert 0.3 < silencio((6, 2)) < 0.45                # e também quando as duas são homens, com a mesma voz
