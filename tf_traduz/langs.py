@@ -78,3 +78,8 @@ def nome(code: str | None) -> str:
         return "—"
     lang = LANGS.get(code)
     return lang.nome if lang else code.upper()
+
+
+def letras_por_segundo(code: str) -> float:
+    """Quantas letras a voz deste idioma diz por segundo em velocidade normal (medido; para prever quanto a frase dura)."""
+    return {"zh": 5.6, "ja": 8.5, "ko": 9.0, "en": 17.0, "hi": 13.0, "ar": 12.0, "ru": 14.5}.get(code, 15.5)

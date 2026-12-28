@@ -84,7 +84,7 @@ def test_manifesto_coerente():
         for url, sha in a.urls:
             assert url.startswith("https://") and (sha is None or len(sha) == 64)
     ids = [a.id for a in models.needed(["pt", "en"])]
-    assert ids[:4] == ["vad", "stt", "tagger", "voz"] and ids[-1] == "mt" and "voz_zh" not in ids
+    assert ids[:5] == ["vad", "stt", "tagger", "quem", "voz"] and ids[-1] == "mt" and "voz_zh" not in ids
     assert any(i.startswith("llama-") for i in ids)
     assert "voz_zh" in [a.id for a in models.needed(["pt", "zh"])]
 
@@ -94,7 +94,7 @@ def test_ordem_de_tentativa_do_tradutor_no_windows(monkeypatch):
     monkeypatch.setattr(models, "has_nvidia", lambda: True)
     assert models.translator_chain("auto") == [("win-cuda", "auto"), ("win-vulkan", "auto"), ("win-cpu", "cpu")]
     ids = [a.id for a in models.needed(["pt", "en"])]
-    assert {"llama-win-cuda", "cudart", "llama-win-vulkan", "llama-win-cpu"} <= set(ids)
+    assert {"llama-win-cuda", "cudart", "llama-win-vulkan", "llama-win-cpu", "ouvido"} <= set(ids)
     monkeypatch.setattr(models, "has_nvidia", lambda: False)
     assert models.translator_chain("auto") == [("win-vulkan", "auto"), ("win-cpu", "cpu")]
     assert models.translator_chain("cpu") == [("win-cpu", "cpu")]
@@ -188,7 +188,7 @@ def test_tradutor_tenta_placa_nvidia_depois_vulkan_depois_processador(tmp_path, 
             if self.variant in cena["falha_start"]:
                 raise RuntimeError("faltou uma biblioteca da placa de vídeo")
 
-        def translate(self, texto, src, tgt, timeout=20.0):
+        def translate(self, texto, src, tgt, timeout=20.0, antes=("", "")):
             if self.variant in cena["falha_frase"]:
                 raise TimeoutError("demorou demais")
             return "ok"

@@ -516,8 +516,9 @@ class ChannelCard(QFrame):
             self.meter.feed(ch.get("level", 0.0), dt)
             lag = ch.get("lag", 0.0)
             partes = [f"atraso {lag:.1f} s".replace(".", ",")] if lag > 0.05 else []
-            if ch.get("n_fallback"):
-                partes.append(f"{ch['n_fallback']} sem tradução")
+            if ch.get("n_perdidas"):
+                n = ch["n_perdidas"]
+                partes.append(f"{n} frase{'s' if n > 1 else ''} pulada{'s' if n > 1 else ''}")
             self.info.setText("  ·  ".join(partes))
             self.text.setText(elide(ch.get("text", ""), 150))
         e = (snap.get("out_err") or {}).get(self.cfg.id, "")

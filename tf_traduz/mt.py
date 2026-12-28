@@ -21,7 +21,7 @@ import urllib.request
 from pathlib import Path
 from typing import Optional
 
-from .langs import LANGS
+from .langs import LANGS, letras_por_segundo
 
 log = logging.getLogger("tf_traduz.mt")
 
@@ -370,13 +370,28 @@ class LlamaTranslator:
                 self._slots[tgt] = len(self._slots) % self.parallel
             return self._slots[tgt]
 
-    def translate(self, texto: str, src: str, tgt: str, timeout: float = 20.0, tgt_code: Optional[str] = None) -> str:
+    def translate(self, texto: str, src: str, tgt: str, timeout: float = 20.0, tgt_code: Optional[str] = None,
+                  antes: tuple[str, str] = ("", "")) -> str:
+        """antes = (o que a pessoa já disse desta frase, a tradução que o público já ouviu). A fala é traduzida em pedaços:
+        com o começo da frase à vista, o tradutor continua de onde parou, em vez de tratar cada pedaço como outra frase."""
         texto = (texto or "").strip()
         if not texto or src == tgt:
             return texto
+        origem, dito = antes
+        if origem and dito:
+            t0 = time.time()
+            junta = "" if tgt in ("zh", "ja") else " "
+            saida = self._completa(build_prompt(f"{origem} {texto}", src, tgt, tgt_code) + dito + junta, len(texto), tgt, timeout)
+            saida = saida.lstrip(" ,;，；") if saida else ""
+            if len(saida) >= 0.3 * len(texto) * letras_por_segundo(tgt) / letras_por_segundo(src):
+                return saida
+            timeout = max(2.0, timeout - (time.time() - t0))     # engoliu o pedaço (acontece): traduz ele sozinho
+        return self._completa(build_prompt(texto, src, tgt, tgt_code), len(texto), tgt, timeout)
+
+    def _completa(self, prompt: str, letras: int, tgt: str, timeout: float) -> str:
         body = {
-            "prompt": build_prompt(texto, src, tgt, tgt_code),
-            "n_predict": int(min(400, 60 + 3 * len(texto))),
+            "prompt": prompt,
+            "n_predict": int(min(400, 60 + 3 * letras)),
             "temperature": 0.0,
             "top_k": 1,
             "repeat_penalty": 1.05,
@@ -416,7 +431,7 @@ class FakeTranslator:
     def alive(self) -> bool:
         return True
 
-    def translate(self, texto: str, src: str, tgt: str, timeout: float = 20.0) -> str:
+    def translate(self, texto: str, src: str, tgt: str, timeout: float = 20.0, antes: tuple[str, str] = ("", "")) -> str:
         self.calls.append((texto, src, tgt))
         if self.delay:
             time.sleep(self.delay)

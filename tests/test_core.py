@@ -43,7 +43,7 @@ def test_segmenter_fecha_na_pausa_e_recua_o_inicio():
     ev = _roda_seg(_padrao([(False, 1.0), (True, 2.0), (False, 1.0), (True, 1.0), (False, 1.0)]))
     assert [e[0] for e in ev] == ["ini", "fim", "ini", "fim"]
     ini1, fim1 = ev[0][2] / 16000, ev[1][2] / 16000
-    assert 0.6 < ini1 < 0.75            # 1,0 s menos o recuo (0,22 + 0,10)
+    assert 0.55 < ini1 < 0.65           # 1,0 s menos o recuo (0,30 + 0,10)
     assert 3.0 <= fim1 <= 3.2           # fim da fala mais a sobra
     assert ev[2][3] is False and ev[1][3] is False
 
@@ -53,19 +53,47 @@ def test_segmenter_pausa_curta_nao_fecha():
     assert [e[0] for e in ev] == ["ini", "fim"]
 
 
-def test_segmenter_trecho_longo_corta_no_limite_duro_e_emenda():
-    ev = _roda_seg(_padrao([(False, 0.5), (True, 20.0), (False, 1.0)]), SegCfg(soft_max=7, hard_max=12))
-    tipos = [e[0] for e in ev]
-    assert tipos == ["ini", "fim", "ini", "fim"]
-    assert ev[1][3] is True             # corte forçado
-    assert ev[2][3] is True             # o seguinte começa colado
-    assert ev[2][2] == ev[1][2]
+def test_segmenter_fala_corrida_corta_no_limite_duro_entre_duas_palavras():
+    # 12 s de fala sem nenhuma pausa; a cada 1,28 s o volume cai um instante (o espaço entre duas palavras)
+    n = int(12 * 16000 / HOP)
+    x = np.full(n * HOP, 0.2, np.float32)
+    baixos = [k for k in range(40, n, 40)]
+    for k in baixos:
+        x[k * HOP:(k + 1) * HOP] = 0.01
+    ev = []
+    seg = Segmenter("", SegCfg(), on_start=lambda i, o, c: ev.append(("ini", i, o, c)),
+                    on_end=lambda i, e, f: ev.append(("fim", i, e, f)), frame_fn=lambda fr: True)
+    seg.feed(x)
+    seg.flush()
+    cortes = [e for e in ev if e[0] == "fim" and e[3]]
+    assert len(cortes) == 2
+    for (_, i, fim, _f) in cortes:
+        assert min(abs(fim - (k * HOP + HOP // 2)) for k in baixos) <= HOP      # cortou no ponto baixo
+        nxt = next(e for e in ev if e[0] == "ini" and e[1] == i + 1)
+        assert nxt[2] == fim and nxt[3] is True                                # e o seguinte começa colado
+    inis = {e[1]: e[2] for e in ev if e[0] == "ini"}
+    assert all(3.7 <= (fim - inis[i]) / 16000 <= 5.05 for (_, i, fim, _f) in cortes)
 
 
-def test_segmenter_limite_macio_fecha_na_micro_pausa():
-    ev = _roda_seg(_padrao([(False, 0.5), (True, 8.0), (False, 0.1), (True, 2.0), (False, 1.0)]), SegCfg(soft_max=7))
-    assert [e[0] for e in ev] == ["ini", "fim", "ini", "fim"]
-    assert ev[1][3] is False
+@pytest.mark.parametrize("dur,pausa,fecha", [
+    (1.0, 0.25, False), (1.0, 0.5, True),       # frase curta: só uma pausa de verdade
+    (2.1, 0.15, False), (2.1, 0.30, True),      # já comprida: uma respirada basta
+    (3.2, 0.13, False), (3.2, 0.20, True),      # longa: uma respirada curta
+    (4.4, 0.13, True),                          # comprida demais: a primeira micro pausa
+])
+def test_segmenter_quanto_mais_comprido_menor_a_pausa_que_fecha(dur, pausa, fecha):
+    # o detector só avisa o silêncio depois de 0,10 s: aqui o padrão já vem com esse desconto
+    ev = _roda_seg(_padrao([(False, 0.5), (True, dur), (False, pausa - 0.10), (True, 1.0), (False, 1.0)]))
+    assert (len([e for e in ev if e[0] == "ini"]) == 2) is fecha
+
+
+def test_segmenter_mede_o_silencio_antes_de_cada_trecho():
+    pausas = []
+    seg = Segmenter("", SegCfg(), on_start=lambda i, o, c: pausas.append(seg.pausa_antes), frame_fn=lambda fr: next(it))
+    quadros = _padrao([(False, 0.5), (True, 2.0), (False, 1.5), (True, 2.0), (False, 0.6), (True, 1.0)])
+    it = iter(quadros)
+    seg.feed(np.zeros(len(quadros) * HOP, np.float32))
+    assert pausas[0] > 10 and abs(pausas[1] - 1.4) < 0.1 and abs(pausas[2] - 0.5) < 0.1
 
 
 def _canal(delay=0.5):
@@ -113,15 +141,57 @@ def test_canal_nao_encavala_e_respeita_a_ordem():
     assert ch.n_tts == 1 and ch.n_pass == 1 and ch.last_text == "olá"
 
 
-def test_canal_traducao_que_demora_vira_original():
+def test_canal_traducao_que_demora_e_pulada_e_nunca_vira_original():
     ring, ch = _canal(delay=0.2)
     ring.write(np.full(SR, 0.3, np.float32))
     ch.add(Item(seg_id=1, onset=0, end=SR // 2))
     ch.decide(1, "pending")
+    ch.add(Item(seg_id=2, onset=SR // 2, end=SR, kind="pending"))
     ring.write(np.zeros(SR * 4, np.float32))                  # passaram 4 s (limite: 3 s)
-    y = ch.render(SR)
-    assert np.sum(np.isclose(y, 0.3, atol=0.01)) > SR // 4
-    assert ch.n_timeout == 1
+    assert not np.any(ch.render(SR))
+    assert ch.n_perdidas == 2 and ch.n_pass == 0 and not ch.items
+    assert ch.set_tts(1, np.ones(10, np.float32), "tarde") is False      # chegou depois: não toca mais nada
+
+
+def test_canal_do_idioma_falado_e_o_original_inteiro_sem_buraco_nas_pausas():
+    """O canal de quem fala não pode picotar: pausas, respiração e ambiente saem junto, no atraso alvo."""
+    rng = np.random.default_rng(3)
+    x = (0.02 * rng.standard_normal(SR * 12)).astype(np.float32)          # ruído de sala o tempo todo
+    ring = Ring(30.0, SR)
+    ch = ChannelOut("c", "pt", ring, delay_s=2.0)
+    trechos = {1: (SR, 3 * SR), 2: (int(3.4 * SR), 5 * SR), 3: (int(6.2 * SR), 9 * SR)}
+    out = []
+    for i in range(0, len(x), 480):
+        ring.write(x[i:i + 480])
+        w = i + 480
+        for sid, (a, b) in trechos.items():
+            if w - 480 <= a + 9600 < w:                                    # o detector avisa 0,2 s depois
+                ch.add(Item(seg_id=sid, onset=a, kind="pass", pausa=0.5))
+            if w - 480 <= b + 9600 < w:
+                ch.set_end(sid, b)
+        out.append(ch.render(480))
+    y = np.concatenate(out)
+    ini = 3 * SR                                                           # 1 s do começo da fala mais 2 s de atraso
+    assert not np.any(y[: ini - 480])
+    d = 2 * SR - 480                                                       # o bloco que chegou agora já conta
+    a, b = ini + 960, len(y)
+    assert np.allclose(y[a:b], x[a - d:b - d], atol=1e-6)                  # amostra por amostra, até o fim
+    assert ch.mode_now == "original" and abs(ch.atraso_s - 2.0) < 0.05
+
+
+def test_canal_original_que_era_outro_idioma_cala_na_hora_e_da_lugar_a_traducao():
+    ring = Ring(30.0, SR)
+    ring.write(np.full(SR * 4, 0.3, np.float32))
+    ch = ChannelOut("p", "pt", ring, delay_s=1.0)
+    ch.add(Item(seg_id=1, onset=0, end=3 * SR, kind="pass"))
+    assert np.abs(ch.render(SR // 2)).max() > 0.29            # o original começou a tocar
+    ch.decide(1, "pending")                                   # ...mas o trecho era de outro idioma
+    y = ch.render(SR // 2)
+    assert np.all(y[600:] == 0) and np.abs(np.diff(y)).max() < 0.002      # cala em 6 ms, sem estalo
+    ch.set_tts(1, np.full(SR, 0.5, np.float32), "oi")
+    y = ch.render(2 * SR)
+    assert np.isclose(y, 0.5).sum() == SR and not np.isclose(y, 0.3, atol=0.05).any()
+    assert ch.n_tts == 1 and ch.n_pass == 0 and not ch.items
 
 
 def test_canal_forcar_original_e_mudo():

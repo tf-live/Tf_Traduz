@@ -5,6 +5,8 @@ from __future__ import annotations
 import numpy as np
 
 from .dsp import SR
+from .gender import Voz
+from .stt import Ouvida
 
 TOM = {"pt": 300.0, "en": 500.0, "es": 700.0, "zh": 900.0}
 TOM_FEM = 1500.0
@@ -40,33 +42,59 @@ def vad_energia(frame: np.ndarray) -> bool:
 
 
 class FakeStt:
+    onde, nome, ms_prova = "gpu", "", 0.0
+
     def __init__(self):
         self.calls: list[str] = []
 
-    def _lang(self, x16: np.ndarray, candidates) -> str:
-        best, e_best = "", 0.0
-        for code in (candidates or TOM.keys()):
-            e = _energia(x16, 16000, TOM[code]) if code in TOM else 0.0
-            if e > e_best:
-                best, e_best = code, e
-        return best
+    def alive(self) -> bool:
+        return True
 
-    def identify(self, x16, candidates):
+    def stop(self) -> None:
+        pass
+
+    def _probs(self, x16: np.ndarray, candidates) -> dict[str, float]:
+        e = {c: (_energia(x16, 16000, TOM[c]) if c in TOM else 0.0) + 1e-3 for c in (candidates or TOM.keys())}
+        tot = sum(e.values())
+        return {c: v / tot for c, v in e.items()}
+
+    @staticmethod
+    def _apoio(p, antes, n) -> dict[str, float]:
+        """Som e memória discordam: o de verdade escreve o trecho nos dois idiomas, e o errado convence pouco."""
+        if not antes or n < 1.4 * 16000:
+            return {}
+        esperado, ouvido = max(antes, key=antes.get), max(p, key=p.get)
+        return {} if esperado == ouvido else {esperado: -6.0, ouvido: -1.0}
+
+    def identify(self, x16, candidates, antes=None, vale=1.0):
         self.calls.append("lid")
-        return self._lang(np.asarray(x16, np.float32), candidates)
+        p = self._probs(np.asarray(x16, np.float32), candidates)
+        return Ouvida(max(p, key=p.get), "", p, self._apoio(p, antes, len(x16)))
 
-    def transcribe(self, x16, candidates=None, lang=None):
+    def transcribe(self, x16, candidates=None, antes=None, vale=1.0, contexto="", lang=""):
         self.calls.append("final")
         x16 = np.asarray(x16, np.float32)
-        code = lang or self._lang(x16, candidates)
-        if float(np.max(np.abs(x16), initial=0.0)) < 0.01 or not code:
-            return code, ""
-        return code, f"frase em {code} de {len(x16) / 16000:.1f}s"
+        p = self._probs(x16, candidates)
+        code = lang or max(p, key=p.get)
+        if float(np.max(np.abs(x16), initial=0.0)) < 0.01:
+            return Ouvida(code, "", p)
+        return Ouvida(code, f"frase em {code} de {len(x16) / 16000:.1f}s", p, self._apoio(p, antes, len(x16)))
 
 
 class FakeGender:
-    def detect(self, x16):
+    """Duas pessoas: o homem (sem o tom agudo) e a mulher (com ele)."""
+
+    def _fem(self, x16) -> bool:
         x16 = np.asarray(x16, np.float32)
-        base = max(_energia(x16, 16000, f) for f in TOM.values())
-        fem = _energia(x16, 16000, TOM_FEM) > 0.2 * base
-        return ("F" if fem else "M"), (1.0 if fem else -1.0), (210.0 if fem else 120.0)
+        return _energia(x16, 16000, TOM_FEM) > 0.2 * max(_energia(x16, 16000, f) for f in TOM.values())
+
+    def assinatura(self, x16):
+        return np.array([0.0, 1.0] if self._fem(x16) else [1.0, 0.0], np.float32)
+
+    def ouve(self, x16, ass=None):
+        fem = self._fem(x16)
+        return Voz(4.0 if fem else -4.0, 210.0 if fem else 120.0, self.assinatura(x16) if ass is None else ass)
+
+    def detect(self, x16):
+        v = self.ouve(x16)
+        return ("F" if v.placar > 0 else "M"), v.placar, v.f0

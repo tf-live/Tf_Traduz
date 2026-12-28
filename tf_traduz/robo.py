@@ -230,10 +230,10 @@ class Robo(QObject):
         yield self.ate(lambda: not s.running, dur + 420, "a conversa não terminou")
         canais = {c.lang: s.engine.channel(c.id) for c in w.cfg.channels}
         pt_, en_ = canais["pt"], canais["en"]
-        semtr = pt_.n_fallback + pt_.n_timeout + en_.n_fallback + en_.n_timeout
+        semtr = pt_.n_perdidas + en_.n_perdidas
         self.exige(min(pt_.n_pass, pt_.n_tts, en_.n_pass, en_.n_tts) >= 1 and semtr == 0,
                    f"cada canal tocou o original e a tradução na sua vez (Português: {pt_.n_pass} originais e {pt_.n_tts} "
-                   f"traduções; Inglês: {en_.n_pass} e {en_.n_tts}; frases sem tradução: {semtr})")
+                   f"traduções; Inglês: {en_.n_pass} e {en_.n_tts}; frases puladas: {semtr})")
         self.diz(True, "luzes de idioma falado: " + (" → ".join(LANGS[l].nome for l in self.luzes) or "nenhuma a tempo")
                  + f" · último texto: “{s.engine.last_text}”")
         if grav is not None:
@@ -417,7 +417,8 @@ class Robo(QObject):
         s = self.w.session
         som = np.flatnonzero(np.abs(y) > 0.01)
         self.exige(len(som) > SR // 4, "OUVIR no PC: chegou som ao fone")
-        lang, texto = s.engine.stt.transcribe(resample(y[som[0]:som[-1]], SR, SR_ANA), candidates=["zh", "pt", "en"])
+        o = s.engine.stt.transcribe(resample(y[som[0]:som[-1]], SR, SR_ANA), ["zh", "pt", "en"])
+        lang, texto = o.lang, o.texto
         falso = getattr(s.translator, "backend", "") == "teste"      # o tradutor de mentira devolve o texto em inglês
         self.exige((falso or lang == card.cfg.lang) and s.ouvindo == card.cfg.id and card.b_ouvir.isChecked(),
                    f"OUVIR no PC: o fone recebeu só o canal escolhido ({LANGS[lang].nome}: “{texto}”)")

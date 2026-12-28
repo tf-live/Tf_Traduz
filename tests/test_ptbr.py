@@ -68,7 +68,7 @@ def test_o_canal_portugues_fala_e_mostra_obrigada_para_palestrante_mulher():
 
     class Tr:
         backend = "teste"
-        def translate(self, texto, src, tgt, timeout=20.0):
+        def translate(self, texto, src, tgt, timeout=20.0, antes=("", "")):
             return "Muito obrigado pelo convite."
 
     for fem, esperado in ((True, "Muito obrigada pelo convite."), (False, "Muito obrigado pelo convite.")):

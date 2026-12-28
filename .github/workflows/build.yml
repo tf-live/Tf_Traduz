@@ -16,12 +16,13 @@ concurrency:
 env:
   PYTHONUTF8: "1"
   PYTHONIOENCODING: "utf-8"
+  COMPLETO: build-11                  # a versão com o último instalador completo (0.1.6): a atualização é provada em cima dela
 
 jobs:
   testes:
     name: Testes (Linux)
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 75
     env:
       QT_QPA_PLATFORM: offscreen
       TF_TRADUZ_HOME: ${{ github.workspace }}/.tf-home
@@ -75,6 +76,14 @@ jobs:
           set -o pipefail
           python -m tf_traduz --e2e --modelos ~/tf-modelos --saida ci-out/e2e --tradutor cpu 2>&1 \
             | grep -v -E "Creating a resampler|in_sample_rate|output_sample_rate|token limit|^$" | tee ci-out/e2e.txt
+      - name: Conversa sem pausa em quatro idiomas (tudo de verdade, em câmera lenta)
+        timeout-minutes: 30
+        run: |
+          # a máquina daqui não tem placa de vídeo: com o relógio 15 vezes mais lento, ela passa pelo mesmo aperto que um
+          # computador com placa passa em tempo real
+          set -o pipefail
+          python -m tf_traduz --conversa --idiomas pt,en,es,zh --ritmo 0.065 --modelos ~/tf-modelos --saida ci-out/conversa --tradutor cpu 2>&1 \
+            | grep -v -E "Creating a resampler|in_sample_rate|output_sample_rate|token limit|^$" | tee ci-out/conversa.txt
       - name: Robô (abre a tela e clica em tudo, com cabo virtual e tradutor de verdade)
         timeout-minutes: 15
         run: |
@@ -88,6 +97,7 @@ jobs:
         if: always()
         run: |
           [ -f ci-out/e2e/relatorio.md ] && cat ci-out/e2e/relatorio.md >> "$GITHUB_STEP_SUMMARY" || true
+          [ -f ci-out/conversa/relatorio.md ] && cat ci-out/conversa/relatorio.md >> "$GITHUB_STEP_SUMMARY" || true
           [ -f ci-out/robo/relatorio-robo.md ] && cat ci-out/robo/relatorio-robo.md >> "$GITHUB_STEP_SUMMARY" || true
           cp -r .tf-home/logs ci-out/logs 2>/dev/null || true
       - name: Publicar relatórios
@@ -97,7 +107,7 @@ jobs:
         run: bash packaging/ci_publica.sh ci-out linux
 
   windows:
-    name: Instalador completo (Windows)
+    name: Programa e atualização (Windows)
     needs: testes
     runs-on: windows-latest
     timeout-minutes: 100
@@ -111,6 +121,23 @@ jobs:
           cache: pip
       - name: Dependências
         run: pip install -q -r requirements-build.txt
+      - name: Reconhecimento na placa de vídeo (guardado, se o código dele não mudou)
+        id: ouvido
+        uses: actions/cache@v4
+        with:
+          path: nativo/tf-ouvido.exe
+          key: tf-ouvido-v1.9.6-b12939-${{ hashFiles('nativo/ouvido/**') }}
+      - name: Montar o reconhecimento na placa de vídeo
+        if: steps.ouvido.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          # o mesmo ggml do tradutor (llama.cpp b12939): os dois usam as mesmas bibliotecas
+          git clone -q --depth 1 -b v1.9.6 https://github.com/ggml-org/whisper.cpp fonte-whisper
+          git clone -q --depth 1 -b b12939 https://github.com/ggml-org/llama.cpp fonte-llama
+          cmake -S nativo/ouvido -B fonte-build -A x64 "-DLLAMA=$PWD/fonte-llama" "-DWHISPER=$PWD/fonte-whisper"
+          cmake --build fonte-build --config Release -j 2 --target tf-ouvido
+          cp "$(find fonte-build/bin -name tf-ouvido.exe | head -1)" nativo/
+          ls -la nativo
       - name: Montar o executável
         shell: bash
         run: |
@@ -149,27 +176,19 @@ jobs:
           $p = Start-Process -FilePath "dist\TF Traduz\TF Traduz.exe" -ArgumentList "--tela-teste", "`"$png`"" -Wait -PassThru
           Write-Host "codigo de saida: $($p.ExitCode)"
           if ($p.ExitCode -ne 0 -or -not (Test-Path $png)) { exit 1 }
-      - name: Montar o instalador
+      - name: Montar a atualização (um arquivo só)
         shell: pwsh
         run: |
           $v = python -c "import tf_traduz; print(tf_traduz.__version__)"
-          $t = Get-Date
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Qp "/DVersao=$v" "/DPrograma=$PWD\dist\TF Traduz" `
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Qp "/DVersao=$v" "/DAtualizacao=1" "/DPrograma=$PWD\dist\TF Traduz" `
             "/DModelos=$env:USERPROFILE\tf-modelos" "/DSaida=$PWD\saida" instalador\tf_traduz.iss
           if ($LASTEXITCODE) { exit 1 }
-          # o arquivo pequeno, para quem já tem o completo instalado: só o programa, sem os modelos
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Qp "/DVersao=$v" "/DAtualizacao=1" "/DPrograma=$PWD\dist\TF Traduz" `
-            "/DSaida=$PWD\saida" instalador\tf_traduz.iss
-          if ($LASTEXITCODE) { exit 1 }
-          Get-ChildItem saida | Select-Object Name, Length | Out-Host
-          $partes = @(Get-ChildItem saida -Filter "*.bin")
-          $linha = "instalador montado em $([int]((Get-Date) - $t).TotalMinutes) min: " + `
-            (@(Get-ChildItem saida | ForEach-Object { "$($_.Name) $([math]::Round($_.Length / 1e6)) MB" }) -join ", ")
+          $f = Get-Item saida\TF-Traduz-Atualizacao.exe
+          $linha = "atualização montada: $($f.Name), $([math]::Round($f.Length / 1e6)) MB"
           Set-Content ci-out/instalador.txt $linha -Encoding utf8
           Write-Host $linha
-          # o instalador confere se as duas partes estão na pasta; e o GitHub recusa arquivo de 2 GiB
-          if ($partes.Count -ne 2) { Write-Host "::error::saíram $($partes.Count) partes; ajuste Partes no .iss"; exit 1 }
-          if (@($partes | Where-Object { $_.Length -ge 2147483648 }).Count) { Write-Host "::error::parte grande demais"; exit 1 }
+          # a página de Releases recusa arquivo de 2 GiB
+          if (@(Get-ChildItem saida).Count -ne 1 -or $f.Length -ge 2147483648) { Write-Host "::error::não saiu um arquivo só, ou é grande demais"; exit 1 }
       - name: Publicar na página de Releases (ainda como teste)
         shell: bash
         env:
@@ -177,10 +196,9 @@ jobs:
         run: |
           tag="build-${{ github.run_number }}"
           python packaging/notas.py "${{ github.run_number }}" ci-out/autoteste/relatorio.md > notas.md
-          # nasce marcado como teste ("Pre-release"); só vira a versão atual depois da instalação do zero, no job seguinte
+          # nasce marcado como teste ("Pre-release"); só vira a versão atual depois da instalação num Windows limpo, no job seguinte
           gh release create "$tag" --prerelease --target "$GITHUB_SHA" --title "$(head -1 notas.md | sed 's/^#* *//')" \
-            --notes-file notas.md saida/TF-Traduz-Instalador.exe saida/TF-Traduz-Instalador-1.bin saida/TF-Traduz-Instalador-2.bin \
-            saida/TF-Traduz-Atualizacao.exe \
+            --notes-file notas.md saida/TF-Traduz-Atualizacao.exe \
             || gh release upload "$tag" saida/* --clobber
       - name: Juntar logs
         if: always()
@@ -194,7 +212,7 @@ jobs:
         run: bash packaging/ci_publica.sh ci-out windows
 
   instalacao:
-    name: Instalação do zero num Windows limpo
+    name: Instalação num Windows limpo
     needs: windows
     runs-on: windows-latest
     timeout-minutes: 60
@@ -202,19 +220,24 @@ jobs:
       contents: read                 # este job instala um driver de terceiros; não recebe permissão de escrita
     steps:
       - uses: actions/checkout@v4
-      - name: Baixar os arquivos da página de Releases, como a pessoa faz
+      - name: Baixar da página de Releases, como a pessoa faz
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download "build-${{ github.run_number }}" --pattern "TF-Traduz-*" --dir baixados
-          Get-ChildItem baixados | Select-Object Name, Length | Out-Host
-      - name: Instalar
+          gh release download "build-${{ github.run_number }}" --pattern "TF-Traduz-Atualizacao.exe" --dir baixados
+          gh release download "${{ env.COMPLETO }}" --pattern "TF-Traduz-Instalador*" --dir completo
+          Get-ChildItem baixados, completo | Select-Object Name, Length | Out-Host
+      - name: Instalar o completo que a pessoa já tem
         shell: pwsh
         run: |
-          ./instalador/prova.ps1 -Pasta baixados -Passo faltando -Saida prova
-          ./instalador/prova.ps1 -Pasta baixados -Passo instala -Saida prova
-          Remove-Item baixados\*.bin          # o programa não pode depender dos arquivos do instalador
+          ./instalador/prova.ps1 -Pasta baixados -Passo sem-completo -Saida prova
+          ./instalador/prova.ps1 -Pasta completo -Passo instala -Saida prova
+          Remove-Item completo -Recurse       # o programa não pode depender dos arquivos do instalador
+      - name: Atualizar, com o programa aberto
+        shell: pwsh
+        timeout-minutes: 10
+        run: ./instalador/prova.ps1 -Pasta baixados -Passo atualiza -Saida prova
       - name: Cortar a internet do programa
         shell: pwsh
         run: ./instalador/prova.ps1 -Passo sem-internet -Saida prova
@@ -229,11 +252,6 @@ jobs:
         shell: pwsh
         timeout-minutes: 10
         run: ./instalador/prova.ps1 -Passo cabo -Saida prova
-      - name: Atualizar com o arquivo pequeno, com o programa aberto
-        if: ${{ !cancelled() }}
-        shell: pwsh
-        timeout-minutes: 10
-        run: ./instalador/prova.ps1 -Pasta baixados -Passo atualiza -Saida prova
       - name: Desinstalar
         shell: pwsh
         run: ./instalador/prova.ps1 -Passo desinstala -Saida prova
@@ -274,7 +292,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash packaging/ci_publica.sh prova instalacao
-      - name: A instalação do zero passou, então esta vira a versão atual
+      - name: A instalação passou, então esta vira a versão atual
         if: needs.instalacao.result == 'success'
         env:
           GH_TOKEN: ${{ github.token }}

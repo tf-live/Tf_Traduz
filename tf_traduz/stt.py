@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Optional
 
 import numpy as np
 
@@ -18,6 +20,17 @@ _ALUCINACOES = [
 # Silêncio que o Whisper recebe depois da fala. -1 = padrão da biblioteca (10 s). Medido em 27/12/2026:
 # com 3 s ele às vezes não "fecha" a frase e repete o texto; com o padrão isso não aconteceu.
 TAIL_PADDINGS = -1
+
+
+@dataclass
+class Ouvida:
+    """O que o reconhecimento entendeu de um trecho."""
+    lang: str
+    texto: str = ""
+    probs: dict[str, float] = field(default_factory=dict)     # chance de cada idioma possível, só pelo som
+    apoio: dict[str, float] = field(default_factory=dict)     # na dúvida entre dois: quanto o texto escrito em cada um convence
+    mudo: float = 0.0                                         # chance de não haver fala
+    certeza: float = 0.0                                      # quanto o texto é seguro (0 = certo; abaixo de -1, chute)
 
 
 def _limpa(texto: str) -> str:
@@ -62,7 +75,15 @@ def parece_alucinacao(texto: str, dur_s: float) -> bool:
     return False
 
 
+def limpa_texto(texto: str, dur_s: float) -> str:
+    """O texto pronto para traduzir, ou vazio se for invenção do reconhecimento."""
+    t = tira_repeticao(_limpa(texto), dur_s)
+    return "" if parece_alucinacao(t, dur_s) else t
+
+
 class Stt:
+    """O reconhecimento antigo, no processador (sherpa-onnx). Fica de reserva para quem ainda não tem o novo (ouvido.py)."""
+
     def __init__(self, model_dir: str | Path, num_threads: int = 4, prefix: str = "turbo"):
         import sherpa_onnx
         d = Path(model_dir)
@@ -72,15 +93,30 @@ class Stt:
         for f in (enc, dec, tok):
             if not f.exists():
                 raise FileNotFoundError(f"Modelo de reconhecimento incompleto: falta {f}")
+        self.onde, self.nome, self.ms_prova = "cpu", "", 0.0
         self.rec = sherpa_onnx.OfflineRecognizer.from_whisper(
             encoder=str(enc), decoder=str(dec), tokens=str(tok), language="", task="transcribe",
             num_threads=int(num_threads), tail_paddings=TAIL_PADDINGS)
+
+    def alive(self) -> bool:
+        return True
+
+    def stop(self) -> None:
+        pass
 
     @staticmethod
     def _lang(raw: str) -> str:
         return (raw or "").strip().strip("<|>").lower()
 
-    def identify(self, x16: np.ndarray, candidates: list[str]) -> str:
+    @staticmethod
+    def _palpite(lang: str, candidates: list[str]) -> dict[str, float]:
+        """Este motor não diz a certeza: um palpite só, de confiança média."""
+        if lang not in candidates or len(candidates) < 2:
+            return {c: 1.0 / max(1, len(candidates)) for c in candidates}
+        return {c: 0.97 if c == lang else 0.03 / (len(candidates) - 1) for c in candidates}
+
+    def identify(self, x16: np.ndarray, candidates: list[str], antes: Optional[dict[str, float]] = None,
+                 vale: float = 1.0) -> Ouvida:
         """Só o idioma (rápido). Usado no começo do trecho, para decidir quem recebe o original."""
         s = self.rec.create_stream()
         if candidates:
@@ -88,11 +124,13 @@ class Stt:
         s.set_option("max_tokens_per_second", "1")
         s.accept_waveform(16000, np.asarray(x16, dtype=np.float32))
         self.rec.decode_stream(s)
-        return self._lang(s.result.lang)
+        l = self._lang(s.result.lang)
+        return Ouvida(l, "", self._palpite(l, candidates))
 
-    def transcribe(self, x16: np.ndarray, candidates: list[str] | None = None,
-                   lang: str | None = None) -> tuple[str, str]:
-        """Devolve (idioma, texto). Com candidates, escolhe o idioma entre eles numa passada só."""
+    def transcribe(self, x16: np.ndarray, candidates: Optional[list[str]] = None, antes: Optional[dict[str, float]] = None,
+                   vale: float = 1.0, contexto: str = "", lang: str = "") -> Ouvida:
+        """Idioma e texto. Este motor escolhe o idioma só pelo som; quem chama junta com o que já sabia (antes) e, se
+        discordar, pede de novo com lang."""
         x16 = np.asarray(x16, dtype=np.float32)
         s = self.rec.create_stream()
         if lang:
@@ -102,7 +140,5 @@ class Stt:
         s.accept_waveform(16000, x16)
         self.rec.decode_stream(s)
         r = s.result
-        texto = tira_repeticao(_limpa(r.text), len(x16) / 16000.0)
-        if parece_alucinacao(texto, len(x16) / 16000.0):
-            texto = ""
-        return self._lang(r.lang) or (lang or ""), texto
+        achou = self._lang(r.lang) or lang
+        return Ouvida(achou, limpa_texto(r.text, len(x16) / 16000.0), self._palpite(achou, candidates or [achou]))

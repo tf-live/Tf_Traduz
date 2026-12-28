@@ -13,11 +13,13 @@ BLOCK = 960  # 20 ms
 
 
 def run_offline(engine: Engine, x48: np.ndarray, tail_s: float = 12.0, realtime: bool = False,
-                max_tail_s: float = 240.0, on_block=None) -> tuple[dict[str, np.ndarray], list[dict]]:
+                max_tail_s: float = 240.0, on_block=None, ritmo: float = 1.0) -> tuple[dict[str, np.ndarray], list[dict]]:
     """Alimenta o motor com x48 e grava a saída de cada canal.
 
     realtime=False: relógio virtual — o processamento conta como instantâneo (bom para conferir a lógica).
     realtime=True : no ritmo do relógio de verdade — mostra o atraso real desta máquina.
+    ritmo         : segundos de áudio por segundo de relógio. 0,2 = câmera lenta: um computador 5 vezes mais lento que o do
+                    evento passa pela mesma situação que ele (os tempos de ouvir, traduzir e falar também esticam 5 vezes).
     Devolve ({canal: áudio 48 kHz}, linha do tempo com o estado de cada canal a cada 100 ms).
     """
     outs: dict[str, list[np.ndarray]] = {ch.cid: [] for ch in engine.channels}
@@ -44,7 +46,7 @@ def run_offline(engine: Engine, x48: np.ndarray, tail_s: float = 12.0, realtime:
         if on_block:
             on_block(pos / SR)
         if realtime:
-            wait = t0 + pos / SR - time.time()
+            wait = t0 + pos / SR / ritmo - time.time()
             if wait > 0:
                 time.sleep(wait)
 
@@ -61,7 +63,7 @@ def run_offline(engine: Engine, x48: np.ndarray, tail_s: float = 12.0, realtime:
         step(silence)
         extra += BLOCK
         if extra >= int(tail_s * SR) and flushed:
-            busy = any(len(ch.items) for ch in engine.channels)
+            busy = not all(ch.ocioso() for ch in engine.channels)
             if not busy and engine.wait_idle(0.0 if realtime else 600.0):
                 break
     return {cid: np.concatenate(v) if v else np.zeros(0, np.float32) for cid, v in outs.items()}, timeline

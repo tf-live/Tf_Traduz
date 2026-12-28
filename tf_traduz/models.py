@@ -52,13 +52,22 @@ ASSETS: dict[str, Asset] = {a.id: a for a in [
     _a("vad", "Detector de fala", f"{_GH_SHERPA}/asr-models/silero_vad_v5.onnx",
        "6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396", 2313101,
        "file", "silero_vad_v5.onnx", "silero_vad_v5.onnx"),
-    _a("stt", "Reconhecimento de fala (Whisper turbo)", f"{_GH_SHERPA}/asr-models/sherpa-onnx-whisper-turbo.tar.bz2",
+    _a("stt", "Reconhecimento de fala no processador (Whisper turbo)", f"{_GH_SHERPA}/asr-models/sherpa-onnx-whisper-turbo.tar.bz2",
        "b11acbbcd660b44a8e0df33724feb5aaa709cf65668f2823d59f656312544f22", 563790207,
        "tar.bz2", ".", "sherpa-onnx-whisper-turbo/turbo-encoder.int8.onnx"),
     _a("tagger", "Detector de voz masculina/feminina",
        f"{_GH_SHERPA}/audio-tagging-models/sherpa-onnx-ced-tiny-audio-tagging-2024-04-19.tar.bz2",
        "84baf315b57d61aa69480c4fee878dab54cbc7be3e877db334e65d8b087e23c3", 28531989,
        "tar.bz2", ".", "sherpa-onnx-ced-tiny-audio-tagging-2024-04-19/model.int8.onnx"),
+    _a("quem", "Reconhecimento de quem fala (assinatura da voz)",
+       f"{_GH_SHERPA}/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx",
+       "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b", 28281165,
+       "file", "voz/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx",
+       "voz/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx"),
+    _a("ouvido", "Reconhecimento de fala na placa de vídeo (Whisper turbo)",
+       "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin",
+       "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2", 574041195,
+       "file", "ouvido/ggml-large-v3-turbo-q5_0.bin", "ouvido/ggml-large-v3-turbo-q5_0.bin"),
     _a("voz", "Vozes (Supertonic 3, 31 idiomas)",
        f"{_GH_SHERPA}/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2",
        "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427", 128774318,
@@ -117,7 +126,9 @@ def llama_dir(models_dir: Path, variant: str) -> Path:
 
 def needed(langs: list[str], mt_pref: str = "auto") -> list[Asset]:
     """Lista do que este uso precisa (depende dos idiomas dos canais e da placa de vídeo)."""
-    ids = ["vad", "stt", "tagger", "voz"]
+    ids = ["vad", "stt", "tagger", "quem", "voz"]
+    if any(dev == "auto" for _v, dev in translator_chain(mt_pref)):
+        ids.append("ouvido")                       # com placa de vídeo, é ela que ouve; o do processador fica de reserva
     if any(LANGS[c].tts == "kokoro" for c in langs if c in LANGS):
         ids.append("voz_zh")
     for variant, _dev in translator_chain(mt_pref):
@@ -130,7 +141,7 @@ def needed(langs: list[str], mt_pref: str = "auto") -> list[Asset]:
 
 def tudo_para_windows() -> list[Asset]:
     """O que vai dentro do instalador completo: serve para qualquer idioma e qualquer placa de vídeo."""
-    return [ASSETS[i] for i in ("vad", "stt", "tagger", "voz", "voz_zh", "llama-win-cuda", "cudart",
+    return [ASSETS[i] for i in ("vad", "stt", "ouvido", "tagger", "quem", "voz", "voz_zh", "llama-win-cuda", "cudart",
                                 "llama-win-vulkan", "llama-win-cpu", "mt")]
 
 

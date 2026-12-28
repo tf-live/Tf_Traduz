@@ -8,13 +8,14 @@ import time
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import audio_io, models
+from . import audio_io, models, ouvido
 from .config import AppConfig
 from .dsp import from_db
-from .engine import Engine
+from .engine import STT_DIR, Engine, auto_threads
 from .langs import LANGS
 from .mt import MODEL_FILE, LlamaTranslator, find_server, list_gpu_devices, placa_principal
 from .paths import logs_dir
+from .prioridade import trabalho_pesado
 
 log = logging.getLogger("tf_traduz.session")
 
@@ -47,6 +48,8 @@ class Session:
         self._file_t = 0.0
         self._file_feito = None
 
+        self._religando = threading.Lock()           # um motor caiu e está sendo ligado de novo
+
     # ------------------------------------------------------------------ modelos
     def needed_assets(self) -> list[models.Asset]:
         lista = models.needed(self.cfg.langs(), self.cfg.mt_pref)
@@ -75,7 +78,8 @@ class Session:
                 say("Religando o tradutor…")
                 self.translator.start()
             if self.engine is None:
-                self.engine = Engine(self.cfg.engine_cfg(), self.models_dir, translator=self.translator)
+                say("Ligando o reconhecimento de fala…")
+                self.engine = Engine(self.cfg.engine_cfg(), self.models_dir, translator=self.translator, stt=self._liga_ouvido())
                 self.engine.set_channels(self.cfg.channels)
                 self.engine.load(say)
             else:
@@ -162,6 +166,68 @@ class Session:
         log.error("nenhum motor de tradução subiu: %s", falhas)
         raise RuntimeError("Não consegui ligar o tradutor: " + (falhas[-1][1] if falhas else "nenhum motor disponível"))
 
+    def _liga_ouvido(self):
+        """Liga o reconhecimento de fala na placa de vídeo, com o mesmo motor em que o tradutor subiu (NVIDIA ou Vulkan).
+        Cada tentativa só vale depois de entender uma frase gravada. Sem placa que sirva, fica no processador."""
+        exe, modelo = ouvido.acha_programa(), self.models_dir / ouvido.MODELO
+        falhas: list[tuple[str, str]] = []
+        if exe is None or not modelo.is_file():
+            falhas.append(("placa", "o reconhecimento novo não está instalado"))
+        else:
+            for variant, device in models.translator_chain(self.cfg.mt_pref):
+                srv = find_server(models.llama_dir(self.models_dir, variant))
+                if device != "auto" or srv is None or self._desistiu:
+                    continue
+                o = ouvido.Ouvido(exe, modelo, srv.parent, placa=True, log_path=logs_dir() / "ouvido.log")
+                try:
+                    o.start(timeout=600.0 if variant == "win-cuda" else 180.0)
+                    o.confere()
+                    if o.ms_prova > 2500:
+                        raise RuntimeError(f"lento demais ({o.ms_prova:.0f} ms por frase)")
+                except Exception as e:  # noqa: BLE001
+                    log.warning("reconhecimento em %s não serviu: %s", variant, e)
+                    o.stop()
+                    falhas.append((variant, str(e)))
+                    continue
+                log.info("reconhecimento: %s, %s, %.0f ms por frase", variant, o.nome, o.ms_prova)
+                return o
+        from .stt import Stt
+        if (self.models_dir / STT_DIR).is_dir():
+            log.info("reconhecimento no processador; tentativas anteriores: %s", falhas or "nenhuma placa")
+            with trabalho_pesado("reconhecimento"):
+                return Stt(self.models_dir / STT_DIR, num_threads=auto_threads())
+        raise RuntimeError("Não consegui ligar o reconhecimento de fala: " + (falhas[-1][1] if falhas else "modelo não instalado"))
+
+    def vigia_motores(self) -> None:
+        """Tradutor ou reconhecimento caiu no meio do evento: liga de novo, em segundo plano. Até voltar, as frases são
+        puladas; nenhum canal troca de lugar."""
+        eng = self.engine
+        if not self.running or eng is None:
+            return
+        caiu = [nome for nome, m in (("tradutor", self.translator if self._own_translator else None), ("reconhecimento", eng.stt))
+                if m is not None and hasattr(m, "alive") and not m.alive()]
+        if not caiu or not self._religando.acquire(blocking=False):
+            return
+
+        def religa():
+            try:
+                for nome in caiu:
+                    log.warning("%s caiu: ligando de novo", nome)
+                    eng._error(f"O {nome} parou. Ligando de novo…")
+                    t0 = time.time()
+                    if nome == "tradutor":
+                        self.translator.start(timeout=300.0)
+                    else:
+                        eng.stt = self._liga_ouvido()
+                    log.info("%s de volta em %.1f s", nome, time.time() - t0)
+            except Exception as e:  # noqa: BLE001
+                log.exception("não religou")
+                eng._error(f"Não consegui ligar o {caiu[0]} de novo: {e}")
+                time.sleep(5.0)                  # tenta outra vez, mas sem insistir sem parar
+            finally:
+                self._religando.release()
+        threading.Thread(target=religa, name="religa", daemon=True).start()
+
     # ------------------------------------------------------------------ partida e parada
     def start(self) -> None:
         with self._lock:
@@ -216,7 +282,7 @@ class Session:
         eng = self.engine
         if eng is None or eng.ocioso():
             return True
-        feito = [eng.stats["segs"]] + [ch.n_tts + ch.n_pass + ch.n_fallback + ch.n_timeout for ch in eng.channels]
+        feito = [eng.stats["segs"]] + [ch.n_tts + ch.n_pass + ch.n_perdidas for ch in eng.channels]
         if feito != self._file_feito:                # computador lento: enquanto as frases andam, espera
             self._file_feito, self._file_t = feito, time.monotonic()
         return time.monotonic() - self._file_t > 90.0
@@ -245,9 +311,10 @@ class Session:
     def shutdown(self) -> None:
         self.solta_audio()
         self.stop()
-        if self.translator is not None and self._own_translator:
+        for m in (self.translator if self._own_translator else None, getattr(self.engine, "stt", None)):
             try:
-                self.translator.stop()
+                if m is not None:
+                    m.stop()
             except Exception:  # noqa: BLE001
                 pass
 
@@ -339,6 +406,7 @@ class Session:
             self.fone.ajusta(None, "")
         if self._amostra is not None and self._amostra.acabou():
             self._cala_amostra()
+        self.vigia_motores()
 
     def _dev_fone(self):
         return audio_io.find(self.cfg.fone_device, "output") if self.cfg.fone_device else audio_io.saida_padrao()
@@ -416,6 +484,9 @@ class Session:
         snap["mt_backend"] = getattr(self.translator, "backend", "") if self.translator is not None else ""
         snap["mt_gpu"] = getattr(self.translator, "gpu_name", "") if self.translator is not None else ""
         snap["mt_note"] = self.mt_note
+        stt = getattr(eng, "stt", None)
+        snap["stt_onde"] = getattr(stt, "onde", "") if stt is not None else ""
+        snap["stt_nome"] = getattr(stt, "nome", "") if stt is not None else ""
         snap["file_done"] = self.arquivo_acabou()
         if self.running:
             # dispositivo que some no meio do uso (cabo USB solto, cabo virtual removido)

@@ -21,17 +21,17 @@ O instalador já traz **tudo**: o programa, o reconhecimento, o tradutor, as voz
 de vídeo. Depois de instalado, nada é baixado e ele funciona sem internet.
 
 1. Abra a página de [Releases](https://github.com/tf-live/Tf_Traduz/releases) (logado no GitHub, porque o repositório é privado).
-2. Na versão marcada como **Latest**, baixe os **três arquivos** para a mesma pasta: `TF-Traduz-Instalador.exe`,
-   `TF-Traduz-Instalador-1.bin` e `TF-Traduz-Instalador-2.bin`. São uns 4 GB; vêm em três porque o GitHub não aceita
-   arquivo de 2 GB ou mais.
-3. Espere os três downloads terminarem e abra o `TF-Traduz-Instalador.exe`.
+2. Na [versão 0.1.6](https://github.com/tf-live/Tf_Traduz/releases/tag/build-11), que é a do instalador completo, baixe os
+   **três arquivos** para a mesma pasta: `TF-Traduz-Instalador.exe`, `TF-Traduz-Instalador-1.bin` e
+   `TF-Traduz-Instalador-2.bin`. São uns 4 GB; vêm em três porque o GitHub não aceita arquivo de 2 GB ou mais.
+3. Espere os três downloads terminarem e abra o `TF-Traduz-Instalador.exe`. Depois, passe a atualização (abaixo).
 4. O Windows pode mostrar “O Windows protegeu o computador” (o programa não tem assinatura digital):
    clique em **Mais informações** e **Executar assim mesmo**.
 
 Precisa de Windows 10 ou 11 de 64 bits e uns 6 GB livres no disco para o programa, fora os arquivos baixados, que podem
 ser apagados depois. Não pede senha de administrador. Para outro computador, leve os três arquivos num pendrive.
 
-De memória, ele usa uns 2 GB, mais uns 3 GB se a tradução ficar no processador. Se a memória do computador estiver
+De memória, ele usa uns 2 GB, mais uns 3 GB se a tradução ficar no processador. Na placa de vídeo, uns 4,5 GB. Se a memória do computador estiver
 acabando, o rodapé avisa: feche outros programas, porque com ela cheia o som pode falhar.
 
 ### Um arquivo só
@@ -43,16 +43,19 @@ ou pendrive.
 
 ### Atualizar
 
-Quem já tem a 0.1.5 ou mais nova instalada baixa **só o `TF-Traduz-Atualizacao.exe`**, na mesma página, e abre. Ele troca o
-programa, fecha o que estiver aberto e mantém os modelos e os seus ajustes (entrada, saídas, vozes, volumes).
+Quem já tem a 0.1.5 ou mais nova instalada baixa **um arquivo só**, o `TF-Traduz-Atualizacao.exe`, na versão marcada como
+**Latest**, e abre. Ele traz o que a versão tem de novo, fecha o programa se estiver aberto e mantém os modelos e os seus ajustes
+(entrada, saídas, vozes, volumes). Nada é baixado depois.
 
-Quem usou a 0.1.4 ou anterior precisa do instalador completo. Ele apaga sozinho os modelos que ela baixava por fora; a
-pasta antiga do programa pode ser apagada à mão.
+O instalador completo mais recente é o da [0.1.6](https://github.com/tf-live/Tf_Traduz/releases/tag/build-11). Num computador
+novo, instale o completo e depois a atualização.
 
-**Placa de vídeo.** A tradução é a parte pesada e roda na placa de vídeo quando dá. O programa tenta, nesta
-ordem: placa NVIDIA (CUDA), qualquer placa de vídeo (Vulkan) e, por último, o processador. Cada tentativa só
-vale depois de traduzir duas frases de verdade; se uma falhar, ele passa para a próxima sozinho. O rodapé
-mostra onde a tradução ficou (“placa de vídeo” ou “processador”) e os tempos de ouvir, traduzir e falar.
+**Placa de vídeo.** Ouvir e traduzir são as partes pesadas e rodam na placa de vídeo quando dá. O programa tenta, nesta
+ordem: placa NVIDIA (CUDA), qualquer placa de vídeo (Vulkan) e, por último, o processador. Cada tentativa só vale depois de
+traduzir duas frases e de entender uma frase gravada; se uma falhar, ele passa para a próxima sozinho. O rodapé mostra onde
+ficou (“Ouvir e traduzir: placa de vídeo”) e os tempos de ouvir, traduzir e falar.
+
+Sem placa de vídeo o programa funciona, mas não acompanha uma conversa corrida: pula frases para não atrasar.
 
 O tradutor e as vozes se preparam sozinhos quando o programa abre; o rodapé avisa quando está tudo pronto. Na série
 RTX 50 a primeira vez pode levar alguns minutos em “Ligando o tradutor”: o driver da NVIDIA prepara o motor para a placa
@@ -148,13 +151,18 @@ vez: clicar em outro troca, clicar de novo desliga.
 
 ## O que esperar
 
-- **Atraso**: os canais de idioma andam alguns segundos atrás do Original, inclusive quando passam o original.
-  É de propósito: o programa precisa ouvir cerca de 1,6 s para saber o idioma, e assim a troca não corta nem
-  encavala fala. O padrão é 2,5 s e pode ser mudado nos Ajustes. A tradução sai depois que a frase termina.
+- **Atraso do original**: o canal do idioma que está sendo falado toca o original inteiro, sempre 2,5 s atrás. É de propósito:
+  o programa precisa ouvir de 1 a 2 s para saber o idioma, e assim a troca acontece antes de o som sair. Dá para mudar nos
+  Ajustes.
+- **Atraso da tradução**: de 4 a 7 s da primeira palavra falada à primeira palavra traduzida, num computador com placa de vídeo.
+  A tradução só começa quando a pessoa respira, e quem fala sem parar é cortado a cada 5 s no máximo.
 - **Voz de intérprete**: a boca não bate com o vídeo.
 - **Erros**: a tradução automática erra nome próprio, sigla e termo técnico, e se perde quando duas pessoas
   falam juntas. Em evento crítico, intérprete humano continua sendo o plano principal.
-- **Se a tradução travar**, o canal toca o original daquele trecho em vez de ficar mudo.
+- **Se uma tradução falhar ou atrasar demais**, a frase é pulada e o canal continua na tradução. O original só entra no lugar
+  dela pelo botão **FORÇAR ORIGINAL**. O cartão conta as frases puladas: se o número crescer, o computador não está dando conta.
+- **Idioma falado**: um palpite errado sozinho não troca os canais. Se a mesma pessoa mudar de idioma no meio da fala, a troca
+  pode levar uma frase; quando quem muda é outra pessoa, é na hora.
 - **Um canal só**: sem saber o que pode ser falado, o programa considera todos os idiomas da lista. Marque nos
   Ajustes os idiomas que podem aparecer no evento; quanto menos opções, mais certeira a detecção.
 
@@ -197,16 +205,20 @@ de usar em evento.
 ## O que já foi testado e o que falta
 
 Testado a cada montagem, por programa: a lógica dos canais, o reconhecimento, a tradução para o português do Brasil, as
-vozes e **o próprio instalador num Windows limpo**. Lá ele é instalado do zero, fica sem internet, e um robô clica em todos os
-botões enquanto um cabo de áudio virtual (VB-CABLE) grava o que sai: a saída do ORIGINAL, os idiomas e o OUVIR. Depois passa
-pela atualização pequena, com o programa aberto, e é desinstalado. A versão só ganha a etiqueta **Latest** se passar em tudo.
+vozes e **a instalação num Windows limpo**: o completo, a atualização por cima, a internet cortada, e um robô que clica em todos os
+botões enquanto um cabo de áudio virtual (VB-CABLE) grava o que sai: a saída do ORIGINAL, os idiomas e o OUVIR. No fim é
+desinstalado. A versão só ganha a etiqueta **Latest** se passar em tudo.
+
+Cada montagem também passa uma conversa corrida, com respiradas curtas e um convidado que fala inglês, em quatro idiomas ao
+mesmo tempo. Como o GitHub não tem placa de vídeo, ela roda em câmera lenta.
+
+No notebook do Tiago (RTX 4070), em 28/12/2026: VAC, vMix junto e tradução na placa de vídeo funcionaram.
 
 **Ainda não foi testado**:
 
-- com o Virtual Audio Cable (VAC) e com a XR18 ou outra interface;
-- com placa de vídeo (o GitHub não tem);
-- o atraso real no seu PC, com o vMix rodando junto;
-- com vozes reais e em evento, com sala, ruído, música e gente falando junto;
+- o reconhecimento na placa de vídeo (o GitHub não tem uma): o mesmo programa foi provado no processador;
+- com a XR18 ou outra interface;
+- em evento, com sala, ruído, música e gente falando junto;
 - se as vozes agradam: isso só o ouvido decide.
 
 Se algo der errado, o botão **logs** no rodapé abre a pasta com os arquivos para enviar.
@@ -226,12 +238,14 @@ tf-traduz-diag.exe --cabos --cabo-a "Line 1" --cabo-b "Line 2" --cabo-c "Line 3"
 
 ## Por dentro
 
-1. **Detector de fala** (Silero) corta o original em trechos, um por frase ou pausa.
-2. **Whisper turbo** descobre o idioma e transcreve.
-3. **Detector de voz** (tom da voz + classificador de sons) diz se é homem ou mulher.
-4. **TranslateGemma 4B** (modelo aberto do Google, rodando no llama.cpp) traduz.
-5. **Supertonic 3** fala a tradução (Kokoro no mandarim).
-6. Cada canal tem uma fila, na ordem em que as frases foram ditas: original ou tradução, nunca os dois.
+1. **Detector de fala** (Silero) corta o original em trechos: quanto mais comprido o trecho, menor a pausa que o fecha.
+2. **Whisper turbo** descobre o idioma e transcreve. Na placa de vídeo, pelo `tf-ouvido` (`nativo/ouvido`, feito com o
+   whisper.cpp); sem placa, pelo sherpa-onnx no processador.
+3. **Quem fala**: a assinatura da voz (CAM++) diz se é a mesma pessoa, e um classificador, se é homem ou mulher
+   (`gender.py`). O idioma só troca com prova que pese mais do que a chance de nada ter mudado (`decisao.py`).
+4. **TranslateGemma 4B** (modelo aberto do Google, rodando no llama.cpp) traduz, com o começo da frase à vista.
+5. **Supertonic 3** fala a tradução (Kokoro no mandarim). Cada idioma tem a sua fila de tradução e de voz.
+6. Cada canal toca, na ordem em que foi dito, o original ou a tradução, nunca os dois e nunca um no lugar do outro (`channel.py`).
 
 Tudo roda na própria máquina. Licenças de cada peça: [docs/LICENCAS.md](docs/LICENCAS.md).
 
@@ -242,7 +256,8 @@ pip install -r requirements-build.txt
 python -m pytest tests -q            # lógica, sem modelos
 python -m tf_traduz                  # abre a tela
 python -m tf_traduz --e2e            # conversa de teste com os modelos de verdade
+python -m tf_traduz --conversa --idiomas pt,en,es,zh      # conversa corrida em quatro idiomas (--ritmo 0.1 = câmera lenta)
 ```
 
-A cada envio para `main`, o GitHub Actions roda os testes, monta o instalador, publica como **Pre-release**, instala num
-Windows limpo e, se o robô aprovar, marca como **Latest**. Leva uns 50 minutos.
+A cada envio para `main`, o GitHub Actions roda os testes, monta a atualização, publica como **Pre-release**, instala num
+Windows limpo e, se o robô aprovar, marca como **Latest**. Leva uma hora.

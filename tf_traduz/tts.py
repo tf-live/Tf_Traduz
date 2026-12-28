@@ -1,6 +1,8 @@
 """Voz da tradução. Supertonic 3 (31 idiomas, 5 vozes masculinas e 5 femininas) e Kokoro (mandarim)."""
 from __future__ import annotations
 
+import os
+import queue
 import re
 import threading
 from pathlib import Path
@@ -21,13 +23,28 @@ def _prepara_texto(texto: str) -> str:
     return t
 
 
+def divide_nucleos(n: int) -> tuple[int, int, int]:
+    """Como repartir os núcleos entre as vozes: (quantas falas ao mesmo tempo, núcleos de cada, núcleos do mandarim).
+
+    Cada idioma tem a sua fila, então duas ou três vozes podem ser pedidas juntas. A do mandarim é outro modelo, umas três
+    vezes mais pesado: leva mais núcleos."""
+    if n >= 16:
+        return 3, 4, 6
+    if n >= 8:
+        return 2, 3, 4
+    return 1, max(1, n // 2), max(1, n // 2)
+
+
 class Tts:
-    def __init__(self, models_dir: str | Path, num_threads: int = 2):
+    def __init__(self, models_dir: str | Path, num_threads: int = 0, juntas: int = 0):
         self.models_dir = Path(models_dir)
-        self.num_threads = int(num_threads)
-        self._st = None
+        j, t, tz = divide_nucleos(os.cpu_count() or 4)
+        self.juntas = int(juntas) or j
+        self.num_threads = int(num_threads) or t
+        self.threads_zh = int(num_threads) or tz
+        self._st: list = []                  # cópias da voz: cada uma fala uma frase por vez
+        self._livres: "queue.LifoQueue" = queue.LifoQueue()
         self._kk = None
-        self._lock_st = threading.Lock()
         self._lock_kk = threading.Lock()
         self._carga = threading.Lock()       # duas tarefas podem pedir a mesma voz: a segunda espera a primeira
 
@@ -40,8 +57,10 @@ class Tts:
 
     def load_supertonic(self) -> None:
         with self._carga:
-            if self._st is None:
-                self._st = self._abre_supertonic()
+            while len(self._st) < self.juntas:
+                v = self._abre_supertonic()
+                self._st.append(v)
+                self._livres.put(v)
 
     def load_kokoro(self) -> None:
         """Voz do mandarim (leva alguns segundos). Se já estiver carregando em outra tarefa, só espera."""
@@ -74,7 +93,7 @@ class Tts:
                 kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
                     model=str(d / "model.onnx"), voices=str(d / "voices.bin"), tokens=str(d / "tokens.txt"),
                     lexicon=f"{d / 'lexicon-us-en.txt'},{d / 'lexicon-zh.txt'}"),
-                num_threads=self.num_threads),
+                num_threads=self.threads_zh),
             rule_fsts=f"{d / 'date-zh.fst'},{d / 'phone-zh.fst'},{d / 'number-zh.fst'}")
         if not cfg.validate():
             raise RuntimeError("Modelo de voz Kokoro incompleto")
@@ -84,7 +103,7 @@ class Tts:
         lang = LANGS.get(lang_code)
         if not lang or not lang.tts:
             return False
-        return self._kk is not None if lang.tts == "kokoro" else self._st is not None
+        return self._kk is not None if lang.tts == "kokoro" else bool(self._st)
 
     # ------------------------------------------------------------------ fala
     def synth(self, texto: str, lang_code: str, sid: int, speed: float = 1.0) -> tuple[np.ndarray, int]:
@@ -101,14 +120,17 @@ class Tts:
             with self._lock_kk:
                 a = self._kk.generate(texto, sid=int(sid), speed=speed)
         else:
-            if self._st is None:
+            if not self._st:
                 self.load_supertonic()
             g = sherpa_onnx.GenerationConfig()
             g.sid = int(sid)
             g.speed = speed
             g.extra = {"lang": lang.tts_lang}
-            with self._lock_st:
-                a = self._st.generate(texto, g)
+            v = self._livres.get()           # espera, se todas estiverem falando
+            try:
+                a = v.generate(texto, g)
+            finally:
+                self._livres.put(v)
         return np.asarray(a.samples, dtype=np.float32), int(a.sample_rate)
 
 

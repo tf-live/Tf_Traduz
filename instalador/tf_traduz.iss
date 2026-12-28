@@ -9,8 +9,8 @@
 ; Com /DArquivoUnico=1 sai o TF-Traduz-Completo.exe: os mesmos arquivos num .exe só, de 4 GB (o limite do Windows é 4,2 GB).
 ; Não cabe na página de Releases: quem monta e entrega é o .github/workflows/arquivo-unico.yml.
 ;
-; Com /DAtualizacao=1 sai o TF-Traduz-Atualizacao.exe: um arquivo só, pequeno, que troca o programa e aproveita os modelos
-; do instalador completo. Sem ele instalado, avisa e não faz nada. Não precisa de /DModelos.
+; Com /DAtualizacao=1 sai o TF-Traduz-Atualizacao.exe: um arquivo só, que troca o programa, acrescenta os modelos que a
+; versão trouxe de novo e aproveita os do instalador completo. Sem ele instalado, avisa e não faz nada. Precisa de /DModelos.
 
 #ifndef Versao
   #error Falta /DVersao
@@ -102,6 +102,13 @@ Type: filesandordirs; Name: "{localappdata}\TF Traduz\modelos"
 Source: "{#Programa}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\docs\LICENCAS.md"; DestDir: "{app}"; DestName: "LICENCAS.txt"; Flags: ignoreversion
 Source: "AVISO-GEMMA.txt"; DestDir: "{app}"; Flags: ignoreversion
+; novidades da 0.2: o reconhecimento na placa de vídeo (não comprime, então vai como está) e o de quem fala
+Source: "{#Modelos}\ouvido\*.bin"; DestDir: "{app}\modelos\ouvido"; Flags: ignoreversion nocompression
+Source: "{#Modelos}\voz\*.onnx"; DestDir: "{app}\modelos\voz"; Flags: ignoreversion
+#ifdef Atualizacao
+Source: "{#Modelos}\.ok-ouvido"; DestDir: "{app}\modelos"; Flags: ignoreversion
+Source: "{#Modelos}\.ok-quem"; DestDir: "{app}\modelos"; Flags: ignoreversion
+#endif
 #ifndef Atualizacao
 ; reconhecimento, voz masculina/feminina e vozes. Sem as subpastas: são só exemplos e peças que o programa não usa
 Source: "{#Modelos}\silero_vad_v5.onnx"; DestDir: "{app}\modelos"; Flags: ignoreversion
@@ -138,7 +145,7 @@ Type: filesandordirs; Name: "{app}\modelos"
 
 [Code]
 #ifdef Atualizacao
-{ A atualização só tem o programa. Sem os modelos do instalador completo, ele não faria nada: melhor avisar aqui }
+{ A atualização não tem o tradutor nem as vozes. Sem o instalador completo, ela não faria nada: melhor avisar aqui }
 function InitializeSetup(): Boolean;
 var
   pasta: String;
@@ -147,8 +154,8 @@ begin
     pasta := '';
   Result := (pasta <> '') and FileExists(pasta + '\modelos\.ok-mt') and FileExists(pasta + '\modelos\.ok-stt');
   if not Result then
-    SuppressibleMsgBox('Esta é só a atualização: ela troca o programa e aproveita os modelos que já estão no computador.' + #13#10#13#10 +
-      'Aqui o TF Traduz completo ainda não está instalado. Na mesma página, baixe os três arquivos do TF-Traduz-Instalador.',
+    SuppressibleMsgBox('Esta é a atualização: ela aproveita o tradutor e as vozes que já estão no computador.' + #13#10#13#10 +
+      'Aqui o TF Traduz completo ainda não está instalado. Instale primeiro o completo e depois abra este arquivo de novo.',
       mbError, MB_OK, IDOK);
 end;
 #else

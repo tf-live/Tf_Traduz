@@ -21,6 +21,8 @@ def main(argv=None) -> int:
     p.add_argument("--robo-completo", action="store_true", help="com --robo: falha se faltar baixar alguma coisa")
     p.add_argument("--selftest", action="store_true", help="confere a instalação inteira, sem tela")
     p.add_argument("--e2e", action="store_true", help="teste completo com uma conversa de teste em vários idiomas")
+    p.add_argument("--conversa", action="store_true", help="conversa sem pausa, com vários idiomas ao mesmo tempo, no ritmo do relógio")
+    p.add_argument("--ritmo", type=float, default=1.0, help="com --conversa: 1 = tempo real; 0.1 = câmera lenta, 10 vezes mais devagar")
     p.add_argument("--arquivo", help="passa um áudio pelo programa e grava um WAV por idioma")
     p.add_argument("--idiomas", default="pt,en", help="idiomas dos canais, separados por vírgula")
     p.add_argument("--falados", default="", help="idiomas extras que podem ser falados")
@@ -44,7 +46,7 @@ def main(argv=None) -> int:
     if a.gravar_cabo:
         from .cabos import gravar_cabo
         return gravar_cabo(a.gravar_cabo, a.saida)
-    if (a.dispositivos or a.baixar or a.selftest or a.e2e or a.arquivo or a.cabos) and not a.robo:
+    if (a.dispositivos or a.baixar or a.selftest or a.e2e or a.conversa or a.arquivo or a.cabos) and not a.robo:
         from . import selftest
         return selftest.run(a)
     from .app import run_gui

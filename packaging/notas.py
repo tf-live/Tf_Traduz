@@ -23,24 +23,15 @@ anterior = f"""
 relatorio = Path(sys.argv[2]).read_text(encoding="utf-8") if len(sys.argv) > 2 else ""
 print(f"""# TF Traduz {__version__}
 
-**Já vem tudo dentro. Depois de instalado, não baixa nada e funciona sem internet.**
+### Baixe um arquivo só: `TF-Traduz-Atualizacao.exe`
 
-### Já tem a 0.1.5 ou mais nova instalada?
-
-Baixe **só o `TF-Traduz-Atualizacao.exe`** (daqui de baixo, em *Assets*) e abra. É pequeno e mantém os seus ajustes.
-
-### Primeira vez neste computador, ou quem tem a 0.1.4
-
-1. Baixe os **três arquivos** daqui de baixo (em *Assets*) para a mesma pasta:
-   `TF-Traduz-Instalador.exe`, `TF-Traduz-Instalador-1.bin` e `TF-Traduz-Instalador-2.bin`.
-2. Espere os três downloads terminarem. São uns 4 GB.
-3. Abra o `TF-Traduz-Instalador.exe`.
-
-O programa ocupa cerca de 6 GB. Depois de instalar, pode apagar os três arquivos. Para levar a outro computador, copie os
-três num pendrive. São três porque esta página não aceita arquivo de 2 GB ou mais; para ter tudo num arquivo só, veja o
-[README](https://github.com/tf-live/Tf_Traduz#um-arquivo-só).
+Está aqui embaixo, em *Assets*. É para quem já tem o TF Traduz instalado (0.1.5 ou mais nova): baixe, abra e pronto. Ele traz
+tudo o que esta versão tem de novo, não baixa nada depois e mantém os seus ajustes.
 
 Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e depois em **Executar assim mesmo**.
+
+**Computador que ainda não tem o TF Traduz:** instale antes o completo, da
+[versão 0.1.6](https://github.com/tf-live/Tf_Traduz/releases/tag/build-11), e depois abra esta atualização.
 
 ### O que mudou
 

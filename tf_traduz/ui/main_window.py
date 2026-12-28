@@ -487,8 +487,11 @@ class MainWindow(QMainWindow):
         for cid, card in self.cards.items():
             card.tick(snap, por_id.get(cid), dt)
         mt = snap.get("mt_backend") or ""
-        self.sb_mt.setText(f"Tradução: {'placa de vídeo' if mt == 'GPU' else 'processador' if mt == 'CPU' else mt}" if mt else "")
-        self.sb_mt.setToolTip(snap.get("mt_gpu") or "")
+        onde = {"GPU": "placa de vídeo", "gpu": "placa de vídeo", "igpu": "placa de vídeo", "CPU": "processador", "cpu": "processador"}
+        ouve, traduz = onde.get(snap.get("stt_onde") or "", ""), onde.get(mt, mt)
+        self.sb_mt.setText(f"Ouvir e traduzir: {ouve}" if ouve and ouve == traduz else
+                           "  ·  ".join([f"Ouvir: {ouve}"] * bool(ouve) + [f"Traduzir: {traduz}"] * bool(traduz)))
+        self.sb_mt.setToolTip(snap.get("mt_gpu") or snap.get("stt_nome") or "")
         st = snap.get("stats") or {}
         if st.get("segs"):
             self.sb_perf.setText(f"ouvir {st.get('stt_ms', 0) / 1000:.1f} s · traduzir {st.get('mt_ms', 0) / 1000:.1f} s · "

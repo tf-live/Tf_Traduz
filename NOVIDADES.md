@@ -1,5 +1,28 @@
 # Novidades
 
+## 0.2.0
+
+Feita a partir do teste com vMix, VAC e um podcast de 26 minutos em quatro idiomas, em que os canais voltavam sozinhos para o
+original e o atraso passava de 20 segundos.
+
+- **Canal que traduz não volta mais para o original sozinho.** Só o botão FORÇAR ORIGINAL faz isso. Se uma tradução falhar ou
+  atrasar demais, aquela frase é pulada e o canal segue na tradução. O cartão conta as frases puladas.
+- **Ouvir a fala agora também é na placa de vídeo**, junto com a tradução. Era a parte mais lenta: no processador levava de 2 a 5
+  segundos por frase.
+- **Cada idioma tem a sua fila.** Tradução e voz de um não esperam mais pelas dos outros, e as vozes falam ao mesmo tempo.
+- **Frases mais curtas.** Quem fala sem parar é traduzido a cada 2 a 5 segundos, em vez de até 12. O tradutor recebe o começo da
+  frase junto, para continuar de onde parou.
+- **O idioma não troca por engano.** Um palpite errado, ou uma frase em português cheia de nomes em inglês, não derruba mais os
+  canais. Quando outra pessoa fala outro idioma, a troca continua na hora.
+- **Voz de homem e de mulher.** O programa agora reconhece quem está falando, e a voz da tradução não muda no meio da fala da
+  mesma pessoa. O detector antigo tomava 1 em cada 3 homens brasileiros por mulher.
+- **O canal de quem está falando é o original inteiro**, com as pausas, as risadas e a música. Antes ele ficava mudo entre uma
+  frase e outra.
+- **A voz da tradução acelera aos poucos**, e só o necessário para alcançar quem fala.
+- **O atraso do cartão** é o que o público ouve: da primeira palavra falada à primeira palavra traduzida.
+- Se o tradutor ou o reconhecimento cair no meio do evento, o programa liga de novo sozinho.
+- O rodapé mostra onde o programa ouve e traduz: placa de vídeo ou processador.
+
 ## 0.1.6
 
 - **Atualização pequena.** Quem já tem a 0.1.5 instalada baixa só o `TF-Traduz-Atualizacao.exe`, em vez dos 4 GB. Ela troca o programa e mantém os modelos e os seus ajustes.

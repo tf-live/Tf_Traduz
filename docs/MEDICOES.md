@@ -236,11 +236,71 @@ seriam uns 8 GB em uma hora.
 
 O resto do programa (reconhecimento, vozes e tela) usa uns 2 GB.
 
+## 28/12/2026 — conversa sem pausa: por que os canais oscilavam
+
+Teste do Tiago com a 0.1.6 no notebook dele (RTX 4070 Laptop, 24 linhas de processador, 64 GB), com vMix, VAC, um podcast e
+quatro canais. Dos dois logs que ele mandou, 26 minutos e 470 traduções:
+
+| Etapa | Onde rodava | Tempo por frase |
+|---|---|---|
+| Traduzir | placa de vídeo | mediana 0,56 s, 90% até 1,2 s, máximo 2,0 s |
+| Ouvir | processador | 2,6 a 5,4 s |
+| Falar | processador, um idioma por vez | 4,6 a 5,6 s, contando a espera |
+
+Uma frase nova chegava a cada 3,4 s: ouvir e falar não davam conta, a fila crescia, a tradução passava de 12 s e o canal desistia
+e tocava o original. Os testes de antes não pegaram porque tinham pausas grandes entre as frases e só dois idiomas.
+
+**Ouvir na placa de vídeo.** O `tf-ouvido` (whisper.cpp 1.9.6, modelo turbo q5_0) contra o reconhecimento de antes (sherpa-onnx,
+turbo int8), nas mesmas gravações reais do FLEURS, 8 por idioma:
+
+| | Português | Espanhol | Mandarim |
+|---|---|---|---|
+| Antes, palavras erradas (mandarim: caracteres) | 7,7% | 4,8% | 18,6% |
+| Agora | 8,2% | 4,2% | 4,7% |
+
+No processador ele é bem mais lento que o de antes (14 s contra 4,5 s por frase na máquina do GitHub), por isso o de antes fica
+para quem não tem placa. **O tempo dele na placa ainda não foi medido**: nenhuma máquina de teste tem uma.
+
+**Idioma em trechos curtos** (24 a 48 gravações por idioma, pedaços sorteados, escolha entre português, inglês, espanhol e
+mandarim):
+
+| Tamanho do pedaço | Português | Inglês | Espanhol | Mandarim |
+|---|---|---|---|---|
+| 1,0 s | 21 de 24 | 48 de 48 | 45 de 48 | 46 de 48 |
+| 1,5 s | 21 de 24 | 48 de 48 | 48 de 48 | 46 de 48 |
+| 2,0 s | 24 de 24 | 48 de 48 | 48 de 48 | 47 de 48 |
+| 3,0 s | 22 de 24 | 49 de 49 | 47 de 47 | 46 de 46 |
+
+Os erros do português têm motivo: nomes em inglês no meio da frase (“...da Sporting Shooters Association of Australia” sai com
+99% de “certeza” de inglês). Cada palpite passou a contar como uma prova, somada às anteriores, e pesa também se é a mesma pessoa
+falando. Na dúvida, o trecho é escrito nos dois idiomas. Com as mesmas gravações: os cinco trechos de português com nomes em
+inglês ficaram em português, e quando outra pessoa passou a falar outro idioma a troca foi na primeira frase em 7 de 7.
+
+**Homem ou mulher.** Com 60 gravações de homens brasileiros, o detector da 0.1.6 tomou 21 por mulher: ele se guiava pelo tom, e
+esses homens falam em 157 Hz de mediana, contra 110 a 135 Hz em inglês, espanhol, mandarim e coreano. O novo junta o classificador
+de sons e a assinatura da voz (CAM++), com pesos aprendidos em 1.230 gravações de 13 idiomas. Deixando de fora do aprendizado o
+idioma testado: 98% dos homens brasileiros certos, 96% na média dos idiomas. Quando o placar é forte (4 ou mais, que é o caso de
+dois terços dos trechos) acerta 99%. Em 30 conversas montadas com vozes reais, 598 trechos: nenhuma voz errada e nenhuma troca no
+meio da mesma pessoa. As vozes dessas conversas são das mesmas gravações do aprendizado: em evento pode ser um pouco pior.
+
+**Tamanho das frases e atraso** (simulação com fala corrida, tempos de uma placa como a dele):
+
+| Trecho fecha em | Trecho típico | Atraso da tradução, mediano e 90% |
+|---|---|---|
+| até 6 s | 4,0 s | 6,7 e 7,7 s |
+| **até 5 s** | **3,7 s** | **5,7 e 6,7 s** |
+| até 4,2 s | 2,8 s | 4,9 e 5,7 s |
+
+Ficou o do meio: trechos menores atrasam menos, mas quebram mais as frases. A voz acelera até 35%; mudando aos poucos em vez de
+de uma vez, o atraso é o mesmo e a variação entre uma frase e a seguinte cai de 0,19 para 0,04.
+
+**Tradução em pedaços.** Com o começo da frase à vista, o tradutor acerta mais o sujeito (“They couldn't hear”, e não “I couldn't
+hear”, para “mas quem estava em casa / não ouvia nada”), mas às vezes engole o pedaço novo. Quando isso acontece, o pedaço é
+traduzido sozinho.
+
 ## Falta medir
 
-- Tempo de ouvir, traduzir e falar no PC do evento (o rodapé do programa mostra esses três tempos).
-- A tradução na placa de vídeo (NVIDIA pelo CUDA ou qualquer placa pelo Vulkan): nenhuma máquina de teste tem placa.
-  Conferido até aqui: os arquivos baixam, batem com o SHA-256 e se instalam; o motor traz código pronto para a
-  RTX 4070 e código genérico para a RTX 5070 Ti, que o driver adapta na primeira partida.
-- Atraso real de ponta a ponta com VAC e vMix, e uso de placa e de processador com o vMix rodando junto.
-- Detecção de voz masculina/feminina e de idioma com vozes reais de evento.
+- O reconhecimento na placa de vídeo: tempo por frase e memória da placa junto com o tradutor. O log do programa agora anota os
+  tempos de cada trecho.
+- O atraso da passagem do original no Windows com VAC.
+- Vozes reais de evento, com sala e microfone de verdade, na escolha do idioma e de homem ou mulher.

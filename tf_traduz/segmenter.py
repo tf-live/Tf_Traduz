@@ -1,9 +1,10 @@
-"""Corta o áudio original em trechos de fala (um trecho por frase/pausa).
+"""Corta o áudio original em trechos de fala.
 
 Usa o detector de fala Silero (via sherpa-onnx) quadro a quadro e aplica a lógica de pausas:
 - começa o trecho quando há fala, com um pequeno recuo para não comer o início da palavra;
-- fecha na pausa (padrão 0,40 s);
-- trecho longo: depois do limite "macio" fecha na primeira micro pausa; no limite "duro" corta ali mesmo.
+- fecha na pausa. Trecho curto pede uma pausa de verdade (padrão 0,40 s); quanto mais ele cresce, menor a pausa que basta:
+  a tradução só começa quando o trecho fecha, e trecho comprido é atraso para quem ouve;
+- quem fala sem pausa nenhuma é cortado no limite duro, no ponto mais baixo do último segundo (entre duas palavras).
 Todas as posições são amostras absolutas a 16 kHz.
 """
 from __future__ import annotations
@@ -20,13 +21,24 @@ HOP = 512          # passo do detector (32 ms)
 @dataclass
 class SegCfg:
     threshold: float = 0.5
-    min_silence: float = 0.40    # pausa que fecha um trecho (s)
-    preroll: float = 0.22        # recuo antes do início detectado (s)
+    min_silence: float = 0.40    # pausa que fecha um trecho curto (s)
+    preroll: float = 0.30        # recuo antes do início detectado (s)
     hang: float = 0.12           # sobra depois do fim da fala (s)
     min_speech: float = 0.30     # trecho menor que isso é ruído, descarta (s)
-    soft_max: float = 7.0        # depois disso, fecha na primeira micro pausa (s)
-    hard_max: float = 12.0       # depois disso, corta de qualquer jeito (s)
+    medio: float = 1.6           # daqui em diante basta uma pausa menor (s)
+    longo: float = 2.8           # daqui em diante, uma respirada curta (s)
+    demais: float = 4.0          # e daqui em diante, qualquer micro pausa (s)
+    hard_max: float = 5.0        # limite duro: corta de qualquer jeito (s)
+    busca: float = 1.2           # onde procurar o ponto mais baixo, para trás do limite duro (s)
     vad_min: float = 0.10        # histerese interna do detector (s)
+
+    def pausa(self, dur_s: float) -> float:
+        """Que silêncio fecha um trecho deste tamanho (s). Abaixo de 0,15 s já se confunde com o som mudo de um P ou de um T
+        no meio da palavra: só vale quando o trecho está ficando comprido demais."""
+        m = self.min_silence
+        if dur_s < self.medio:
+            return m
+        return max(self.vad_min, 0.55 * m if dur_s < self.longo else 0.4 * m if dur_s < self.demais else 0.0)
 
 
 class Segmenter:
@@ -65,6 +77,8 @@ class Segmenter:
         self._last_speech_end = 0
         self._sil = 0
         self._last_end = 0
+        self._niveis: list[float] = []     # volume de cada passo do trecho aberto, para achar onde cortar
+        self.pausa_antes = 99.0            # silêncio antes do trecho que acabou de abrir (s)
         self.speech_now = False
         if self._vad is not None:
             self._vad.reset()
@@ -81,6 +95,7 @@ class Segmenter:
             b = bool(self._is_speech(frame))
             if self._ctx:
                 self._tail = new[-self._ctx:].copy()
+            self._niveis.append(float(np.dot(new, new)))
             self._step(b)
         self._pending = x[n:].copy()
 
@@ -97,10 +112,12 @@ class Segmenter:
         end = self.pos
         self.speech_now = b
         if self.open_id is None:
+            del self._niveis[:-64]
             if b:
                 # o detector só confirma depois de vad_min de fala: recua isso mais o preroll
-                onset = start - int((c.vad_min + c.preroll) * SR)
-                onset = max(onset, self._last_end, 0)
+                fala = start - int(c.vad_min * SR)
+                self.pausa_antes = max(0.0, (fala - self._last_speech_end) / SR) if self._next_id > 1 else 99.0
+                onset = max(fala - int(c.preroll * SR), self._last_end, 0)
                 self._open(onset, contiguous=False)
                 self._last_speech_end = end
                 self._sil = 0
@@ -112,22 +129,30 @@ class Segmenter:
             self._sil += HOP
         dur = end - self.open_onset
         # o "False" do detector já significa vad_min de silêncio
-        need = max(0, int((c.min_silence - c.vad_min) * SR))
+        need = max(0, int((c.pausa(dur / SR) - c.vad_min) * SR))
         if not b and self._sil >= need:
             self._close(min(end, self._last_speech_end + int(c.hang * SR)), forced=False)
-        elif not b and dur >= int(c.soft_max * SR):
-            self._close(min(end, self._last_speech_end + int(c.hang * SR)), forced=False)
         elif dur >= int(c.hard_max * SR):
-            self._close(end, forced=True)
-            if b:   # a fala continua: abre o próximo trecho colado neste
-                self._open(end, contiguous=True)
-                self._last_speech_end = end
-                self._sil = 0
+            corte = self._ponto_baixo(end)
+            self._close(corte, forced=True)
+            self.pausa_antes = 0.0
+            self._open(corte, contiguous=True)      # a fala continua: abre o próximo trecho colado neste
+            self._last_speech_end = max(self._last_speech_end, corte)
+
+    def _ponto_baixo(self, end: int) -> int:
+        """O ponto mais baixo do último segundo: numa fala corrida, é entre duas palavras."""
+        k = min(len(self._niveis) - 1, int(self.cfg.busca * SR) // HOP)
+        if k < 3:
+            return end
+        v = np.asarray(self._niveis[-k:], dtype=np.float64)
+        v = np.convolve(v, (0.25, 0.5, 0.25), "same")[:-1]
+        return end - (k - int(np.argmin(v))) * HOP + HOP // 2
 
     def _open(self, onset: int, contiguous: bool) -> None:
         self.open_id = self._next_id
         self._next_id += 1
         self.open_onset = onset
+        self._niveis = self._niveis[-max(1, (self.pos - onset) // HOP):]
         self.on_start(self.open_id, onset, contiguous)
 
     def _close(self, end: int, forced: bool) -> None:

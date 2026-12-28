@@ -1,5 +1,5 @@
 # Prova do instalador numa máquina de teste do GitHub, um passo por vez, na ordem em que a pessoa faria.
-# Uso: prova.ps1 -Passo <faltando|instala|sem-internet|robo|cabo|atualiza|desinstala> -Saida <pasta> [-Pasta <arquivos baixados>]
+# Uso: prova.ps1 -Passo <sem-completo|instala|atualiza|sem-internet|robo|cabo|desinstala> -Saida <pasta> [-Pasta <arquivos baixados>]
 param([string]$Pasta, [string]$Passo, [string]$Saida)
 $ErrorActionPreference = "Stop"
 $exe = if ($Pasta) { Join-Path (Resolve-Path $Pasta).Path "TF-Traduz-Instalador.exe" }
@@ -20,19 +20,15 @@ function Instala([string]$log, [string]$qual = $exe) {
 }
 
 switch ($Passo) {
-  "faltando" {
-    $ult = Get-ChildItem $Pasta -Filter "TF-Traduz-Instalador-*.bin" | Sort-Object Name | Select-Object -Last 1
-    Rename-Item $ult.FullName "guardado.tmp"
-    try { $r = Instala "falta.log" } finally { Rename-Item (Join-Path $Pasta "guardado.tmp") $ult.Name }
-    Diz ($r.codigo -ne 0 -and -not (Test-Path $app)) "faltando uma parte, avisa e não instala nada (código $($r.codigo))"
+  "sem-completo" {
     $r = Instala "atualiza-sem-ter.log" (Join-Path $Pasta "TF-Traduz-Atualizacao.exe")
-    Diz ($r.codigo -ne 0 -and -not (Test-Path $app)) "só a atualização, sem o completo instalado: avisa e não instala nada (código $($r.codigo))"
+    Diz ($r.codigo -ne 0 -and -not (Test-Path $app)) "a atualização, sem o completo instalado: avisa e não instala nada (código $($r.codigo))"
   }
   "instala" {
     $antes = Test-Path $app
     $r = Instala "instala$(if ($antes) { '-por-cima' }).log"
     $n = (Get-ChildItem $app -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum)
-    Diz ($r.codigo -eq 0) "$(if ($antes) { 'instalou por cima' } else { 'instalou' }) em $($r.seg) s: $($n.Count) arquivos, $([math]::Round($n.Sum / 1e9, 2)) GB"
+    Diz ($r.codigo -eq 0) "$(if ($antes) { 'instalou por cima' } else { 'instalou o completo' }) em $($r.seg) s: $($n.Count) arquivos, $([math]::Round($n.Sum / 1e9, 2)) GB"
     $faltam = @("TF Traduz.exe", "tf-traduz-diag.exe", "modelos\silero_vad_v5.onnx", "modelos\.ok-mt", "modelos\.ok-voz_zh",
                 "modelos\llama\win-cuda\ggml-cuda.dll", "modelos\llama\win-cuda\cublasLt64_12.dll",
                 "modelos\llama\win-vulkan\ggml-vulkan.dll", "modelos\llama\win-cpu\llama-server.exe",
@@ -92,9 +88,12 @@ switch ($Passo) {
     Start-Sleep 10
     $aberto = -not $p.HasExited
     $r = Instala "atualiza.log" $atual.FullName
-    $depois = Get-ChildItem $modelos -Recurse -File -Force | Measure-Object Length -Sum
     Diz ($r.codigo -eq 0 -and $aberto -and $p.HasExited) "atualizou com o programa aberto em $($r.seg) s, com um arquivo de $([math]::Round($atual.Length / 1e6)) MB"
-    Diz (-not (Test-Path $sobra) -and $antes.Count -eq $depois.Count -and $antes.Sum -eq $depois.Sum) "trocou o programa e não mexeu nos modelos ($($depois.Count) arquivos)"
+    $novos = @("ouvido\ggml-large-v3-turbo-q5_0.bin", "voz\3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx", ".ok-ouvido", ".ok-quem")
+    $faltam = $novos | Where-Object { -not (Test-Path -LiteralPath (Join-Path $modelos $_)) }
+    Diz ($faltam.Count -eq 0 -and (Test-Path (Join-Path $app "_internal\nativo\tf-ouvido.exe"))) "trouxe o reconhecimento na placa de vídeo e o de quem fala $faltam"
+    $velhos = Get-ChildItem $modelos -Recurse -File -Force | Where-Object { $novos -notcontains $_.FullName.Substring($modelos.Length + 1) } | Measure-Object Length -Sum
+    Diz (-not (Test-Path $sobra) -and $antes.Count -eq $velhos.Count -and $antes.Sum -eq $velhos.Sum) "trocou o programa e não mexeu nos modelos que já estavam lá ($($velhos.Count) arquivos)"
     $png = Join-Path $Saida "tela-depois-de-atualizar.png"
     $p = Start-Process (Join-Path $app "TF Traduz.exe") -ArgumentList "--tela-teste", "`"$png`"" -Wait -PassThru
     Diz ($p.ExitCode -eq 0 -and (Test-Path $png)) "o programa atualizado abre"

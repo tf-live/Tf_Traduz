@@ -1,14 +1,19 @@
-"""Canal de saída de um idioma.
+"""Canal de saída de um idioma. Só há duas situações:
+
+- a pessoa fala o idioma deste canal -> ele toca o ORIGINAL, contínuo (com as pausas, as risadas e a música), no atraso alvo;
+- a pessoa fala outro idioma         -> ele toca a TRADUÇÃO. Se ela atrasar ou falhar, a frase é pulada. O original nunca
+  entra sozinho no lugar de uma tradução: isso só acontece com o botão FORÇAR ORIGINAL.
 
 Cada trecho de fala vira um item na fila do canal, sempre na ordem em que foi falado:
-- 'wait'    : ainda não se sabe o idioma do trecho;
-- 'pass'    : o trecho está no idioma deste canal -> toca o ORIGINAL (lido da memória, com atraso);
+- 'wait'    : ainda não se sabe o idioma do trecho (só acontece na primeira fala depois do INICIAR);
+- 'pass'    : o trecho está no idioma deste canal -> toca o original (lido da memória, com atraso);
 - 'pending' : o trecho é de outro idioma -> a tradução está sendo preparada;
 - 'tts'     : tradução pronta (fala gerada);
-- 'skip'    : trecho sem fala útil.
+- 'corte'   : tocava o original, mas o trecho era de outro idioma -> cala na hora (a tradução vem logo atrás);
+- 'skip'    : trecho sem fala útil, ou tradução que não chegou a tempo.
 
-A fila garante que nada encavala: um item só começa quando o anterior terminou. Quando o canal
-está adiantado, ele espera o atraso alvo; quando está atrasado, come as pausas para alcançar.
+A fila garante que nada encavala: um item só começa quando o anterior terminou. Quando o canal está adiantado, ele espera
+o atraso alvo; quando está atrasado, come as pausas para alcançar.
 
 Bafinho: o original contínuo, baixinho, por baixo da tradução, fazendo a base. Sai com o mesmo atraso
 dos canais, liga, desliga e muda de volume sem estalo. Ele se cala nas falas que este canal vai tocar em
@@ -31,6 +36,8 @@ from .ring import Ring
 FADE = int(SR * 0.006)
 FADE_VOLUME = int(SR * 0.01)        # volume e mudo: curto o bastante para parecer na hora, sem estalo
 FADE_BAFO = int(SR * 0.15)          # entrada e saída suaves do bafinho
+EMENDA = int(SR * 0.02)             # cruzamento curto quando o original pula ou volta um pedaço de pausa
+FOLGA = int(SR * 0.12)              # quanto o original pode andar fora do atraso alvo antes de se acertar
 MAPA = 32                           # quantos trechos recentes o canal lembra (o atraso máximo é de 8 s)
 
 
@@ -44,16 +51,16 @@ class Item:
     audio: Optional[np.ndarray] = None
     pos: int = 0
     started: bool = False
-    fallback: bool = False          # tocando o original porque a tradução falhou
     text: str = ""
     t_decided: float = 0.0
-    fade_in: bool = False
-    extra: bool = False             # tradução emendada depois do original (o original deste trecho já tocou aqui)
+    pausa: float = 9.0              # silêncio antes deste trecho (s)
+    outro: bool = False             # é fala de outro idioma: o original dela não pode sair aqui, nem se a tradução falhar
+    velocidade: float = 1.0
 
 
 class ChannelOut:
     def __init__(self, cid: str, lang: str, ring: Ring, delay_s: float = 2.5,
-                 timeout_s: float = 12.0, gap_s: float = 0.10):
+                 timeout_s: float = 10.0, gap_s: float = 0.10):
         self.cid = cid
         self.lang = lang
         self.ring = ring
@@ -74,7 +81,8 @@ class ChannelOut:
         self._opos = 0                  # quantas amostras este canal já entregou
         self._fim_som = -10 * SR        # em que ponto da saída terminou o último trecho
         self._tipo_som = ""             # e o que ele era: original | traducao
-        self._last_pass_end = -1
+        self._orig: Optional[int] = None     # o original está no ar: próxima amostra dele a tocar
+        self._entra = False             # o original vai começar: a primeira ponta entra suave
         self._bypass_pos: Optional[int] = None
         self._bed_pos: Optional[int] = None
         self._bed_g = 0.0               # volume do bafinho neste instante (anda até bed_gain aos poucos)
@@ -87,15 +95,16 @@ class ChannelOut:
         self.level = 0.0
         self.mode_now = "livre"         # livre | original | traducao | aguardando
         self.last_text = ""
+        self.atraso_s = 0.0             # da primeira palavra falada à primeira palavra que saiu neste canal
         self.n_tts = 0
         self.n_pass = 0
-        self.n_fallback = 0
+        self.n_perdidas = 0             # frases que este canal não disse: a tradução falhou ou não chegou a tempo
         self.n_skip = 0
-        self.n_timeout = 0
 
     # ------------------------------------------------------------------ fila (chamado pelo motor)
     def add(self, item: Item) -> None:
         with self._lock:
+            item.outro = item.kind == "pending"
             self.items.append(item)
             self._mapa.append([item.seg_id, item.onset, item.end, item.kind in ("pass", "wait")])
 
@@ -106,7 +115,7 @@ class ChannelOut:
 
     def _find(self, seg_id: int) -> Optional[Item]:
         for it in self.items:
-            if it.seg_id == seg_id:
+            if it.seg_id == seg_id and it.kind != "corte":
                 return it
         return None
 
@@ -119,62 +128,54 @@ class ChannelOut:
         """Define o destino do trecho: 'pass' (original), 'pending' (tradução) ou 'skip'."""
         with self._lock:
             it = self._find(seg_id)
-            if it is None:
+            if it is None or it.kind == "tts":
                 return
-            if it.kind == "pass" and it.started and kind != "pass":
-                return                      # já está tocando o original; não dá para "destocar"
+            if it.kind == kind:
+                return
+            if it.kind == "pass" and it.started:
+                if kind == "pending":
+                    # já tocava o original de um trecho que é de outro idioma: cala na hora e põe a tradução no lugar
+                    i = self.items.index(it)
+                    it.kind = "corte"
+                    self.items.insert(i + 1, Item(seg_id=seg_id, onset=it.onset, end=it.end, kind="pending",
+                                                  t_decided=time.time(), pausa=it.pausa, outro=True))
+                    self._marca(seg_id, False)
+                return
             it.kind = kind
+            it.outro = kind == "pending" or (kind == "skip" and it.outro)
             it.t_decided = time.time()
             self._marca(seg_id, kind in ("pass", "wait"))
 
     def set_end(self, seg_id: int, end: int) -> None:
         with self._lock:
-            for it in self.items:           # pode haver dois itens do mesmo trecho (original + tradução)
+            for it in self.items:           # pode haver dois itens do mesmo trecho (o corte e a tradução)
                 if it.seg_id == seg_id:
                     it.end = end
             for m in self._mapa:
                 if m[0] == seg_id:
                     m[2] = end
 
-    def set_tts(self, seg_id: int, audio: np.ndarray, text: str) -> None:
+    def set_tts(self, seg_id: int, audio: np.ndarray, text: str, velocidade: float = 1.0) -> bool:
         with self._lock:
             for it in self.items:
                 if it.seg_id == seg_id and it.kind == "pending":
                     it.audio = audio
                     it.text = text
+                    it.velocidade = velocidade
                     it.pos = 0
                     it.kind = "tts" if len(audio) else "skip"
-                    return
+                    return True
+        return False
 
-    def fallback(self, seg_id: int) -> None:
-        """A tradução falhou: toca o original desse trecho (se ele já tocou aqui, só desiste)."""
-        with self._lock:
-            for it in self.items:
-                if it.seg_id == seg_id and it.kind == "pending":
-                    it.kind = "skip" if it.extra else "pass"
-                    it.fallback = True
-                    self.n_fallback += 1
-                    self._marca(seg_id, True)
-                    return
-
-    def drop(self, seg_id: int) -> bool:
-        """Desiste da tradução deste trecho (canal atrasado demais). Devolve se havia algo a descartar."""
+    def desiste(self, seg_id: int) -> bool:
+        """A tradução deste trecho falhou ou vai chegar tarde demais: pula a frase. Devolve se havia o que pular."""
         with self._lock:
             for it in self.items:
                 if it.seg_id == seg_id and it.kind in ("pending", "wait"):
                     it.kind = "skip"
+                    self.n_perdidas += 1
                     return True
         return False
-
-    def append_translation_after(self, seg_id: int) -> None:
-        """O original já começou a tocar, mas o trecho era de outro idioma: emenda a tradução depois."""
-        with self._lock:
-            for i, it in enumerate(self.items):
-                if it.seg_id == seg_id:
-                    novo = Item(seg_id=seg_id, onset=it.onset, end=it.end, kind="pending", t_decided=time.time(),
-                                extra=True)
-                    self.items.insert(i + 1, novo)
-                    return
 
     def clear(self) -> None:
         with self._lock:
@@ -182,18 +183,17 @@ class ChannelOut:
             self._gap_left = 0
             self._fim_som = -10 * SR
             self._tipo_som = ""
+            self._orig = None
             self._bypass_pos = None
             self._bed_pos = None
             self._bed_g = 0.0
             self._g = self._m = None
             self._mapa.clear()
+            self.atraso_s = 0.0
 
-    def backlog_s(self) -> float:
-        """Quanto o canal está atrás do ao vivo (s)."""
-        with self._lock:
-            if not self.items:
-                return 0.0
-            return max(0.0, (self.ring.write_pos - self.items[0].onset) / SR)
+    def ocioso(self) -> bool:
+        """Nada para dizer: a fila está vazia (o original pode seguir no ar)."""
+        return not self.items
 
     def ahead_s(self, seg_id: int) -> float:
         """Quanto áudio ainda vai tocar neste canal ANTES da tradução do trecho seg_id (s).
@@ -207,22 +207,12 @@ class ChannelOut:
                 if it.seg_id == seg_id and it.kind in ("pending", "wait", "tts"):
                     break
                 if it.kind == "tts" and it.audio is not None:
-                    tot += len(it.audio) - it.pos + self.gap
+                    tot += len(it.audio) - it.pos
                 elif it.kind == "pass":
                     fim = it.end if it.end is not None else w
-                    tot += max(0, fim - (it.pos if it.started else it.onset))
+                    tot += max(0, fim - (self._orig if it.started and self._orig is not None else it.onset))
                 elif it.kind in ("pending", "wait") and it.end is not None:
-                    tot += it.end - it.onset + self.gap
-            return tot / SR
-
-    def queued_audio_s(self) -> float:
-        with self._lock:
-            tot = 0
-            for it in self.items:
-                if it.kind == "tts" and it.audio is not None:
-                    tot += len(it.audio) - it.pos
-                elif it.kind in ("pass", "pending", "wait") and it.end is not None:
-                    tot += max(0, it.end - max(it.pos, it.onset)) if it.kind == "pass" else (it.end - it.onset)
+                    tot += it.end - it.onset
             return tot / SR
 
     # ------------------------------------------------------------------ saída (chamado pela placa de som)
@@ -234,7 +224,7 @@ class ChannelOut:
         if pos is None:
             pos = target
         out = self.ring.read(pos, n)
-        if abs(pos - target) > int(0.12 * SR):       # relógios derivaram: passa para o ponto certo cruzando os dois
+        if abs(pos - target) > FOLGA:                # relógios derivaram: passa para o ponto certo cruzando os dois
             r = np.linspace(0.0, 1.0, n, dtype=np.float32)
             out = out * (1.0 - r) + self.ring.read(target, n) * r
             pos = target
@@ -261,15 +251,52 @@ class ChannelOut:
         self._bed_g = g if g > 1e-6 else 0.0
         return out
 
+    def _le_original(self, k: int, sai: bool = False) -> np.ndarray:
+        """As próximas k amostras do original que está no ar. sai=True: é a última ponta, termina suave."""
+        x = self.ring.read(self._orig, k)
+        if self._entra:
+            m = min(k, FADE)
+            x[:m] *= np.linspace(0.0, 1.0, m, dtype=np.float32)
+            self._entra = False
+        if sai:
+            m = min(k, FADE)
+            x[-m:] *= np.linspace(1.0, 0.0, m, dtype=np.float32)
+        self._orig += k
+        return x
+
+    def _pausa_do_original(self, w: int, falta: int, ate: Optional[int]) -> np.ndarray:
+        """O original numa pausa entre dois trechos (respiração, ambiente, música). É aqui que ele se acerta com o atraso
+        alvo: atrasado, pula um pedaço da pausa; adiantado (os relógios das placas nunca são iguais), repete um pedacinho.
+        ate = onde começa o próximo trecho: a pausa nunca passa dali."""
+        alvo = w - self.delay - falta
+        if ate is not None:
+            alvo = min(alvo, ate)
+        k = falta if ate is None else min(falta, ate - self._orig)
+        fora = alvo - self._orig
+        if abs(fora) <= FOLGA or k <= 0:
+            return self._le_original(k) if k > 0 else np.zeros(0, np.float32)
+        if ate is not None:
+            k = min(falta, max(EMENDA, ate - alvo)) if ate - alvo > 0 else min(falta, EMENDA)
+        m = min(k, EMENDA)
+        velho = self.ring.read(self._orig, m)
+        ini = alvo if ate is None or ate - alvo >= k else ate - k       # chega certinho no começo do próximo trecho
+        novo = self.ring.read(ini, k)
+        r = np.linspace(0.0, 1.0, m, dtype=np.float32)
+        novo[:m] = velho * (1.0 - r) + novo[:m] * r
+        self._orig = ini + k
+        return novo
+
     def render(self, n: int) -> np.ndarray:
         """Produz n amostras (48 kHz mono) deste canal."""
         if self.force_original:
             with self._lock:
                 self.items.clear()
                 self._gap_left = 0
+                self._orig = None
             out = self._continuous("_bypass_pos", n, int(0.15 * SR))
             self._bed_pos, self._bed_g = None, 0.0
             self.mode_now = "original"
+            self.atraso_s = 0.15
             self._opos += n
             return self._finish(out)
         self._bypass_pos = None
@@ -286,72 +313,78 @@ class ChannelOut:
                     self._gap_left -= k
                     filled += k
                     continue
-                if not self.items:
-                    break
-                it = self.items[0]
-                if it.kind == "skip":
+                it = self.items[0] if self.items else None
+                if it is not None and it.kind == "skip" and not (it.outro and self._orig is not None):
                     self.items.popleft()
                     self.n_skip += 1
                     continue
+
+                # ---- o original está no ar neste canal
+                if self._orig is not None:
+                    passing, mode = True, "original"
+                    if it is not None and it.kind == "corte":
+                        k = min(n - filled, FADE)
+                        out[filled:filled + k] = self._le_original(k, sai=True)
+                        filled += k
+                        self._fecha_original(filled)
+                        self.items.popleft()
+                        continue
+                    if it is not None and it.kind == "pass" and (it.started or self._orig >= it.onset):
+                        it.started = True
+                        limite = it.end if it.end is not None else w - self.guard
+                        k = min(n - filled, limite - self._orig)
+                        if k > 0:
+                            out[filled:filled + k] = self._le_original(k)
+                            filled += k
+                        elif it.end is None:
+                            break                       # encostou no ao vivo: espera chegar mais áudio
+                        if it.end is not None and self._orig >= it.end:
+                            self.items.popleft()
+                            self.n_pass += 1
+                        self.atraso_s = (w - self._orig) / SR
+                        continue
+                    ate = None if it is None else it.onset
+                    if ate is not None and ate - self._orig <= 0:       # o próximo trecho é de outro idioma: o original para aqui
+                        k = min(n - filled, FADE)
+                        out[filled:filled + k] = self._le_original(k, sai=True)
+                        filled += k
+                        self._fecha_original(filled)
+                        continue
+                    x = self._pausa_do_original(w, n - filled, ate)
+                    out[filled:filled + len(x)] = x
+                    filled += len(x)
+                    self.atraso_s = (w - self._orig) / SR
+                    continue
+
+                if it is None:
+                    break
+                if it.kind == "corte":
+                    self.items.popleft()
+                    continue
                 if it.kind in ("wait", "pending"):
                     if it.end is not None and (w - it.end) > self.timeout:
-                        # demorou demais: melhor o original do que o silêncio (se ele já tocou aqui, segue em frente)
-                        it.kind = "skip" if it.extra else "pass"
-                        it.fallback = True
-                        self.n_timeout += 1
+                        it.kind = "skip"                # não chegou a tempo: pula a frase (nunca o original no lugar)
+                        self.n_perdidas += 1
                         continue
                     mode = "aguardando"
                     break
                 if it.kind == "pass":
-                    if not it.started:
-                        colado = it.contiguous and it.onset == self._last_pass_end
-                        if not colado and (w - it.onset) < self.delay:
-                            mode = "aguardando" if mode == "livre" else mode
-                            break
-                        if not colado and self._respira("original", filled):
-                            continue
-                        it.started = True
-                        it.pos = it.onset
-                        it.fade_in = not colado
-                    limit = it.end if it.end is not None else (w - self.guard)
-                    k = min(n - filled, limit - it.pos)
-                    if k <= 0:
-                        if it.end is not None:
-                            self._last_pass_end = it.end
-                            self.items.popleft()
-                            self.n_pass += 1
-                            self._terminou("original", filled)
-                            continue
-                        break                       # encostou no ao vivo: espera chegar mais áudio
-                    chunk = self.ring.read(it.pos, k)
-                    if it.fade_in:
-                        m = min(k, FADE)
-                        chunk[:m] *= np.linspace(0.0, 1.0, m, dtype=np.float32)
-                        it.fade_in = False
-                    it.pos += k
-                    if it.end is not None and it.pos >= it.end:
-                        nxt = self.items[1] if len(self.items) > 1 else None
-                        emenda = nxt is not None and nxt.kind == "pass" and nxt.contiguous and nxt.onset == it.end
-                        if not emenda:
-                            m = min(k, FADE)
-                            chunk[-m:] *= np.linspace(1.0, 0.0, m, dtype=np.float32)
-                        self._last_pass_end = it.end
-                        self.items.popleft()
-                        self.n_pass += 1
-                        self._terminou("original", filled + k)
-                    out[filled:filled + k] = chunk
-                    filled += k
-                    mode = "original"
-                    passing = True
+                    if (w - it.onset) < self.delay:
+                        mode = "aguardando"
+                        break
+                    if self._respira("original", filled):
+                        continue
+                    self._orig, self._entra, it.started = it.onset, True, True
                     continue
                 if it.kind == "tts":
                     a = it.audio
-                    if not it.started and self._respira("traducao", filled):
-                        continue
-                    k = min(n - filled, len(a) - it.pos)
                     if not it.started:
+                        if self._respira("traducao", filled, 0 if it.contiguous or it.pausa < 0.3 else self.gap):
+                            continue
                         it.started = True
                         self.last_text = it.text
+                        self.atraso_s = (w - it.onset) / SR
+                    k = min(n - filled, len(a) - it.pos)
                     out[filled:filled + k] = a[it.pos:it.pos + k]
                     it.pos += k
                     filled += k
@@ -367,17 +400,21 @@ class ChannelOut:
         self._opos += n
         return self._finish(out)
 
+    def _fecha_original(self, filled: int) -> None:
+        self._orig = None
+        self._terminou("original", filled)
+
     def _terminou(self, tipo: str, filled: int) -> None:
         self._tipo_som = tipo
         self._fim_som = self._opos + filled
 
-    def _respira(self, tipo: str, filled: int) -> bool:
+    def _respira(self, tipo: str, filled: int, gap: int = 0) -> bool:
         """Antes de começar um trecho: garante o respiro desde o fim do anterior. Troca entre original e
-        tradução (troca de voz) pede 0,4 s; tradução seguida de tradução, 0,1 s; original seguido de original,
-        nada. O silêncio que já passou conta."""
+        tradução (troca de voz) pede 0,4 s; entre duas traduções, só o que a pessoa também respirou.
+        O silêncio que já passou conta."""
         if not self._tipo_som:
             return False
-        preciso = self.gap_voz if tipo != self._tipo_som else (self.gap if tipo == "traducao" else 0)
+        preciso = self.gap_voz if tipo != self._tipo_som else gap
         falta = preciso - (self._opos + filled - self._fim_som)
         if falta <= 0:
             return False
@@ -411,6 +448,13 @@ class ChannelOut:
         out = self._anda(out, m0, m)
         self.level = float(np.max(np.abs(out))) if len(out) else 0.0
         return out
+
+    # ------------------------------------------------------------------ tela
+    def modo_para_a_tela(self) -> str:
+        """Enquanto o canal traduz, o aviso fica firme em "tradução": o respiro entre duas frases não é outra situação."""
+        if self.mode_now in ("aguardando", "livre") and self._tipo_som == "traducao" and self._opos - self._fim_som < 5 * SR:
+            return "traducao"
+        return self.mode_now
 
     # ------------------------------------------------------------------ ajustes
     def set_volume_db(self, v: float) -> None:

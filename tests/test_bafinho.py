@@ -5,6 +5,7 @@ import os
 import numpy as np
 import pytest
 
+from test_conversa import _atraso_de
 from test_engine import _alimenta, _motor, _regioes, _tom, _tom_tts, _TradutorFalador
 
 from tf_traduz import config
@@ -129,10 +130,21 @@ def test_bafinho_entra_calado_quando_o_canal_vai_tocar_o_original():
     ch.decide(1, "pending")                                                   # é de outro idioma: pode entrar
     y = np.concatenate([ch.render(480) for _ in range(30)])
     assert np.abs(y[-4800:]).max() > 0.09
-    ch.fallback(1)                                                            # tradução falhou: o original vai tocar inteiro
-    ch.items[0].started = False
+    ch.decide(1, "pass")                                                      # era deste idioma: o original vai tocar inteiro
     y = np.concatenate([ch.render(480) for _ in range(5)])
     assert ch._bed_g < from_db(-6.0)
+
+
+def test_canal_que_toca_o_original_nao_sobe_e_desce_com_o_bafinho_nas_pausas():
+    eng, _ = _motor(_so_pt(bed_on=True, bed_db=-12.0))
+    sala = (0.01 * np.random.default_rng(1).standard_normal(14 * SR)).astype(np.float32)
+    x = np.concatenate([silencio(0.5)] + [np.concatenate([fala("pt", 2.5), silencio(0.7)]) for _ in range(4)])
+    x = x + sala[: len(x)]
+    y = run_offline(eng, x)[0]["p"]
+    eng.stop()
+    d = _atraso_de(y, x, 6.0)
+    a, b = 4 * SR, 12 * SR
+    assert np.abs(y[a:b] - x[a - d:b - d]).max() < 1e-3                       # nas pausas também: o original como ele é
 
 
 def test_forcar_original_e_reinicio_zeram_o_bafinho():

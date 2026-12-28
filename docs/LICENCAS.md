@@ -1,6 +1,6 @@
 # Peças usadas e licenças
 
-Levantamento de 27/12/2026. Vale para **uso interno** da TF. Antes de distribuir ou vender o programa a
+Levantamento de 28/12/2026. Vale para **uso interno** da TF. Antes de distribuir ou vender o programa a
 terceiros, confira cada licença no site oficial: algumas pedem aviso de autoria e têm regras de uso.
 
 | Peça | Para quê | Licença |
@@ -8,7 +8,10 @@ terceiros, confira cada licença no site oficial: algumas pedem aviso de autoria
 | sherpa-onnx | roda o detector de fala, o reconhecimento e as vozes | Apache 2.0 |
 | Silero VAD | detector de fala | MIT |
 | Whisper turbo (OpenAI) | reconhecimento de fala e de idioma | MIT |
+| whisper.cpp | roda o Whisper na placa de vídeo (dentro do `tf-ouvido`) | MIT |
 | CED tiny | classificador de sons (voz masculina/feminina) | Apache 2.0 |
+| CAM++ (3D-Speaker, Alibaba) | assinatura da voz: quem está falando | Apache 2.0 |
+| FLEURS (Google) | gravações usadas para aprender os pesos de homem/mulher e para testar; não vão no programa | CC-BY 4.0 |
 | Supertonic 3 (Supertone) | voz da tradução | código MIT; modelo OpenRAIL-M |
 | Kokoro-82M | voz do mandarim | Apache 2.0 |
 | TranslateGemma 4B (Google) | tradução | Gemma Terms of Use |
@@ -31,5 +34,5 @@ Supertonic. O aviso que o Google pede para o TranslateGemma já vai no instalado
 O modelo Seamless, da Meta, ficou de fora de propósito: a licença dele não permite uso comercial.
 
 O arquivo do TranslateGemma vem de um repositório da comunidade no Hugging Face (Menterium), conferido por
-SHA-256 no download. Os demais modelos vêm das páginas de releases do sherpa-onnx e do llama.cpp no GitHub,
-também conferidos por SHA-256.
+SHA-256 no download. O Whisper da placa de vídeo vem do repositório do whisper.cpp no Hugging Face (ggerganov). Os demais
+modelos vêm das páginas de releases do sherpa-onnx e do llama.cpp no GitHub. Todos são conferidos por SHA-256.
