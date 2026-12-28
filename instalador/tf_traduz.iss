@@ -2,7 +2,7 @@
 ; Depois de instalado, nada é baixado: funciona num computador sem internet.
 ;
 ; Montado pelo GitHub (.github/workflows/build.yml):
-;   ISCC /DVersao=0.1.5 /DPrograma=<pasta do executável> /DModelos=<pasta dos modelos> /DSaida=<pasta> tf_traduz.iss
+;   ISCC /DVersao=<versão> /DPrograma=<pasta do executável> /DModelos=<pasta dos modelos> /DSaida=<pasta> tf_traduz.iss
 ;
 ; O resultado são três arquivos (o .exe e dois .bin), porque o GitHub não aceita arquivo de 2 GB ou mais.
 ;
