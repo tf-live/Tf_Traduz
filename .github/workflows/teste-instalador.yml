@@ -1,0 +1,71 @@
+name: Teste rápido do instalador
+
+on:
+  push:
+    branches: [teste-instalador]
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
+
+jobs:
+  robo:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      TF_TRADUZ_HOME: ${{ github.workspace }}\casa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~\tf-modelos
+          key: modelos-windows-completo-${{ hashFiles('tf_traduz/models.py') }}
+      - uses: LABSN/sound-ci-helpers@19599c3a177e6420c061a473b5aa63d1bc73c925
+      - name: Robô pelo código
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force $env:TF_TRADUZ_HOME | Out-Null
+          cmd /c mklink /J "$env:TF_TRADUZ_HOME\modelos" "$env:USERPROFILE\tf-modelos"
+          Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors | Out-Host
+          python -m tf_traduz --robo saida --robo-completo --cabo-a "VB-Audio Virtual Cable" 2> erros.txt
+          Write-Host "codigo $LASTEXITCODE"
+          Get-Content saida\relatorio-robo.md -Encoding utf8 | Select-Object -Last 22 | Out-Host
+          $global:LASTEXITCODE = 0
+      - name: Mostrar
+        if: always()
+        shell: bash
+        run: |
+          { sed -n '/saída do ORIGINAL/,$p' saida/relatorio-robo.md; echo; grep "ficou parado" casa/logs/tf-traduz.log | cut -c1-1500; } > resumo.txt
+          echo "::notice title=robo::$(awk '{gsub(/\r/,""); gsub(/%/,"%25"); printf "%s%%0A", $0}' resumo.txt | head -c 60000)"
+          tail -40 casa/logs/tradutor.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prova
+          path: |
+            saida
+            casa/logs
+          retention-days: 2
+  relatorio:
+    needs: robo
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: prova
+          path: prova
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash packaging/ci_publica.sh prova instalador
