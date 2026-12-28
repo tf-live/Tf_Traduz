@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import math
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -90,6 +91,15 @@ class GenderDetector:
         return (None if not v.vale else "F" if v.placar > 0 else "M"), v.placar, v.f0
 
 
+def chance_de_ser(semelhanca: float, dur_s: float) -> float:
+    """Chance de duas assinaturas serem da mesma pessoa. dur_s = a duração do menor dos dois trechos.
+
+    Medido em 2.310 trechos de gente de verdade: a mesma pessoa dá semelhança de 0,56 com 1 s de voz e 0,89 com 3 s; pessoas
+    diferentes dão 0,1, e 1 em cada 100 passa de 0,33 a 0,39."""
+    meio = 0.34 + 0.055 * (min(3.0, max(1.0, dur_s)) - 1.0)
+    return 1.0 / (1.0 + math.exp(-(semelhanca - meio) / 0.03))
+
+
 @dataclass
 class Pessoa:
     n: int = 0
@@ -104,10 +114,8 @@ class Pessoa:
         return float(a @ self.soma) / (float(np.linalg.norm(self.soma)) + 1e-9)
 
     def chance(self, a: Optional[np.ndarray], dur_s: float) -> float:
-        """Chance de a voz deste trecho ser desta pessoa. Medido em 2.310 trechos de gente de verdade: a mesma pessoa dá
-        semelhança de 0,56 com 1 s de voz e 0,89 com 3 s; pessoas diferentes dão 0,1, e 1 em cada 100 passa de 0,33 a 0,39."""
-        meio = 0.34 + 0.055 * (min(3.0, max(1.0, min(dur_s, self.dur))) - 1.0)
-        return 1.0 / (1.0 + math.exp(-(self.semelhanca(a) - meio) / 0.03))
+        """Chance de a voz deste trecho ser desta pessoa."""
+        return chance_de_ser(self.semelhanca(a), min(dur_s, self.dur))
 
     @property
     def genero(self) -> str:
@@ -120,18 +128,24 @@ class QuemFala:
     MAX = 16
 
     def __init__(self):
+        self._lock = threading.RLock()
         self.zera()
 
     def zera(self) -> None:
-        self.pessoas: list[Pessoa] = []
-        self.atual: Optional[Pessoa] = None
-        self.certeza = 0.0                                 # de ser mesmo a `atual` no último trecho guardado
-        self._n = 0
+        with self._lock:
+            self.pessoas: list[Pessoa] = []
+            self.atual: Optional[Pessoa] = None
+            self.certeza = 0.0                             # de ser mesmo a `atual` no último trecho guardado
+            self._n = 0
 
     def reconhece(self, voz: Voz, dur_s: float) -> tuple[Optional[Pessoa], float, Optional[float]]:
         """(de quem é esta voz, chance de ser mesmo essa pessoa, chance de ser quem falou o trecho anterior).
 
         Ninguém conhecido: (None, 0, chance). Sem como comparar: (a pessoa de antes, 0, None)."""
+        with self._lock:
+            return self._reconhece(voz, dur_s)
+
+    def _reconhece(self, voz: Voz, dur_s: float) -> tuple[Optional[Pessoa], float, Optional[float]]:
         if voz.assinatura is None or self.atual is None or self.atual.soma is None:
             return self.atual, 0.0, None
         mesma = self.atual.chance(voz.assinatura, dur_s)
@@ -144,7 +158,11 @@ class QuemFala:
 
     def soma(self, voz: Voz, dur_s: float) -> Optional[Pessoa]:
         """Guarda este trecho e devolve de quem ele é."""
-        p, chance, _ = self.reconhece(voz, dur_s)
+        with self._lock:
+            return self._soma(voz, dur_s)
+
+    def _soma(self, voz: Voz, dur_s: float) -> Optional[Pessoa]:
+        p, chance, _ = self._reconhece(voz, dur_s)
         duvida = voz.assinatura is not None and p is not None and p.soma is not None and chance < 0.5
         if duvida and abs(voz.placar) >= 2.5 and abs(p.placar) >= 1.0 and (voz.placar > 0) != (p.placar > 0):
             # a assinatura deixou dúvida, mas a voz é claramente do outro tipo: não é quem parecia

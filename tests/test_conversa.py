@@ -204,6 +204,23 @@ def test_computador_que_nao_da_conta_pula_frases_mas_nao_oscila_nem_acumula_atra
     assert chs["pt"].n_perdidas == 0
 
 
+def test_com_o_reconhecimento_lento_o_original_de_outra_pessoa_nao_vaza():
+    """Sem placa de vídeo o idioma leva segundos para sair, mais que o atraso do original. A voz de quem fala chega antes: se é
+    outra pessoa, o canal do idioma de antes espera, em vez de tocar o original dela por suposição."""
+    class SttDevagar(SttNoTempo):
+        onde = "cpu"
+    cena = [("en", 3.0, 0.8), ("en", 3.0, 2.6), ("pt", 3.5, 2.6), ("en", 2.0, 2.5), ("pt", 1.0, 0.5)]
+    x = np.concatenate([silencio(1.0)] + [q for l, d, p in cena for q in (fala(l, d, fem=l == "pt"), silencio(p))])
+    x = x + (0.001 * np.random.default_rng(3).standard_normal(len(x))).astype(np.float32)
+    eng, outs, chs, _, _ = _roda(x, stt=SttDevagar(3.0, 4.0), cfg=EngineCfg(timeout_s=90.0, max_lag_s=90.0))
+    for l in ("pt", "en", "es", "zh"):
+        assert _tem_original(outs[l], l) == [], l
+        assert chs[l].n_perdidas == 0
+    assert (chs["pt"].n_pass, chs["pt"].n_tts) == (2, 3)
+    assert (chs["en"].n_pass, chs["en"].n_tts) == (3, 2)
+    assert chs["es"].n_tts == chs["zh"].n_tts == 5
+
+
 def test_cada_idioma_fala_sem_esperar_o_outro():
     voz = VozNoTempo(0.5)
     x, _ = podcast(30, ["pt"], np.random.default_rng(4))

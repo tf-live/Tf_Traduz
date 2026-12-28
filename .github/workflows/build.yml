@@ -214,7 +214,7 @@ jobs:
 
   instalacao:
     name: Instalação num Windows limpo
-    needs: [testes, windows]
+    needs: windows
     runs-on: windows-latest
     timeout-minutes: 60
     permissions:
@@ -278,7 +278,7 @@ jobs:
 
   publicar:
     name: Liberar a versão
-    needs: instalacao
+    needs: [testes, instalacao]
     if: ${{ !cancelled() && needs.instalacao.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -293,8 +293,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash packaging/ci_publica.sh prova instalacao
-      - name: A instalação passou, então esta vira a versão atual
-        if: needs.instalacao.result == 'success'
+      - name: Os testes e a instalação passaram, então esta vira a versão atual
+        if: needs.testes.result == 'success' && needs.instalacao.result == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release edit "build-${{ github.run_number }}" --prerelease=false --latest

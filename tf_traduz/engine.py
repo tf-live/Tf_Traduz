@@ -28,7 +28,7 @@ import numpy as np
 from .channel import ChannelOut, Item
 from .decisao import Rastro, continua, peso_do_trecho, prova_do_idioma
 from .dsp import SR, SR_ANA, StreamResampler, finish_tts, speech_level
-from .gender import ASSINATURA, QuemFala, Voz
+from .gender import ASSINATURA, QuemFala, Voz, chance_de_ser
 from .langs import LANGS, ORDEM, letras_por_segundo, voz_padrao
 from .mt import concorda_genero
 from .prioridade import trabalho_pesado
@@ -87,8 +87,10 @@ class Segment:
     certo: bool = False              # já não há dúvida: não precisa de outra escuta antes do fim
     escutas: int = 0
     escutando: bool = False
-    mesma: Optional[float] = None    # chance de ser a mesma pessoa do trecho anterior (None = não se sabe)
+    ouvido: bool = False             # o reconhecimento já disse que idioma é este
     quem: int = 0                    # a pessoa que fala (0 = não se sabe)
+    ass: Optional[np.ndarray] = None         # a assinatura da voz dela
+    ass_s: float = 0.0               # tirada de quantos segundos de fala
     lang: Optional[str] = None
     gender: Optional[str] = None
     text: str = ""
@@ -151,6 +153,7 @@ class Engine:
         self.tts = tts
         self.gender = gender
         self._frame_fn = frame_fn
+        self.relogio = 1.0                   # segundos de áudio por segundo de relógio; só os testes em câmera lenta mudam
         self.ring = Ring(120.0, SR)
         self.ring16 = Ring(90.0, SR_ANA)
         self._rs = StreamResampler(SR, SR_ANA)
@@ -382,6 +385,8 @@ class Engine:
         if self.segmenter.pos - seg.onset16 >= int(quando * SR_ANA):
             seg.escutas += 1
             seg.escutando = True
+            if seg.escutas == 1:
+                self._quem_e(seg)
             self._submit(0, "lid", seg)
 
     # ------------------------------------------------------------------ eventos do detector de fala
@@ -411,6 +416,8 @@ class Engine:
             seg.final_done = True            # curto demais para ser fala: estalo, tosse, toque no microfone
             self._sem_fala(seg)
             return
+        if not seg.escutas and not seg.contiguous:
+            self._quem_e(seg)
         self._submit(1, "final", seg)
 
     # ------------------------------------------------------------------ fila de trabalhos
@@ -507,6 +514,8 @@ class Engine:
         o = self.stt.identify(clip, self.candidates, antes=antes, vale=peso_do_trecho(n / SR_ANA))
         self.idioma.prova(seg.id, prova_do_idioma(o.probs, n / SR_ANA, o.apoio))
         lang, chance = self._mais_provavel(seg.id)
+        with self._lock:
+            seg.ouvido = True
         seg.certo = chance >= 0.9 and max(o.probs, key=o.probs.get) == lang      # o som discorda? ouve de novo daqui a pouco
         if seg.final_done or (seg.suposto is None and chance < 0.6 and seg.escutas < 2):
             return
@@ -514,6 +523,34 @@ class Engine:
             self._destina(seg, lang)
         if lang == seg.suposto:
             self.current_lang = lang
+
+    def _quem_e(self, seg: Segment) -> None:
+        if self.gender is not None and self._aux is not None:
+            self._na_fila(self._aux, self._outra_pessoa, seg)
+
+    def _outra_pessoa(self, seg: Segment) -> None:
+        """Pela voz, em décimos de segundo: quem começou a falar é outra pessoa? Então não se supõe mais que o idioma continua.
+
+        O canal do idioma de antes para de contar com o original dela até o reconhecimento responder, o que no processador
+        leva segundos. Se é alguém que já falou, vale o idioma em que falou."""
+        if seg.ouvido or seg.final_done or seg.vez != self._vez or not self.running:
+            return
+        n = self.segmenter.pos - seg.onset16 if seg.end16 is None else seg.end16 - seg.onset16
+        clip = self.ring16.read(seg.onset16, min(int(2.0 * SR_ANA), n))
+        mesma = self._mesma_pessoa(seg, clip)[1]
+        if mesma is None:
+            return
+        lang, chance = self._mais_provavel(seg.id)
+        firme = chance > 0.82
+        with self._lock:
+            if seg.ouvido or seg.final_done or seg.suposto is None or (lang == seg.suposto if firme else mesma >= 0.5):
+                return
+            if firme:
+                self._destina(seg, lang)
+            else:
+                seg.suposto = None
+                for ch in self.channels:
+                    ch.decide(seg.id, "wait")
 
     def _destina(self, seg: Segment, lang: str) -> None:
         """Este trecho é neste idioma: o canal dele toca o original, os outros esperam a tradução."""
@@ -532,21 +569,26 @@ class Engine:
                         for ch in self.channels:
                             ch.decide(sid, "pass" if ch.lang == novo else "pending")
 
-    def _mesma_pessoa(self, seg: Segment, clip: np.ndarray) -> Optional[np.ndarray]:
+    def _mesma_pessoa(self, seg: Segment, clip: np.ndarray) -> tuple[Optional[np.ndarray], Optional[float]]:
         """Quem está falando? Isso pesa na escolha do idioma: uma pessoa quase nunca muda de idioma no meio da fala, e quem volta
-        a falar quase sempre volta no idioma em que falou antes."""
+        a falar quase sempre volta no idioma em que falou antes. Devolve (a assinatura da voz, a chance de ser quem falava)."""
         if self.gender is None:
-            return None
+            return None, None
         try:
             a = self.gender.assinatura(clip)
         except Exception:  # noqa: BLE001
             log.exception("não reconheci a voz")
-            return None
-        if a is not None:
-            pessoa, certeza, seg.mesma = self.quem.reconhece(Voz(assinatura=a), len(clip) / SR_ANA)
-            self.idioma.fica(seg.id, continua(seg.pausa, seg.contiguous, seg.mesma))
-            self.idioma.quem(seg.id, pessoa.n if pessoa else 0, certeza)
-        return a
+            return None, None
+        if a is None:
+            return None, None
+        seg.ass, seg.ass_s = a, len(clip) / SR_ANA
+        pessoa, certeza, mesma = self.quem.reconhece(Voz(assinatura=a), seg.ass_s)
+        ant = self._segs.get(seg.id - 1)
+        if ant is not None and ant.ass is not None and not ant.final_done:       # o trecho anterior ainda está na fila
+            mesma = chance_de_ser(float(a @ ant.ass), min(seg.ass_s, ant.ass_s))
+        self.idioma.fica(seg.id, continua(seg.pausa, seg.contiguous, mesma))
+        self.idioma.quem(seg.id, pessoa.n if pessoa else 0, certeza)
+        return a, mesma
 
     # ------------------------------------------------------------------ texto (fim do trecho)
     def _do_final(self, seg: Segment) -> None:
@@ -560,7 +602,7 @@ class Engine:
             self._error("O computador não está dando conta do reconhecimento: pulei uma frase")
             return
         clip = self.ring16.read(seg.onset16, seg.end16 - seg.onset16)
-        ass = self._mesma_pessoa(seg, clip)
+        ass = self._mesma_pessoa(seg, clip)[0]
         voz: Optional[Future] = None
         try:
             voz = self._aux.submit(self.gender.ouve, clip, ass) if self._aux and self.gender else None
@@ -666,7 +708,7 @@ class Engine:
             if self.translator is None or not self.tts:
                 raise RuntimeError("sem tradutor ou sem voz")
             t0 = time.time()
-            saida = self.translator.translate(seg.text, seg.lang, tgt, timeout=max(20.0, self.cfg.timeout_s),
+            saida = self.translator.translate(seg.text, seg.lang, tgt, timeout=max(20.0, self.cfg.timeout_s) / self.relogio,
                                               antes=linha.frase_ate_aqui(seg))
             ms = (time.time() - t0) * 1000
             if not saida:

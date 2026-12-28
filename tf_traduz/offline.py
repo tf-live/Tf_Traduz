@@ -22,6 +22,7 @@ def run_offline(engine: Engine, x48: np.ndarray, tail_s: float = 12.0, realtime:
                     evento passa pela mesma situação que ele (os tempos de ouvir, traduzir e falar também esticam 5 vezes).
     Devolve ({canal: áudio 48 kHz}, linha do tempo com o estado de cada canal a cada 100 ms).
     """
+    engine.relogio = ritmo if realtime else 1.0
     outs: dict[str, list[np.ndarray]] = {ch.cid: [] for ch in engine.channels}
     timeline: list[dict] = []
     x48 = np.asarray(x48, dtype=np.float32)

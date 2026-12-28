@@ -413,7 +413,7 @@ def conversa(md: Path, out: Path, langs: list[str], pref: str, ritmo: float) -> 
                 x, sr = eng.tts.synth(txt, lang, sid)
                 a = resample(trim_silence(x, sr, pad_ms=10), sr, SR) * 0.6
                 partes += [a, np.zeros(int(rng.uniform(0.10, 0.28) * SR), np.float32)]
-                falas.append((t, lang, g, txt))
+                falas.append((t, lang, g, txt, t + len(a) / SR))
                 t += (len(a) + len(partes[-1])) / SR
             partes.append(np.zeros(int(0.35 * SR), np.float32))
             t += 0.35
@@ -435,14 +435,14 @@ def conversa(md: Path, out: Path, langs: list[str], pref: str, ritmo: float) -> 
         eng.stop()
         _say(rel, [f"- {len(x) / SR:.0f} s de conversa em {dt:.0f} s de relógio · ouvir {eng.stats['stt_ms']:.0f} ms, traduzir "
                    f"{eng.stats['mt_ms']:.0f} ms, falar {eng.stats['tts_ms']:.0f} ms", "", "## O que foi dito", ""]
-             + [f"- {a:5.1f} s · {LANGS[l].nome} · voz {g} · {f}" for a, l, g, f in falas])
+             + [f"- {a:5.1f} s · {LANGS[l].nome} · voz {g} · {f}" for a, l, g, f, _ in falas])
         for cid in langs:
             y, ch = outs[cid], chs[cid]
             sf.write(str(out / f"podcast-{cid}.mp3"), y, SR, format="MP3")
             regs = _analisa(eng, y, langs)
             fora = [r for r in regs if r["lang"] != cid and r["fim"] - r["ini"] > 2.0 and r["texto"]]
             orig = _original_no_canal(y, x)
-            vazou = [(q, z) for q, z in orig if next((l for t0, l, _g, _f in reversed(falas) if t0 <= z + 0.3), cid) != cid]
+            vazou = [(q, z) for q, z in orig if any(l != cid and min(z + 0.4, t1) - max(z, t0) > 0.1 for t0, l, _, _, t1 in falas)]
             a = np.array([v[1] for v in atrasos[cid].values()]) if atrasos[cid] else np.zeros(1)
             if ch.n_perdidas:
                 problemas.append(f"{cid}: {ch.n_perdidas} frases puladas")
@@ -463,7 +463,7 @@ def conversa(md: Path, out: Path, langs: list[str], pref: str, ritmo: float) -> 
             trocas = [m for m, n in zip(modos[c], modos[c][1:]) if m != n and n in ("original", "traducao") and m in ("original", "traducao")]
             _say(rel, [f"- {LANGS[c].nome}: {len(trocas)} trocas entre original e tradução"])
         sem_repetir = lambda v: [b for a, b in zip([None] + v, v) if a != b]      # noqa: E731
-        ouviu, certo = sem_repetir([q["lang"] for q in linha if q["lang"]]), sem_repetir([l for _, l, _, _ in falas])
+        ouviu, certo = sem_repetir([q["lang"] for q in linha if q["lang"]]), sem_repetir([q[1] for q in falas])
         _say(rel, [f"- idioma falado, pelo programa: {' → '.join(ouviu) or 'nenhum'}"])
         if ouviu != certo:
             problemas.append(f"o idioma falado, pelo programa, foi {' → '.join(ouviu)}; o certo é {' → '.join(certo)}")
