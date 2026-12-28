@@ -157,6 +157,10 @@ jobs:
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Qp "/DVersao=$v" "/DPrograma=$PWD\dist\TF Traduz" `
             "/DModelos=$env:USERPROFILE\tf-modelos" "/DSaida=$PWD\saida" instalador\tf_traduz.iss
           if ($LASTEXITCODE) { exit 1 }
+          # o arquivo pequeno, para quem já tem o completo instalado: só o programa, sem os modelos
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Qp "/DVersao=$v" "/DAtualizacao=1" "/DPrograma=$PWD\dist\TF Traduz" `
+            "/DSaida=$PWD\saida" instalador\tf_traduz.iss
+          if ($LASTEXITCODE) { exit 1 }
           Get-ChildItem saida | Select-Object Name, Length | Out-Host
           $partes = @(Get-ChildItem saida -Filter "*.bin")
           $linha = "instalador montado em $([int]((Get-Date) - $t).TotalMinutes) min: " + `
@@ -176,6 +180,7 @@ jobs:
           # nasce marcado como teste ("Pre-release"); só vira a versão atual depois da instalação do zero, no job seguinte
           gh release create "$tag" --prerelease --target "$GITHUB_SHA" --title "$(head -1 notas.md | sed 's/^#* *//')" \
             --notes-file notas.md saida/TF-Traduz-Instalador.exe saida/TF-Traduz-Instalador-1.bin saida/TF-Traduz-Instalador-2.bin \
+            saida/TF-Traduz-Atualizacao.exe \
             || gh release upload "$tag" saida/* --clobber
       - name: Juntar logs
         if: always()
@@ -197,12 +202,12 @@ jobs:
       contents: read                 # este job instala um driver de terceiros; não recebe permissão de escrita
     steps:
       - uses: actions/checkout@v4
-      - name: Baixar os três arquivos da página de Releases, como a pessoa faz
+      - name: Baixar os arquivos da página de Releases, como a pessoa faz
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download "build-${{ github.run_number }}" --pattern "TF-Traduz-Instalador*" --dir baixados
+          gh release download "build-${{ github.run_number }}" --pattern "TF-Traduz-*" --dir baixados
           Get-ChildItem baixados | Select-Object Name, Length | Out-Host
       - name: Instalar
         shell: pwsh
@@ -224,6 +229,11 @@ jobs:
         shell: pwsh
         timeout-minutes: 10
         run: ./instalador/prova.ps1 -Passo cabo -Saida prova
+      - name: Atualizar com o arquivo pequeno, com o programa aberto
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        timeout-minutes: 10
+        run: ./instalador/prova.ps1 -Pasta baixados -Passo atualiza -Saida prova
       - name: Desinstalar
         shell: pwsh
         run: ./instalador/prova.ps1 -Passo desinstala -Saida prova

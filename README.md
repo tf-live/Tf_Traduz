@@ -34,8 +34,13 @@ ser apagados depois. Não pede senha de administrador. Para outro computador, le
 De memória, ele usa uns 2 GB, mais uns 3 GB se a tradução ficar no processador. Se a memória do computador estiver
 acabando, o rodapé avisa: feche outros programas, porque com ela cheia o som pode falhar.
 
-Versão nova instala por cima e mantém os seus ajustes (entrada, saídas, vozes, volumes). Quem usou a 0.1.4 ou anterior:
-o instalador apaga sozinho os modelos que ela baixava por fora; a pasta antiga do programa pode ser apagada à mão.
+### Atualizar
+
+Quem já tem a 0.1.5 ou mais nova instalada baixa **só o `TF-Traduz-Atualizacao.exe`**, na mesma página, e abre. Ele troca o
+programa, fecha o que estiver aberto e mantém os modelos e os seus ajustes (entrada, saídas, vozes, volumes).
+
+Quem usou a 0.1.4 ou anterior precisa do instalador completo. Ele apaga sozinho os modelos que ela baixava por fora; a
+pasta antiga do programa pode ser apagada à mão.
 
 **Placa de vídeo.** A tradução é a parte pesada e roda na placa de vídeo quando dá. O programa tenta, nesta
 ordem: placa NVIDIA (CUDA), qualquer placa de vídeo (Vulkan) e, por último, o processador. Cada tentativa só
@@ -186,8 +191,8 @@ de usar em evento.
 
 Testado a cada montagem, por programa: a lógica dos canais, o reconhecimento, a tradução para o português do Brasil, as
 vozes e **o próprio instalador num Windows limpo**. Lá ele é instalado do zero, fica sem internet, e um robô clica em todos os
-botões enquanto um cabo de áudio virtual (VB-CABLE) grava o que sai: a saída do ORIGINAL, os idiomas e o OUVIR. A versão só
-ganha a etiqueta **Latest** se passar em tudo.
+botões enquanto um cabo de áudio virtual (VB-CABLE) grava o que sai: a saída do ORIGINAL, os idiomas e o OUVIR. Depois passa
+pela atualização pequena, com o programa aberto, e é desinstalado. A versão só ganha a etiqueta **Latest** se passar em tudo.
 
 **Ainda não foi testado**:
 
