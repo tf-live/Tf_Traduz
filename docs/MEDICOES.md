@@ -189,6 +189,16 @@ computador livre e depois no limite (seis tarefas pesadas em quatro núcleos):
 
 Desde a 0.1.5 os canais de idioma usam 0,12 s (eles já andam segundos atrás) e a saída do original e o fone, 0,08 s.
 
+**O som na frente.** Só a folga não bastou com o computador no limite (três outros programas ocupando os quatro núcleos). O
+programa passou a pedir ao Windows um degrau a mais de prioridade para o som e a tela, e deixou o trabalho pesado
+(reconhecer e gerar voz) no degrau comum, para não tomar o processador do vMix:
+
+| Com o computador no limite | Sem prioridade | Com prioridade |
+|---|---|---|
+| Saída do original, 8 s de tom | 295 ms de buracos | nenhum buraco |
+| Ouvir no PC, 8 s de tom | 580 ms de buracos | nenhum buraco |
+| Canal Português, conversa de teste | reprovado (frases fora da hora) | aprovado |
+
 **Passagem do original de um cabo para outro.** As duas placas nunca andam no mesmo relógio; o programa ajusta a velocidade
 em milésimos para o atraso não crescer. Simulado com relógios até 0,03% diferentes por 4 minutos: nenhum buraco, nenhum
 estalo, resposta plana até 20 kHz, atraso parado em 60 ms (±3 ms), esquerda e direita separadas.
