@@ -31,6 +31,7 @@ from .engine import ChannelCfg, Engine
 from .fakes import TOM, FakeGender, FakeStt, fala, silencio, vad_energia
 from .langs import LANGS, voz_padrao
 from .mt import FakeTranslator
+from .prioridade import som_na_frente
 from .session import Session
 from .tts import FakeTts
 
@@ -331,6 +332,7 @@ def _linha_canais(snap: dict, cfg: AppConfig) -> str:
 
 def prova(out: Path, specs: list[str], modo: str = "logica", md: Optional[Path] = None, pref: str = "auto") -> int:
     import soundfile as sf
+    som_na_frente()                               # como no programa de verdade
     rel: list[str] = []
     falhas = 0
 
