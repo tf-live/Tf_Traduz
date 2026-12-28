@@ -44,11 +44,27 @@ def som_na_frente() -> bool:
     try:
         k = _k32()
         ok = bool(k.SetPriorityClass(k.GetCurrentProcess(), ACIMA_DO_NORMAL))
-        log.info("prioridade do som: %s", "acima do normal" if ok else "não consegui mudar")
+        log.info("prioridade do som: %s · sem economia de energia: %s", "acima do normal" if ok else "não consegui mudar",
+                 "sim" if _sem_economia(k) else "não consegui mudar")
         return ok
     except Exception:  # noqa: BLE001
         log.debug("não mudei a prioridade", exc_info=True)
         return False
+
+
+def _sem_economia(k) -> bool:
+    """No evento a janela da frente é a do vMix. O Windows 11 poupa energia nos programas que estão atrás ou minimizados:
+    processador mais lento e relógio menos preciso. Aqui o programa pede para ficar de fora disso."""
+    import ctypes
+
+    class Economia(ctypes.Structure):
+        _fields_ = [("versao", ctypes.c_ulong), ("o_que", ctypes.c_ulong), ("ligada", ctypes.c_ulong)]
+    k.SetProcessInformation.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_ulong]
+    for o_que in (0x1 | 0x4, 0x1):               # velocidade e relógio; o Windows 10 só conhece a velocidade
+        e = Economia(1, o_que, 0)
+        if k.SetProcessInformation(k.GetCurrentProcess(), 4, ctypes.byref(e), ctypes.sizeof(e)):    # ProcessPowerThrottling
+            return True
+    return False
 
 
 def _tarefas() -> set[int]:
