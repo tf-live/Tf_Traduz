@@ -573,7 +573,7 @@ class Engine:
             if self.translator is None or not self.tts or not self.tts.ready_for(tgt):
                 raise RuntimeError(f"sem tradutor ou sem voz para {tgt}")
             t0 = time.time()
-            out = self.translator.translate(seg.text, seg.lang, tgt)
+            out = self.translator.translate(seg.text, seg.lang, tgt, timeout=max(20.0, self.cfg.timeout_s))
             mt_ms = (time.time() - t0) * 1000
             if not out:
                 raise RuntimeError("tradução vazia")
