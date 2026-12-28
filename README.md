@@ -28,8 +28,11 @@ de vídeo. Depois de instalado, nada é baixado e ele funciona sem internet.
 4. O Windows pode mostrar “O Windows protegeu o computador” (o programa não tem assinatura digital):
    clique em **Mais informações** e **Executar assim mesmo**.
 
-Precisa de Windows 10 ou 11 de 64 bits e uns 6 GB livres para o programa, fora os arquivos baixados, que podem ser
-apagados depois. Não pede senha de administrador. Para outro computador, leve os três arquivos num pendrive.
+Precisa de Windows 10 ou 11 de 64 bits e uns 6 GB livres no disco para o programa, fora os arquivos baixados, que podem
+ser apagados depois. Não pede senha de administrador. Para outro computador, leve os três arquivos num pendrive.
+
+De memória, ele usa uns 2 GB, mais uns 3 GB se a tradução ficar no processador. Se a memória do computador estiver
+acabando, o rodapé avisa: feche outros programas, porque com ela cheia o som pode falhar.
 
 Versão nova instala por cima e mantém os seus ajustes (entrada, saídas, vozes, volumes). Quem usou a 0.1.4 ou anterior:
 o instalador apaga sozinho os modelos que ela baixava por fora; a pasta antiga do programa pode ser apagada à mão.
@@ -181,8 +184,10 @@ de usar em evento.
 
 ## O que já foi testado e o que falta
 
-Testado a cada montagem, por programa: a lógica dos canais, o reconhecimento, a tradução para o português do Brasil,
-as vozes e o executável rodando no Windows do GitHub, onde ele toca e grava num cabo de áudio virtual (VB-CABLE).
+Testado a cada montagem, por programa: a lógica dos canais, o reconhecimento, a tradução para o português do Brasil, as
+vozes e **o próprio instalador num Windows limpo**. Lá ele é instalado do zero, fica sem internet, e um robô clica em todos os
+botões enquanto um cabo de áudio virtual (VB-CABLE) grava o que sai: a saída do ORIGINAL, os idiomas e o OUVIR. A versão só
+ganha a etiqueta **Latest** se passar em tudo.
 
 **Ainda não foi testado**:
 
@@ -227,5 +232,5 @@ python -m tf_traduz                  # abre a tela
 python -m tf_traduz --e2e            # conversa de teste com os modelos de verdade
 ```
 
-A cada envio para `main`, o GitHub Actions roda os testes, monta o executável do Windows, roda o autoteste
-dele e publica na página de Releases.
+A cada envio para `main`, o GitHub Actions roda os testes, monta o instalador, publica como **Pre-release**, instala num
+Windows limpo e, se o robô aprovar, marca como **Latest**. Leva uns 50 minutos.

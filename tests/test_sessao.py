@@ -32,6 +32,30 @@ def _sessao(tmp_path, monkeypatch):
     return s, cfg, tr
 
 
+def test_arquivo_de_teste_espera_enquanto_as_frases_andam(tmp_path, monkeypatch):
+    """Num computador lento a última tradução pode sair minutos depois do fim do arquivo: não pode ser cortada."""
+    from tf_traduz import session as mod
+    s, cfg, _ = _sessao(tmp_path, monkeypatch)
+    agora = [1000.0]
+    monkeypatch.setattr(mod.time, "monotonic", lambda: agora[0])
+    ocupado = [True]
+    monkeypatch.setattr(s.engine, "ocioso", lambda: not ocupado[0])
+    s.running = True
+    assert not s.arquivo_acabou()                    # o arquivo ainda está tocando
+    s._file_done()
+    for _ in range(4):                               # uma frase a cada 70 s: 280 s depois do fim, continua esperando
+        assert not s.arquivo_acabou()
+        agora[0] += 70.0
+        s.engine.stats["segs"] += 1
+        assert not s.arquivo_acabou()
+    agora[0] += 91.0                                 # um minuto e meio sem nada andar: desiste
+    assert s.arquivo_acabou()
+    s._file_done()
+    ocupado[0] = False
+    assert s.arquivo_acabou()                        # tudo tocado: acaba na hora
+    s.running = False
+
+
 def test_sessao_em_tempo_real_com_arquivo(tmp_path, monkeypatch):
     s, cfg, tr = _sessao(tmp_path, monkeypatch)
     s.prepare()

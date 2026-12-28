@@ -9,6 +9,7 @@
 - **Se o cabo estiver calado**, o cartão do ORIGINAL diz o que conferir no vMix. E se uma saída for o mesmo cabo da entrada, o programa não deixa: o som voltaria em círculo.
 - **INICIAR entra no ar na hora.** O tradutor e as vozes se preparam sozinhos enquanto você escolhe os cabos.
 - **Corrigido:** a janela de download dava erro e travava o programa.
+- **Corrigido:** o tradutor ia enchendo a memória do computador a cada frase, até 8 GB. Num evento longo isso podia travar tudo. Agora o consumo fica parado do começo ao fim, e o rodapé avisa se a memória do computador estiver acabando.
 - **Corrigido:** com o computador muito ocupado, o som das saídas podia picotar. Agora há folga, e o som passa na frente do trabalho pesado.
 - **Testar com arquivo** agora aceita vídeo (MP4, MOV, MKV), como as gravações do vMix.
 - Ajustes: opção de começar a traduzir sozinho ao abrir o programa.

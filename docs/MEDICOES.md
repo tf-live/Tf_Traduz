@@ -187,11 +187,12 @@ computador livre e depois no limite (seis tarefas pesadas em quatro núcleos):
 | 0,08 s | 90 ms | 46 ms | nenhum |
 | 0,12 s | 130 ms | 35 ms | nenhum |
 
-Desde a 0.1.5 os canais de idioma usam 0,12 s (eles já andam segundos atrás) e a saída do original e o fone, 0,08 s.
+Desde a 0.1.5 os canais de idioma usam 0,25 s (eles já andam segundos atrás) e a saída do original e o fone, 0,08 s.
 
-**O som na frente.** Só a folga não bastou com o computador no limite (três outros programas ocupando os quatro núcleos). O
-programa passou a pedir ao Windows um degrau a mais de prioridade para o som e a tela, e deixou o trabalho pesado
-(reconhecer e gerar voz) no degrau comum, para não tomar o processador do vMix:
+**O som na frente.** Só a folga não bastou com o computador no limite (três outros programas ocupando todos os núcleos). O
+programa passou a pedir ao Windows um degrau a mais de prioridade para o som e a tela. O trabalho pesado fica atrás, para não
+tomar o processador do vMix: os núcleos que reconhecem e geram voz no degrau comum, e a tradução, quando roda no
+processador, um degrau abaixo.
 
 | Com o computador no limite | Sem prioridade | Com prioridade |
 |---|---|---|
@@ -207,6 +208,33 @@ Com três dispositivos de áudio virtuais no Linux: 12 s de tom passaram inteiro
 tradução no meio, sem nenhum buraco e no mesmo volume. Do cabo A ao B: 95 a 137 ms.
 
 **Falta medir** no Windows com VAC o atraso total da passagem do original, que deve ficar perto de 0,2 s.
+
+## 28/12/2026 — memória do computador
+
+O robô reprovou o programa no Windows limpo do GitHub: a saída do original tinha buracos de até 3 segundos durante a
+conversa. Um segundo programa, que só olhava o relógio, parou junto, por até 5 segundos: não era o TF Traduz, era o
+computador inteiro. A máquina tem 8 GB, sobravam 0,2 GB, e o Windows usava o disco no lugar da memória. O maior gastador era
+o tradutor, por dois motivos:
+
+- ele guardava na memória cada pedido já traduzido, até 8 GB, sem nenhum uso para nós;
+- no processador, o modelo ficava na memória duas vezes.
+
+| Tradutor no processador, frases diferentes | Antes | Agora |
+|---|---|---|
+| Ao ligar | 5,4 GB | 3,3 GB |
+| Depois de 64 traduções | 5,8 GB, subindo 6 MB por tradução | 3,3 GB, parado |
+| Tempo por frase | 4,0 s | 4,0 s |
+
+O primeiro defeito valia também para a placa de vídeo. Um evento com três idiomas de saída faz umas 25 traduções por minuto:
+seriam uns 8 GB em uma hora.
+
+| Mesmo robô, mesma máquina de 8 GB e 2 núcleos | Antes | Agora |
+|---|---|---|
+| Menor sobra de memória | 0,2 GB | 0,8 a 1,1 GB |
+| Pior parada do programa durante a conversa | 0,8 a 3,3 s | 0,16 s |
+| Saída do original: trechos de 0,2 s intactos | 18 a 33 de 47 | 40 de 43 a 45 de 47 |
+
+O resto do programa (reconhecimento, vozes e tela) usa uns 2 GB.
 
 ## Falta medir
 

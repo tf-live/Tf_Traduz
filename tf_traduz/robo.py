@@ -227,7 +227,7 @@ class Robo(QObject):
         yield from self._ajustes()
         yield 3.0
         self.foto("2-no-ar")
-        yield self.ate(lambda: not s.running, dur + 180, "a conversa não terminou")
+        yield self.ate(lambda: not s.running, dur + 420, "a conversa não terminou")
         canais = {c.lang: s.engine.channel(c.id) for c in w.cfg.channels}
         pt_, en_ = canais["pt"], canais["en"]
         semtr = pt_.n_fallback + pt_.n_timeout + en_.n_fallback + en_.n_timeout
