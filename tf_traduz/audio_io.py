@@ -24,7 +24,7 @@ log = logging.getLogger("tf_traduz.audio")
 # Folga dos dispositivos, em segundos. O padrão do Windows dá 22 ms e, com o computador ocupado, o programa chega a
 # demorar 54 ms para entregar um bloco: o som picotava (medido no Windows; ver docs/MEDICOES.md).
 LATENCIA_ENTRADA = 0.12          # na entrada a folga não atrasa nada: o som é entregue assim que chega
-LATENCIA_SAIDA = 0.12            # canais de idioma: já andam segundos atrás, 0,1 s não faz diferença
+LATENCIA_SAIDA = 0.25            # canais de idioma: já andam segundos atrás, 0,2 s não faz diferença
 LATENCIA_RAMAL = 0.08            # Original roteado e fone: menos, para o som não descolar da imagem
 _sd = None
 _ABERTOS: set = set()       # fluxos em uso: se o Python descartasse um deles, a placa de som chamaria um endereço que já não existe

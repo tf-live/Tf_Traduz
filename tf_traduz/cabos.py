@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import platform
+import subprocess
 import sys
 import time
 from dataclasses import dataclass
@@ -218,8 +219,9 @@ class _Toca:
 class _Grava:
     """Grava um dispositivo, por fora do programa (faz o papel de quem escuta o canal: vMix, Zoom...)."""
 
-    def __init__(self, dev: audio_io.Dev, estereo: bool = False):
+    def __init__(self, dev: audio_io.Dev, estereo: bool = False, folga_s: float = 0.2):
         self.dev = dev
+        self.folga_s = folga_s
         self.estereo = estereo                    # guarda os dois lados separados: (amostras, 2)
         self.blocos: list[np.ndarray] = []
         self.t0: Optional[float] = None
@@ -235,7 +237,7 @@ class _Grava:
         self.blocos.append(x.copy() if self.estereo else x.mean(axis=1))
 
     def start(self) -> None:
-        self.stream = audio_io.sd().InputStream(device=self.dev.index, samplerate=self.dev.sr,
+        self.stream = audio_io.sd().InputStream(device=self.dev.index, samplerate=self.dev.sr, latency=self.folga_s,
                                                 channels=_nch(self.dev.n_in), dtype="float32", callback=self._cb)
         self.stream.start()
 
@@ -256,6 +258,52 @@ class _Grava:
         vazio = np.zeros((0, 2) if self.estereo else 0, np.float32)
         x = np.concatenate(self.blocos) if self.blocos else vazio
         return resample(x.astype(np.float32), self.dev.sr, SR)
+
+
+class GravaFora:
+    """Grava o cabo em outro processo: assim a prova mede o que saiu de verdade, e não um engasgo do próprio gravador."""
+
+    def __init__(self, spec: str, arq: Path):
+        self.arq = Path(arq)
+        self.sinal = self.arq.with_suffix(".parar")
+        self.pronto_ = self.arq.with_suffix(".pronto")
+        for f in (self.arq, self.sinal, self.pronto_):
+            f.unlink(missing_ok=True)
+        eu = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-m", "tf_traduz"]
+        kw = {"creationflags": 0x08000000} if sys.platform == "win32" else {}
+        self.proc = subprocess.Popen(eu + ["--gravar-cabo", spec, "--saida", str(self.arq)], stdin=subprocess.DEVNULL,
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kw)
+
+    def pronto(self) -> bool:
+        return self.pronto_.exists()
+
+    def stop(self) -> np.ndarray:
+        self.sinal.write_text("x")
+        try:
+            self.proc.wait(20)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
+        for f in (self.sinal, self.pronto_):
+            f.unlink(missing_ok=True)
+        y = np.load(self.arq) if self.arq.exists() else np.zeros(0, np.float32)
+        self.arq.unlink(missing_ok=True)
+        return y
+
+
+def gravar_cabo(spec: str, arq: Path, maximo_s: float = 900.0) -> int:
+    """O outro lado de GravaFora: grava até aparecer o arquivo .parar."""
+    som_na_frente()
+    arq = Path(arq)
+    g = _Grava(cabo(spec).grava, folga_s=0.3)
+    g.start()
+    fim = time.monotonic() + maximo_s
+    while time.monotonic() < fim and not arq.with_suffix(".parar").exists():
+        if g.gravado_s() > 0.3 and not arq.with_suffix(".pronto").exists():
+            arq.with_suffix(".pronto").write_text("x")
+        time.sleep(0.05)
+    with open(arq, "wb") as f:
+        np.save(f, g.stop())
+    return 0
 
 
 # ---------------------------------------------------------------------- as passadas

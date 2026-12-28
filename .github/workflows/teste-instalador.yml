@@ -29,14 +29,14 @@ jobs:
           path: ~\tf-modelos
           key: modelos-windows-completo-${{ hashFiles('tf_traduz/models.py') }}
       - uses: LABSN/sound-ci-helpers@19599c3a177e6420c061a473b5aa63d1bc73c925
-      - name: Robô pelo código
+      - name: Prova de som e robô, três vezes, pelo código
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force $env:TF_TRADUZ_HOME | Out-Null
           cmd /c mklink /J "$env:TF_TRADUZ_HOME\modelos" "$env:USERPROFILE\tf-modelos"
           Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors | Out-Host
-          foreach ($v in "B", "C", "D", "E", "A") {
-            $env:TF_PRIO = $v
+          python -m tf_traduz --cabos --cabo-a "VB-Audio Virtual Cable" --saida saida-cabos 2> erros-cabos.txt | Out-Host
+          foreach ($v in "1", "2", "3") {
             python -m tf_traduz --robo saida-$v --robo-completo --cabo-a "VB-Audio Virtual Cable" 2> erros-$v.txt
             Write-Host "== $v codigo $LASTEXITCODE"
             Get-Content saida-$v\relatorio-robo.md -Encoding utf8 | Select-Object -Last 14 | Out-Host
@@ -47,10 +47,12 @@ jobs:
         if: always()
         shell: bash
         run: |
-          for v in A B C D E; do
-            { grep "saída do ORIGINAL\|cada canal\|tempos nesta\|INICIAR: entrou\|RESULTADO" saida-$v/relatorio-robo.md | sort -u; echo; grep "ficou parado" saida-$v/logs/tf-traduz.log | cut -c12-420; } > resumo.txt
-            echo "::notice title=$v::$(awk '{gsub(/\r/,""); gsub(/%/,"%25"); printf "%s%%0A", $0}' resumo.txt | head -c 30000)"
+          for v in 1 2 3; do
+            { grep "saída do ORIGINAL\|cada canal\|OUVIR\|chinês\|tempos nesta\|INICIAR: entrou\|RESULTADO" saida-$v/relatorio-robo.md | sort -u; echo; grep "ficou parado" saida-$v/logs/tf-traduz.log | cut -c12-420; } > resumo.txt
+            echo "::notice title=robo $v::$(awk '{gsub(/\r/,""); gsub(/%/,"%25"); printf "%s%%0A", $0}' resumo.txt | head -c 30000)"
           done
+          grep "✓\|✗\|RESULTADO" saida-cabos/*.md > resumo.txt || true
+          echo "::notice title=cabos::$(awk '{gsub(/\r/,""); gsub(/%/,"%25"); printf "%s%%0A", $0}' resumo.txt | head -c 30000)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

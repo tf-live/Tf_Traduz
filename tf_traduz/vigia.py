@@ -1,6 +1,6 @@
 """Vigia de travadas: anota no registro quando o programa inteiro ficou parado tempo bastante para o som sofrer.
 
-Uma tarefa acorda a cada 10 ms. Se ela mesma demorou para acordar, ninguém no programa andou, nem o som. No registro fica
+Uma tarefa acorda a cada 20 ms. Se ela mesma demorou para acordar, ninguém no programa andou, nem o som. No registro fica
 quanto durou e o que cada tarefa estava fazendo, que é o que aponta o culpado."""
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ log = logging.getLogger("tf_traduz.vigia")
 
 
 class Vigia(threading.Thread):
-    def __init__(self, limite_s: float = 0.10, passo_s: float = 0.01, max_por_min: int = 6):
+    def __init__(self, limite_s: float = 0.10, passo_s: float = 0.02, max_por_min: int = 6):
         super().__init__(name="vigia", daemon=True)
         self.limite_s, self.passo_s, self.max_por_min = limite_s, passo_s, max_por_min
         self.travas: list[tuple[float, float]] = []       # (quando, quanto durou)

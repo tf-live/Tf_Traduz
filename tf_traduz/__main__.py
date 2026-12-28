@@ -33,6 +33,7 @@ def main(argv=None) -> int:
     p.add_argument("--cabo-a", default="", help="cabo do Original: nome, ou 'nome para tocar|nome para gravar'")
     p.add_argument("--cabo-b", default="", help="cabo do Português (opcional; com B e C a prova usa os três)")
     p.add_argument("--cabo-c", default="", help="cabo do Inglês (opcional)")
+    p.add_argument("--gravar-cabo", default="", help=argparse.SUPPRESS)      # usado pelas provas: grava em outro processo
     p.add_argument("--cabos-modo", default="logica", choices=["logica", "real"])
     a = p.parse_args(argv)
 
@@ -40,6 +41,9 @@ def main(argv=None) -> int:
         from . import __version__
         print(__version__)
         return 0
+    if a.gravar_cabo:
+        from .cabos import gravar_cabo
+        return gravar_cabo(a.gravar_cabo, a.saida)
     if (a.dispositivos or a.baixar or a.selftest or a.e2e or a.arquivo or a.cabos) and not a.robo:
         from . import selftest
         return selftest.run(a)
