@@ -25,7 +25,7 @@ from .channel import ChannelOut, Item
 from .dsp import SR, SR_ANA, StreamResampler, finish_tts, speech_level
 from .langs import LANGS, ORDEM, voz_padrao
 from .mt import concorda_genero
-from .prioridade import esta_tarefa_e_pesada, trabalho_pesado
+from .prioridade import trabalho_pesado
 from .ring import Ring
 from .segmenter import SegCfg, Segmenter
 
@@ -250,7 +250,7 @@ class Engine:
         self._last_end16 = None
         self._incerto_desde = None
         self.running = True
-        self._pool = ThreadPoolExecutor(max_workers=3, thread_name_prefix="traduz", initializer=esta_tarefa_e_pesada)
+        self._pool = ThreadPoolExecutor(max_workers=3, thread_name_prefix="traduz")
         self._stt_thread = threading.Thread(target=self._stt_loop, name="stt", daemon=True)
         self._stt_thread.start()
         self._pump_thread = threading.Thread(target=self._pump_loop, name="pump", daemon=True)
@@ -401,7 +401,6 @@ class Engine:
         return True
 
     def _stt_loop(self) -> None:
-        esta_tarefa_e_pesada()
         while True:
             prio, _, kind, seg = self._q.get()
             if kind == "stop":

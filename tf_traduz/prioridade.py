@@ -2,8 +2,11 @@
 
 Com o computador no limite, o Windows divide o processador por igual e o programa pode demorar 50 ms ou mais para entregar
 um bloco de som: a saída picota. Aqui o programa pede um degrau a mais de prioridade para o som e a tela, e devolve o
-trabalho pesado (reconhecer, gerar voz) ao degrau comum, para não tomar o processador do vMix. A tradução roda num
-processo à parte, que já nasce com a prioridade comum."""
+trabalho pesado (os núcleos que reconhecem e geram voz) ao degrau comum, para não tomar o processador do vMix. A tradução
+roda num processo à parte: na placa de vídeo, com a prioridade comum; no processador, um degrau abaixo.
+
+As tarefas do próprio Python não podem ser rebaixadas: só uma anda por vez, e se justo ela ficar esperando o processador,
+todas as outras param junto, inclusive o som (medido: paradas de até 3 segundos)."""
 from __future__ import annotations
 
 import contextlib
@@ -24,7 +27,6 @@ def _k32():
     k.GetCurrentProcess.restype = wintypes.HANDLE
     k.SetPriorityClass.argtypes = [wintypes.HANDLE, wintypes.DWORD]
     k.GetPriorityClass.argtypes = [wintypes.HANDLE]
-    k.GetCurrentThread.restype = wintypes.HANDLE
     k.SetThreadPriority.argtypes = [wintypes.HANDLE, ctypes.c_int]
     k.OpenThread.restype = wintypes.HANDLE
     k.OpenThread.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
@@ -47,16 +49,6 @@ def som_na_frente() -> bool:
     except Exception:  # noqa: BLE001
         log.debug("não mudei a prioridade", exc_info=True)
         return False
-
-
-def esta_tarefa_e_pesada() -> None:
-    """A tarefa que chama isto passa a disputar o processador como um programa comum."""
-    if sys.platform == "win32":
-        try:
-            k = _k32()
-            k.SetThreadPriority(k.GetCurrentThread(), MAIS_BAIXA)
-        except Exception:  # noqa: BLE001
-            log.debug("não baixei a prioridade", exc_info=True)
 
 
 def _tarefas() -> set[int]:

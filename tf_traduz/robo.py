@@ -357,14 +357,13 @@ class Robo(QObject):
 
     def _roteia_o_original(self):
         """Escolhe o cabo na saída do ORIGINAL e começa a gravar o que chega do outro lado."""
-        from .cabos import _Grava, cabo
+        from .cabos import GravaFora, cabo
         c = cabo(self.cabo)
         o = self.w.original
         o.out_dev.setCurrentIndex(o.out_dev.findData(c.toca.label))
         yield self.ate(lambda: self.w.session.rota.ativo(), 5, "a saída do Original não abriu")
-        g = _Grava(c.grava)
-        g.start()
-        yield self.ate(lambda: g.gravado_s() > 0.3, 10, "o gravador da prova não começou")
+        g = GravaFora(self.cabo, self.out / "cabo.npy")
+        yield self.ate(g.pronto, 30, "o gravador da prova não começou")
         return g
 
     def _confere_a_rota(self, y: np.ndarray, x: np.ndarray) -> None:
@@ -396,14 +395,13 @@ class Robo(QObject):
                    f"{len(notas) - ruins} de {len(notas)} trechos de 0,2 s intactos; faltas de som: {faltas})")
 
     def _ouve_no_cabo(self, card):
-        from .cabos import _Grava, cabo
+        from .cabos import GravaFora, cabo
         c = cabo(self.cabo)
         w = self.w
         w.fone_dev.setCurrentIndex(w.fone_dev.findData(c.toca.label))
         card.b_ouvir.click()
-        g = _Grava(c.grava)
-        g.start()
-        yield self.ate(lambda: g.gravado_s() > 0.3, 10, "o gravador da prova não começou")
+        g = GravaFora(self.cabo, self.out / "cabo.npy")
+        yield self.ate(g.pronto, 30, "o gravador da prova não começou")
         return g
 
     def _confere_o_fone(self, card, y: np.ndarray) -> None:
