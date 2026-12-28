@@ -10,6 +10,7 @@ from typing import Callable, Optional
 
 from . import audio_io, models
 from .config import AppConfig
+from .dsp import from_db
 from .engine import Engine
 from .langs import LANGS
 from .mt import MODEL_FILE, LlamaTranslator, find_server, list_gpu_devices, placa_principal
@@ -34,7 +35,10 @@ class Session:
         self.mt_note = ""
         self._lock = threading.RLock()
         self.file_done = False
-        self.monitor = audio_io.Monitor()            # escuta a entrada com o programa parado
+        self.entrada = audio_io.Entrada()            # o Original: aberto desde que o programa abre
+        self.rota = audio_io.Ramal()                 # saída do Original (para rotear)
+        self.fone = audio_io.Ramal()                 # ouvir um canal só no PC
+        self.ouvindo = ""                            # "" | "original" | id do canal
         self._arquivo: Optional[tuple] = None        # (caminho, data, áudio) já lido, para não travar a tela
         self._tr_subindo = None                      # tradutor em teste, para poder desistir no meio
         self._tr_pref = cfg.mt_pref                  # com que ajuste o tradutor atual foi ligado
@@ -163,7 +167,6 @@ class Session:
                 return
             if self.engine is None:
                 raise RuntimeError("Sessão não preparada")
-            self.monitor.fecha()                     # a escuta de parado dá lugar à entrada de verdade
             eng = self.engine
             ecfg = self.cfg.engine_cfg()
             eng.cfg.delay_s, eng.cfg.extra_langs, eng.cfg.match_level = ecfg.delay_s, ecfg.extra_langs, ecfg.match_level
@@ -176,21 +179,29 @@ class Session:
             try:
                 if self.cfg.input_file:
                     x = self._le_arquivo()
-                    self.inp = audio_io.FileSource(x, eng.push, on_done=self._file_done)
+                    self.entrada.fecha()             # o arquivo entra no lugar do cabo
+                    self.inp = audio_io.FileSource(x, self.entrada.recebe, on_done=self._file_done)
+                    self.entrada.inscreve("motor", self._para_o_motor)
                     self.inp.start()
                 else:
-                    dev = audio_io.find(self.cfg.input_device, "input")
-                    if dev is None:
-                        raise RuntimeError("Escolha a entrada do Original" if not self.cfg.input_device
-                                           else f"Entrada não encontrada: {self.cfg.input_device}")
-                    self.inp = audio_io.InputStream(dev, self.cfg.input_ch, eng.push)
-                    self.inp.start()
+                    if not self.cfg.input_device:
+                        raise RuntimeError("Escolha a entrada do Original")
+                    # já estava aberta: INICIAR só liga o motor nela, sem interromper o que está sendo roteado
+                    self.entrada.ajusta(self.cfg.input_device, self.cfg.input_ch, precisa=True)
+                    if not self.entrada.ativo():
+                        raise RuntimeError(f"{self.entrada.erro or 'A entrada não abriu'}: {self.cfg.input_device}")
+                    self.entrada.inscreve("motor", self._para_o_motor)
             except Exception as e:  # noqa: BLE001
                 self.in_err = str(e)
+                self.entrada.tira("motor")
                 self._stop_outputs()
                 eng.stop()
                 raise
             self.running = True
+            self._liga_fone()
+
+    def _para_o_motor(self, mono, lr) -> None:
+        self.engine.push(mono)
 
     def _file_done(self) -> None:
         self._file_t = time.monotonic()
@@ -204,6 +215,7 @@ class Session:
 
     def stop(self) -> None:
         with self._lock:
+            self.entrada.tira("motor")
             if self.inp is not None:
                 try:
                     self.inp.stop()
@@ -215,8 +227,14 @@ class Session:
                 self.engine.stop()
             self.running = False
 
+    def solta_audio(self) -> None:
+        """Fecha tudo o que esta sessão mantém aberto fora do INICIAR."""
+        self.entrada.fecha()
+        self.rota.fecha()
+        self.fone.fecha()
+
     def shutdown(self) -> None:
-        self.monitor.fecha()
+        self.solta_audio()
         self.stop()
         if self.translator is not None and self._own_translator:
             try:
@@ -257,6 +275,8 @@ class Session:
                 dev = audio_io.find(c.device, "output")
                 if dev is None:
                     self.out_err[c.id] = "Saída não encontrada"
+                elif not self.cfg.input_file and audio_io.mesmo_cabo(self.entrada.dev, dev):
+                    self.out_err[c.id] = audio_io.CIRCULO
                 else:
                     try:
                         out = audio_io.OutputStream(dev, c.out_ch, ch.render)
@@ -282,15 +302,48 @@ class Session:
             self.engine.set_channels(self.cfg.channels)
             if self.running:
                 self._sync_outputs()
+            self._liga_fone()
         finally:
             self._lock.release()
 
-    # ------------------------------------------------------------------ escuta com o programa parado
+    # ------------------------------------------------------------------ o que funciona com ou sem INICIAR
     def escuta(self) -> None:
-        """Mantém a entrada escolhida aberta enquanto o programa está parado. A tela chama de tempos em tempos."""
-        if self.running:
-            return
-        self.monitor.ajusta("" if self.cfg.input_file else self.cfg.input_device, self.cfg.input_ch)
+        """Mantém abertas a entrada, a saída do Original e a do "ouvir no PC". A tela chama ao mudar algo e a cada
+        segundo: o que caiu (cabo que sumiu, formato trocado no Windows) volta sozinho."""
+        c = self.cfg
+        if not (self.running and c.input_file):
+            self.entrada.ajusta("" if c.input_file else c.input_device, c.input_ch,
+                                precisa=self.running or bool(c.orig_device) or self.ouvindo == "original")
+        dev_in = None if c.input_file else self.entrada.dev
+        self.rota.ganho, self.rota.mudo = from_db(c.orig_db), c.orig_mudo
+        if c.orig_device:
+            self.entrada.inscreve("rota", self.rota.entra)
+            self.rota.ajusta(audio_io.find(c.orig_device, "output"), c.orig_ch, dev_in, c.orig_device)
+        else:
+            self.entrada.tira("rota")
+            self.rota.ajusta(None, "")
+        self.fone.ganho = from_db(c.fone_db)
+        if self.ouvindo:
+            dev = audio_io.find(c.fone_device, "output") if c.fone_device else audio_io.saida_padrao()
+            self.fone.ajusta(dev, "LR", dev_in, c.fone_device or "saída padrão do Windows")
+        else:
+            self.fone.ajusta(None, "")
+
+    def ouve(self, fonte: str) -> None:
+        """Escolhe o que se ouve só no PC: "original", o id de um canal ou "" para nada."""
+        self.ouvindo = fonte
+        self.fone.ponte.zera()
+        self._liga_fone()
+        self.escuta()
+
+    def _liga_fone(self) -> None:
+        """Liga o fone no canal escolhido (de novo a cada partida: trocar o idioma cria um canal novo no motor)."""
+        if self.ouvindo == "original":
+            self.entrada.inscreve("fone", self.fone.entra)
+        else:
+            self.entrada.tira("fone")
+        for ch in self.engine.channels if self.engine is not None else ():
+            ch.escuta = self.fone.entra if ch.cid == self.ouvindo else None
 
     # ------------------------------------------------------------------ tela
     def snapshot(self) -> dict:
@@ -300,35 +353,24 @@ class Session:
                                                        "text_lang": None, "channels": [], "stats": {}, "errors": [],
                                                        "candidates": []}
         snap["running"] = self.running
-        snap["in_err"] = self.in_err
-        if not self.running:
-            snap["in_level"] = self.monitor.nivel()
-            snap["in_err"] = self.monitor.erro or self.in_err
-        snap["silencio_s"] = self._silencio_s(snap)
+        snap["in_level"] = self.entrada.nivel()
+        snap["in_err"] = self.entrada.erro or self.in_err
+        snap["silencio_s"] = 0.0 if self.cfg.input_file else self.entrada.silencio_s()
+        snap["rota_err"] = self.rota.erro
+        snap["rota_nivel"] = self.rota.nivel if self.rota.ativo() else 0.0
+        snap["ouvindo"] = self.ouvindo
+        snap["fone_err"] = self.fone.erro
         snap["out_err"] = dict(self.out_err)
         snap["mt_backend"] = getattr(self.translator, "backend", "") if self.translator is not None else ""
         snap["mt_gpu"] = getattr(self.translator, "gpu_name", "") if self.translator is not None else ""
         snap["mt_note"] = self.mt_note
         snap["file_done"] = self.arquivo_acabou()
-        if self.inp is not None and hasattr(self.inp, "overflows"):
-            snap["in_overflows"] = self.inp.overflows
         if self.running:
             # dispositivo que some no meio do uso (cabo USB solto, cabo virtual removido)
-            if self.inp is not None and not self.cfg.input_file and not self.inp.active():
+            if not self.cfg.input_file and not self.entrada.ativo():
                 snap["in_err"] = "A entrada parou. O dispositivo foi desconectado?"
             for cid, o in self.outs.items():
                 if not o.active() and cid not in snap["out_err"]:
                     snap["out_err"][cid] = "A saída parou. O dispositivo foi desconectado?"
         return snap
 
-    def _silencio_s(self, snap: dict) -> float:
-        """Há quanto tempo a entrada está aberta e só entrega silêncio absoluto (parado ou no ar)."""
-        if not self.running:
-            self._som_t = None
-            return self.monitor.silencio_s()
-        if self.cfg.input_file:
-            return 0.0
-        agora = time.monotonic()
-        if getattr(self, "_som_t", None) is None or snap.get("in_level", 0.0) > 1e-5:
-            self._som_t = agora
-        return agora - self._som_t

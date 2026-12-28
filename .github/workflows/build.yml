@@ -80,7 +80,7 @@ jobs:
         run: |
           export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg"
           export PULSE_SERVER="unix:$XDG_RUNTIME_DIR/pulse/native"
-          mkdir -p "$TF_TRADUZ_HOME" && ln -sfn ~/tf-modelos "$TF_TRADUZ_HOME/modelos"
+          # a pasta de modelos daqui está vazia de propósito: o robô também clica em "Baixar agora" (o defeito da 0.1.4)
           python -m tf_traduz --robo ci-out/robo --tradutor cpu --cabo-a CaboOriginal > ci-out/robo.txt 2>&1 || r=$?
           cat ci-out/robo/relatorio-robo.md || tail -50 ci-out/robo.txt
           exit ${r:-0}

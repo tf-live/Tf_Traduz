@@ -21,7 +21,7 @@ import threading
 import time
 from collections import deque
 from dataclasses import dataclass
-from typing import Optional
+from typing import Callable, Optional
 
 import numpy as np
 
@@ -80,6 +80,8 @@ class ChannelOut:
         self._bed_g = 0.0               # volume do bafinho neste instante (anda até bed_gain aos poucos)
         self._bed_ref = 0.0             # tamanho da mudança em curso: qualquer uma leva no máximo 0,15 s
         self._g: Optional[float] = None  # volume do canal neste instante (idem, para não estalar)
+        self._m: Optional[float] = None  # e o mudo (1 = aberto, 0 = calado)
+        self.escuta: Optional[Callable[[np.ndarray], None]] = None   # "ouvir no PC": recebe o canal antes do MUDO
         self._mapa: deque[list] = deque(maxlen=MAPA)   # [trecho, início, fim, este canal toca o original dele?]
         # para a tela
         self.level = 0.0
@@ -183,7 +185,7 @@ class ChannelOut:
             self._bypass_pos = None
             self._bed_pos = None
             self._bed_g = 0.0
-            self._g = None
+            self._g = self._m = None
             self._mapa.clear()
 
     def backlog_s(self) -> float:
@@ -382,23 +384,33 @@ class ChannelOut:
         self._gap_left = falta
         return True
 
-    def _finish(self, out: np.ndarray) -> np.ndarray:
-        alvo = 0.0 if self.mute else self.gain
-        antes = alvo if self._g is None else self._g
-        self._g = alvo
-        if antes == 0.0 and alvo == 0.0:
-            self.level = 0.0
-            return np.zeros(len(out), dtype=np.float32)
-        if antes != alvo:                   # mexeu no volume ou no mudo: anda até o novo valor em 10 ms
+    @staticmethod
+    def _anda(out: np.ndarray, antes: float, alvo: float) -> np.ndarray:
+        """Aplica um volume. Se ele mudou, anda até o novo valor em 10 ms, para não estalar."""
+        if antes != alvo:
             env = np.full(len(out), alvo, dtype=np.float32)
             m = min(len(out), FADE_VOLUME)
             env[:m] = np.linspace(antes, alvo, m, endpoint=False, dtype=np.float32)
-            out = out * env
-        elif alvo != 1.0:
-            out = out * np.float32(alvo)
-        out = soft_limit(out)
+            return out * env
+        return out if alvo == 1.0 else out * np.float32(alvo)
+
+    def _finish(self, out: np.ndarray) -> np.ndarray:
+        g, m = self.gain, 0.0 if self.mute else 1.0
+        g0, m0 = g if self._g is None else self._g, m if self._m is None else self._m
+        self._g, self._m = g, m
+        escuta = self.escuta
+        if escuta is None and m0 == 0.0 and m == 0.0:
+            self.level = 0.0
+            return np.zeros(len(out), dtype=np.float32)
+        out = soft_limit(self._anda(out, g0, g)).astype(np.float32, copy=False)
+        if escuta is not None:              # o PC ouve o canal como ele é, mesmo calado para quem está do outro lado
+            try:
+                escuta(out)
+            except Exception:  # noqa: BLE001  (ouvir no PC nunca pode derrubar a saída que está no ar)
+                self.escuta = None
+        out = self._anda(out, m0, m)
         self.level = float(np.max(np.abs(out))) if len(out) else 0.0
-        return out.astype(np.float32, copy=False)
+        return out
 
     # ------------------------------------------------------------------ ajustes
     def set_volume_db(self, v: float) -> None:

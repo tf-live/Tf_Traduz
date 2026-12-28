@@ -8,8 +8,8 @@ import time
 import numpy as np
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QCloseEvent
-from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton,
-                               QScrollArea, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QComboBox, QDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton,
+                               QScrollArea, QSlider, QVBoxLayout, QWidget)
 
 from .. import __version__, audio_io, config
 from ..config import AppConfig
@@ -18,7 +18,7 @@ from ..erros import texto_erro
 from ..langs import LANGS
 from ..paths import logs_dir
 from ..session import Session
-from .cards import AddCard, ChannelCard, OriginalCard
+from .cards import AddCard, ChannelCard, OriginalCard, _combo_devices
 from .dialogs import ChannelDialog, DownloadDialog, SettingsDialog, abrir_pasta
 
 log = logging.getLogger("tf_traduz.ui")
@@ -55,7 +55,9 @@ class MainWindow(QMainWindow):
         self._last_tick = time.time()
         self._out_devs: list = []
         self.setWindowTitle(f"TF Traduz {__version__}")
-        self.resize(int(cfg.window.get("w", 1180)), int(cfg.window.get("h", 640)))
+        tela = self.screen().availableGeometry() if self.screen() is not None else None
+        h = max(int(cfg.window.get("h", 0)), 720)          # altura em que os cartões cabem inteiros
+        self.resize(int(cfg.window.get("w", 1180)), min(h, tela.height() - 40) if tela is not None else h)
 
         central = QWidget()
         root = QVBoxLayout(central)
@@ -72,10 +74,25 @@ class MainWindow(QMainWindow):
         t2.setObjectName("titleAccent")
         tl.addWidget(t1)
         tl.addWidget(t2)
-        sub = QLabel("dublagem ao vivo, offline")
-        sub.setObjectName("muted")
-        tl.addSpacing(10)
-        tl.addWidget(sub)
+        # onde se ouve no PC: vale para o botão OUVIR de qualquer cartão
+        tl.addSpacing(16)
+        f = QLabel("🎧 Ouvir no PC em")
+        f.setObjectName("muted")
+        tl.addWidget(f)
+        self.fone_dev = QComboBox()
+        self.fone_dev.setMinimumWidth(150)
+        self.fone_dev.setMaximumWidth(300)
+        self.fone_dev.setToolTip("O fone ou a caixa onde VOCÊ ouve o canal do botão OUVIR.\n"
+                                 "É só para o PC: não interfere no que sai para os cabos.")
+        self.fone_dev.currentIndexChanged.connect(self._fone_mudou)
+        tl.addWidget(self.fone_dev, 4)
+        self.fone_vol = QSlider(Qt.Horizontal)
+        self.fone_vol.setRange(-40, 6)
+        self.fone_vol.setValue(int(round(cfg.fone_db)))
+        self.fone_vol.setFixedWidth(80)
+        self.fone_vol.setToolTip("Volume do que você ouve no PC")
+        self.fone_vol.valueChanged.connect(self._fone_mudou)
+        tl.addWidget(self.fone_vol)
         tl.addStretch(1)
         self.status = QLabel("Parado")
         self.status.setObjectName("muted")
@@ -110,6 +127,8 @@ class MainWindow(QMainWindow):
 
         self.original = OriginalCard(cfg)
         self.original.changed.connect(self._entrada_mudou)
+        self.original.rota.connect(self._entrada_mudou)
+        self.original.ouvir.connect(self._ouvir)
         self.add_card = AddCard()
         self.add_card.clicked.connect(self._add_channel)
         self._rebuild()
@@ -152,16 +171,47 @@ class MainWindow(QMainWindow):
             card.changed.connect(self._channel_changed)
             card.edit.connect(self._edit_channel)
             card.remove.connect(self._remove_channel)
+            card.ouvir.connect(self._ouvir)
             card.reload_devices(self._out_devs)
             self.cards[c.id] = card
             self.row.addWidget(card)
         self.row.addWidget(self.add_card)
         self.row.addStretch(1)
+        if self.session.ouvindo not in ("", "original", *self.cards):      # o canal que se ouvia foi removido
+            self.session.ouve("")
+        self._mostra_ouvindo()
+
+    # ------------------------------------------------------------------ ouvir no PC
+    def _ouvir(self, quem: str, ligado: bool) -> None:
+        """Um canal por vez: ligar outro desliga o anterior; clicar de novo no mesmo desliga tudo."""
+        self.session.ouve(quem if ligado else "" if quem == self.session.ouvindo else self.session.ouvindo)
+        self._mostra_ouvindo()
+        if not ligado:
+            return
+        if self.session.fone.erro:
+            self.sb_msg.setText(f"Ouvir no PC: {self.session.fone.erro}")
+        elif quem != "original" and not self.session.running:
+            self.sb_msg.setText("Os idiomas só têm som depois do INICIAR.")
+
+    def _mostra_ouvindo(self) -> None:
+        for quem, b in (("original", self.original.b_ouvir), *((cid, c.b_ouvir) for cid, c in self.cards.items())):
+            b.blockSignals(True)
+            b.setChecked(quem == self.session.ouvindo)
+            b.blockSignals(False)
+
+    def _fone_mudou(self) -> None:
+        self.cfg.fone_device = self.fone_dev.currentData() or ""
+        self.cfg.fone_db = float(self.fone_vol.value())
+        self._save()
+        self.session.escuta()
 
     def _refresh_devices(self) -> None:
         self._in_devs = audio_io.list_devices("input")
         self._out_devs = audio_io.list_devices("output")
-        self.original.reload_devices(self._in_devs)
+        padrao = audio_io.saida_padrao()
+        _combo_devices(self.fone_dev, self._out_devs, self.cfg.fone_device,
+                       f"Padrão: {padrao.name}" if padrao is not None else "Padrão do Windows")
+        self.original.reload_devices(self._in_devs, self._out_devs)
         for card in self.cards.values():
             card.reload_devices(self._out_devs)
 
@@ -169,7 +219,10 @@ class MainWindow(QMainWindow):
         if self.session.running:
             QMessageBox.information(self, "Dispositivos", "Pare o programa antes de procurar dispositivos de novo.")
             return
-        self.session.monitor.fecha()          # nada pode estar aberto enquanto os dispositivos são relidos
+        if self.session.rota.ativo() and QMessageBox.question(
+                self, "Dispositivos", "A saída do Original vai ficar muda por um instante. Continuar?") != QMessageBox.Yes:
+            return
+        self.session.solta_audio()            # nada pode estar aberto enquanto os dispositivos são relidos
         audio_io.refresh()
         self._refresh_devices()
         self.session.escuta()
@@ -397,8 +450,8 @@ class MainWindow(QMainWindow):
         dt = min(0.5, now - self._last_tick)
         self._last_tick = now
         self._n_tick += 1
-        if self._n_tick % 20 == 0 and not self.session.running:
-            self.session.escuta()             # reabre sozinho se o cabo sumiu e voltou
+        if self._n_tick % 20 == 0:
+            self.session.escuta()             # reabre sozinho se um cabo sumiu e voltou
         try:
             snap = self.session.snapshot()
         except Exception:  # noqa: BLE001
@@ -406,9 +459,12 @@ class MainWindow(QMainWindow):
             return
         por_id = {c["id"]: c for c in snap.get("channels", [])}
         if not snap.get("running") and not self._busy:
-            self.status.setText("Escutando · INICIAR liga a tradução" if self.session.monitor.ativo() else
-                                "Escolha a entrada do Original" if not (self.cfg.input_device or self.cfg.input_file)
-                                else "Parado")
+            self.status.setText("Escutando" if self.session.entrada.ativo() else
+                                "Escolha a entrada" if not (self.cfg.input_device or self.cfg.input_file) else "Parado")
+        fe = snap.get("fone_err", "") if snap.get("ouvindo") else ""
+        if fe != getattr(self, "_fone_err", ""):
+            self._fone_err = fe
+            self.sb_msg.setText(f"Ouvir no PC: {fe}" if fe else "")
         self.original.tick(snap, dt)
         for cid, card in self.cards.items():
             card.tick(snap, por_id.get(cid), dt)
@@ -442,7 +498,7 @@ class MainWindow(QMainWindow):
             # estiver subindo, e quem abriu a tela (app.py) encerra o processo em seguida
             log.info("fechado durante o preparo")
             self.preparo_abandonado = True
-            self.session.monitor.fecha()
+            self.session.solta_audio()
             self.session.desiste()
             ev.accept()
             return

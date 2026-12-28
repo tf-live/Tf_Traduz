@@ -188,7 +188,7 @@ class _Toca:
 
     def __init__(self, dev: audio_io.Dev, x48: np.ndarray):
         self.dev = dev
-        self.x = resample(x48, SR, dev.sr)
+        self.x = resample(x48, SR, dev.sr)        # mono ou estéreo
         self.pos = 0
         self.t0: Optional[float] = None
         self.stream = None
@@ -199,7 +199,7 @@ class _Toca:
         b = self.x[self.pos:self.pos + frames]
         out.fill(0.0)
         for c in range(min(2, out.shape[1])):
-            out[:len(b), c] = b
+            out[:len(b), c] = b if b.ndim == 1 else b[:, c]
         self.pos += frames
 
     def start(self) -> None:
@@ -217,16 +217,21 @@ class _Toca:
 class _Grava:
     """Grava um dispositivo, por fora do programa (faz o papel de quem escuta o canal: vMix, Zoom...)."""
 
-    def __init__(self, dev: audio_io.Dev):
+    def __init__(self, dev: audio_io.Dev, estereo: bool = False):
         self.dev = dev
+        self.estereo = estereo                    # guarda os dois lados separados: (amostras, 2)
         self.blocos: list[np.ndarray] = []
         self.t0: Optional[float] = None
         self.stream = None
+        self.perdas = 0                           # vezes em que o próprio gravador da prova perdeu som
 
     def _cb(self, indata, frames, t, status) -> None:
+        if status and status.input_overflow:
+            self.perdas += 1
         if self.t0 is None:
             self.t0 = time.perf_counter() - frames / self.dev.sr
-        self.blocos.append(indata[:, : min(2, indata.shape[1])].mean(axis=1))
+        x = indata[:, : min(2, indata.shape[1])]
+        self.blocos.append(x.copy() if self.estereo else x.mean(axis=1))
 
     def start(self) -> None:
         self.stream = audio_io.sd().InputStream(device=self.dev.index, samplerate=self.dev.sr,
@@ -238,7 +243,8 @@ class _Grava:
             self.stream.stop()
             self.stream.close()
             self.stream = None
-        x = np.concatenate(self.blocos) if self.blocos else np.zeros(0, np.float32)
+        vazio = np.zeros((0, 2) if self.estereo else 0, np.float32)
+        x = np.concatenate(self.blocos) if self.blocos else vazio
         return resample(x.astype(np.float32), self.dev.sr, SR)
 
 
@@ -282,17 +288,20 @@ def _passada(sess: Session, x: np.ndarray, toca_em: Optional[audio_io.Dev], grav
             time.sleep(0.05)
         snap = sess.snapshot()
         cont = {k: (getattr(o, "underflows", 0), getattr(o, "errors", 0)) for k, o in sess.outs.items()}
-        ent = (getattr(sess.inp, "overflows", 0), getattr(sess.inp, "errors", 0)) if sess.inp is not None else (0, 0)
+        entrada = sess.entrada._in
+        ent = (entrada.overflows, entrada.errors) if entrada is not None else (0, 0)
     finally:
         sess.stop()
+        sess.solta_audio()
         if toc is not None:
             toc.stop()
     gravado, g0 = {}, {}
+    perdas = sum(g.perdas for g in grav.values())
     for k, g in grav.items():
         gravado[k] = g.stop()
         g0[k] = g.t0 if g.t0 is not None else t_ini
     return {"vistos": vistos, "nivel": nivel, "erros": erros, "snap": snap, "gravado": gravado, "g0": g0,
-            "t_ini": t_ini, "saidas": cont, "entrada": ent}
+            "t_ini": t_ini, "saidas": cont, "entrada": ent, "perdas": perdas}
 
 
 def _ref_pelo_cabo_a(r: dict, t_fala1: float) -> Optional[dict[str, float]]:
@@ -370,7 +379,8 @@ def prova(out: Path, specs: list[str], modo: str = "logica", md: Optional[Path] 
             marca(not r["erros"], "nenhum dispositivo deu erro" if not r["erros"] else f"erros: {r['erros']}")
             falhou = r["entrada"][1] + sum(e for _, e in r["saidas"].values())
             marca(falhou == 0, f"nenhuma falha dentro do áudio (entrada: {r['entrada'][0]} blocos perdidos · saídas: "
-                  + ", ".join(f"{k} {u} faltas" for k, (u, _) in r["saidas"].items()) + ")")
+                  + ", ".join(f"{k} {u} faltas" for k, (u, _) in r["saidas"].items())
+                  + f" · gravador da prova: {r['perdas']} perdas)")
 
         def confere_gravacao(r: dict, chave: str, canal: str, nome_cabo: str, ref: float, folga: float) -> None:
             y = r["gravado"][chave]
@@ -411,9 +421,130 @@ def prova(out: Path, specs: list[str], modo: str = "logica", md: Optional[Path] 
             confere_tela(r, cfg, False)
             # aqui a referência é a partida do programa; a latência de quem grava entra na medida
             confere_gravacao(r, "pt", "pt", "A", r["t_ini"] - r["g0"]["pt"], 1.0)
+        _prova_rotas(out, cabos, diz, marca)
     diz("", f"**RESULTADO: {'PASSOU' if falhas == 0 else f'FALHOU ({falhas})'}**")
     (out / "relatorio-cabos.md").write_text("\n".join(rel), encoding="utf-8")
     return 0 if falhas == 0 else 1
+
+
+def _tons_estereo(seg: float) -> np.ndarray:
+    """Um tom de cada lado, para saber se a esquerda e a direita chegam separadas."""
+    t = np.arange(int(seg * SR)) / SR
+    x = np.stack([0.4 * np.sin(2 * np.pi * 440 * t), 0.2 * np.sin(2 * np.pi * 660 * t)], axis=1).astype(np.float32)
+    m = int(0.01 * SR)
+    x[:m] *= np.linspace(0, 1, m, dtype=np.float32)[:, None]
+    x[-m:] *= np.linspace(1, 0, m, dtype=np.float32)[:, None]
+    return x
+
+
+def _confere_tom_continuo(y: np.ndarray, f: float, nivel: float, seg: float) -> tuple[bool, str, float]:
+    """O tom chegou inteiro, sem buraco, no nível certo? Devolve (ok, medidas, instante em que começou)."""
+    regs = regioes(y)
+    if not regs:
+        return False, "não chegou som nenhum", 0.0
+    a, b = regs[0][0], regs[-1][1]
+    furo = buracos_ms(y, a, b)
+    meio = y[int((a + 0.3) * SR):int((b - 0.3) * SR)]
+    pico = float(np.percentile(np.abs(meio), 99.9)) if len(meio) else 0.0
+    ok = len(regs) == 1 and furo <= 10 and abs(b - a - seg) < 0.35 and abs(tom(y, a + 0.3, b - 0.3) - f) < 2.5
+    ok = ok and abs(20 * np.log10(max(pico, 1e-6) / nivel)) < 1.0
+    return ok, (f"{b - a:.1f} s de som em {len(regs)} pedaço(s), {furo:.0f} ms de buracos, {tom(y, a + 0.3, b - 0.3):.0f} Hz, "
+                f"nível {20 * np.log10(max(pico, 1e-6) / nivel):+.1f} dB"), a
+
+
+def _prova_rotas(out: Path, cabos: list[Cabo], diz, marca) -> None:
+    """Saída do Original e "ouvir no PC", com dispositivos de verdade."""
+    import soundfile as sf
+    diz("", "## Saída do ORIGINAL", "")
+    if len(cabos) >= 2:
+        # entra pelo cabo A e sai pelo B, sem INICIAR; no meio, liga e desliga a tradução: o som não pode piscar
+        a, b = cabos[:2]
+        cfg = AppConfig(input_device=a.grava.label, orig_device=b.toca.label, delay_s=ATRASO)
+        cfg.channels = [ChannelCfg(id="pt", lang="pt"), ChannelCfg(id="en", lang="en")]
+        sess = _sessao_de_mentira(cfg)
+        ga, gb = _Grava(a.grava, True), _Grava(b.grava, True)
+        x = _tons_estereo(12.0)
+        try:
+            sess.escuta()
+            ga.start()
+            gb.start()
+            time.sleep(1.0)
+            toc = _Toca(a.toca, x)
+            toc.start()
+            time.sleep(4.0)
+            sess.start()
+            time.sleep(4.0)
+            sess.stop()
+            time.sleep(6.0)
+            toc.stop()
+            atraso_ponte, faltas, erro = sess.rota.ponte.atraso_s(), sess.rota.ponte.faltas, sess.rota.erro
+        finally:
+            sess.shutdown()
+        ya, yb = ga.stop(), gb.stop()
+        sf.write(str(out / "cabos-rota-do-original.mp3"), yb, SR, format="MP3")
+        marca(not erro, "a saída abriu" if not erro else f"a saída não abriu: {erro}")
+        ok, txt, ib = _confere_tom_continuo(yb[:, 0], 440.0, 0.4, 12.0)
+        marca(ok, f"lado esquerdo chegou inteiro, sem INICIAR e sem piscar ao ligar e desligar a tradução: {txt}")
+        ok, txt, _ = _confere_tom_continuo(yb[:, 1], 660.0, 0.2, 12.0)
+        marca(ok, f"lado direito separado do esquerdo: {txt}")
+        ra = regioes(ya[:, 0])
+        if ra:
+            atraso = (ib + gb.t0) - (ra[0][0] + ga.t0)
+            marca(atraso < 0.35, f"atraso do cabo A até o cabo B: {atraso * 1000:.0f} ms "
+                  f"(a ponte entre os relógios segura {atraso_ponte * 1000:.0f} ms; faltas de som: {faltas})")
+    else:
+        # um cabo só: o original vem de um arquivo e sai pelo cabo
+        a = cabos[0]
+        wav = out / "cabos-tom.wav"
+        sf.write(str(wav), _tons_estereo(8.0)[:, 0], SR)
+        cfg = AppConfig(input_file=str(wav), orig_device=a.toca.label, delay_s=ATRASO)
+        cfg.channels = [ChannelCfg(id="pt", lang="pt")]
+        sess = _sessao_de_mentira(cfg)
+        g = _Grava(a.grava, True)
+        try:
+            sess.escuta()
+            g.start()
+            time.sleep(1.0)
+            sess.start()
+            time.sleep(10.0)
+            faltas, erro = sess.rota.ponte.faltas, sess.rota.erro
+            sess.stop()
+        finally:
+            sess.shutdown()
+        y = g.stop()
+        sf.write(str(out / "cabos-rota-do-original.mp3"), y, SR, format="MP3")
+        marca(not erro, "a saída abriu" if not erro else f"a saída não abriu: {erro}")
+        ok, txt, _ = _confere_tom_continuo(y[:, 0], 440.0, 0.4, 8.0)
+        marca(ok, f"o original saiu inteiro pelo cabo: {txt} · faltas de som: {faltas}")
+
+    diz("", "## OUVIR no PC", "")
+    # o "fone" da prova é um cabo; o canal ouvido está no MUDO e sem saída nenhuma: só o PC pode ouvir
+    c = cabos[-1]
+    wav = out / "cabos-tom.wav"
+    sf.write(str(wav), _tons_estereo(8.0)[:, 0], SR)
+    cfg = AppConfig(input_file=str(wav), fone_device=c.toca.label, delay_s=ATRASO)
+    cfg.channels = [ChannelCfg(id="pt", lang="pt", mute=True, force_original=True)]
+    sess = _sessao_de_mentira(cfg)
+    g = _Grava(c.grava)
+    try:
+        sess.ouve("pt")
+        g.start()
+        time.sleep(1.0)
+        sess.start()
+        time.sleep(10.0)
+        faltas, erro = sess.fone.ponte.faltas, sess.fone.erro
+        nivel_saida = sess.snapshot()["channels"][0]["level"]
+        sess.ouve("")
+        fechou = not sess.fone.ativo()
+        sess.stop()
+    finally:
+        sess.shutdown()
+    y = g.stop()
+    sf.write(str(out / "cabos-ouvir-no-pc.mp3"), y, SR, format="MP3")
+    marca(not erro, "o fone abriu" if not erro else f"o fone não abriu: {erro}")
+    ok, txt, _ = _confere_tom_continuo(y, 440.0, 0.4, 8.0)
+    marca(ok and nivel_saida == 0.0, f"canal no MUDO, ouvido só no PC: {txt} · faltas de som: {faltas}")
+    marca(fechou, "clicar de novo em OUVIR solta o fone")
 
 
 def _prova_real(out: Path, cabos: list[Cabo], md: Path, pref: str, diz) -> int:

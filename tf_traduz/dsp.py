@@ -16,11 +16,11 @@ def resample(x: np.ndarray, sr_in: int, sr_out: int) -> np.ndarray:
 
 
 class StreamResampler:
-    """Reamostrador contínuo (para blocos que chegam em tempo real)."""
+    """Reamostrador contínuo (para blocos que chegam em tempo real). Com canais=2, blocos (n, 2)."""
 
-    def __init__(self, sr_in: int, sr_out: int):
+    def __init__(self, sr_in: int, sr_out: int, canais: int = 1):
         self.sr_in, self.sr_out = int(sr_in), int(sr_out)
-        self._rs = None if sr_in == sr_out else soxr.ResampleStream(sr_in, sr_out, 1, dtype="float32", quality="HQ")
+        self._rs = None if sr_in == sr_out else soxr.ResampleStream(sr_in, sr_out, canais, dtype="float32", quality="HQ")
 
     def process(self, x: np.ndarray) -> np.ndarray:
         x = np.asarray(x, dtype=np.float32)

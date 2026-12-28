@@ -47,7 +47,9 @@ QPushButton#icon {{ padding: 3px 7px; border: none; background: transparent; col
 QPushButton#icon:hover {{ color: {TEXT}; background: #262b34; }}
 QPushButton#toggle:checked {{ background: {AMBER}; color: #2b1a00; border-color: {AMBER}; }}
 QPushButton#mute:checked {{ background: {RED}; color: white; border-color: {RED}; }}
-QPushButton#mute, QPushButton#bafo {{ padding: 6px 4px; }}
+QPushButton#mute, QPushButton#bafo, QPushButton#ouvir {{ padding: 6px 4px; }}
+QPushButton#ouvir:checked {{ background: {BLUE}; color: white; border-color: {BLUE}; }}
+QPushButton#toggle {{ padding: 6px 4px; }}
 QPushButton#bafo:checked {{ background: {ACCENT}; color: #06262b; border-color: {ACCENT}; }}
 QPushButton#add {{ border: 2px dashed #3a414d; background: transparent; color: {MUTED}; font-size: 15px; border-radius: 10px; }}
 QPushButton#add:hover {{ border-color: {ACCENT}; color: {ACCENT}; }}
@@ -65,5 +67,8 @@ QStatusBar QLabel {{ color: {MUTED}; font-size: 12px; }}
 QToolTip {{ background: #262b34; color: {TEXT}; border: 1px solid {BORDER}; }}
 QScrollBar:horizontal {{ height: 10px; background: {BG}; }}
 QScrollBar::handle:horizontal {{ background: #333a46; border-radius: 5px; min-width: 30px; }}
+QScrollBar:vertical {{ width: 10px; background: {BG}; }}
+QScrollBar::handle:vertical {{ background: #333a46; border-radius: 5px; min-height: 30px; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
+QScrollBar::add-page, QScrollBar::sub-page {{ background: {BG}; }}
 """

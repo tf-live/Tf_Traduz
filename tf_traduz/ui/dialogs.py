@@ -18,7 +18,7 @@ from ..config import AppConfig, novo_id
 from ..engine import ChannelCfg
 from ..erros import texto_erro
 from ..langs import LANGS, ORDEM, vozes, voz_padrao
-from ..paths import data_dir, logs_dir, models_dir
+from ..paths import data_dir, logs_dir, modelos_do_instalador, models_dir
 from .cards import _combo_devices, _fill, out_channel_options
 
 log = logging.getLogger("tf_traduz.ui")
@@ -97,7 +97,7 @@ class ChannelDialog(QDialog):
             b = QPushButton("▶ Ouvir")
             b.setEnabled(self._play is not None)
             if self._play is None:
-                b.setToolTip("Disponível depois de iniciar o programa uma vez (para carregar as vozes).")
+                b.setToolTip("As vozes ainda estão carregando. Quando o rodapé disser “Tudo pronto”, abra esta janela de novo.")
             b.clicked.connect(lambda _=False, g=g: self._ouvir(g))
             h.addWidget(b)
             form.addRow("Voz masculina" if g == "M" else "Voz feminina", w)
@@ -348,12 +348,16 @@ class DownloadDialog(QDialog):
         self._cancel = threading.Event()
         self._thread: threading.Thread | None = None
         self._fechada = False
-        self.setWindowTitle("Preparar para uso offline")
         self.setMinimumWidth(480)
         lay = QVBoxLayout(self)
-        total = models.total_size(assets) / 1e9
-        t = QLabel(f"O TF Traduz precisa baixar <b>{total:.1f} GB</b> uma única vez.<br>"
-                   "Depois disso ele funciona sem internet.".replace(".", ",", 1))
+        total = _gb(models.total_size(assets))
+        if modelos_do_instalador() is not None:      # o instalador traz tudo: se falta, a instalação ficou pela metade
+            self.setWindowTitle("Faltam arquivos do programa")
+            t = QLabel("Esta instalação está incompleta. O certo é <b>instalar de novo</b> pelo TF-Traduz-Instalador.<br>"
+                       f"Se preferir, dá para baixar aqui o que falta ({total}).")
+        else:
+            self.setWindowTitle("Preparar para uso offline")
+            t = QLabel(f"O TF Traduz precisa baixar <b>{total}</b> uma única vez.<br>Depois disso ele funciona sem internet.")
         t.setWordWrap(True)
         lay.addWidget(t)
         lista = QLabel("<br>".join(f"• {a.nome} — " + f"{a.size / 1e6:,.0f}".replace(",", ".") + " MB" for a in assets))

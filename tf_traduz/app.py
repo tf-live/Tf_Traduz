@@ -6,10 +6,11 @@ import logging.handlers
 import os
 import sys
 import threading
+import time
 
 from . import APP_NAME, __version__, config
 from .erros import Avisador, erro_em_segundo_plano
-from .paths import logs_dir, models_dir, resource_path
+from .paths import data_dir, logs_dir, models_dir, resource_path
 
 
 def setup_logging(console: bool = True) -> None:
@@ -29,6 +30,41 @@ def setup_logging(console: bool = True) -> None:
         sh = logging.StreamHandler()
         sh.setFormatter(fmt)
         root.addHandler(sh)
+
+
+def _sou_o_unico():
+    """Um por vez: dois abertos carregariam o tradutor duas vezes na placa de vídeo e tocariam nos mesmos cabos.
+    Devolve algo que precisa ficar guardado enquanto o programa viver, ou None se já houver outro aberto."""
+    if sys.platform == "win32":
+        import ctypes
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.CreateMutexW.restype = ctypes.c_void_p
+        k32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_wchar_p]
+        h = k32.CreateMutexW(None, 0, "TF-Traduz-aberto")      # o Windows o desfaz sozinho quando o programa morre
+        return None if h and ctypes.get_last_error() == 183 else (h or True)
+    from PySide6.QtCore import QLockFile
+    trava = QLockFile(str(data_dir() / "aberto.lock"))
+    trava.setStaleLockTime(0)                  # só vale enquanto o programa que a criou estiver vivo
+    return trava if trava.tryLock(0) or trava.error() != QLockFile.LockError.LockFailedError else None
+
+
+def _mostra_o_que_ja_esta_aberto(titulo: str) -> bool:
+    """Traz para a frente a janela do TF Traduz que já está aberta (Windows)."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    u = ctypes.windll.user32
+    u.FindWindowW.restype = ctypes.c_void_p
+    for _ in range(25):                        # a outra pode estar acabando de abrir (clique duplo repetido)
+        h = u.FindWindowW(None, titulo)
+        if h:
+            h = ctypes.c_void_p(h)
+            if u.IsIconic(h):
+                u.ShowWindow(h, 9)             # restaura se estiver minimizada
+            u.SetForegroundWindow(h)
+            return True
+        time.sleep(0.2)
+    return False
 
 
 def run_gui(tela_teste: str = "", robo: str = "", tradutor: str = "auto", completo: bool = False, cabo: str = "") -> int:
@@ -51,6 +87,14 @@ def run_gui(tela_teste: str = "", robo: str = "", tradutor: str = "auto", comple
     ico = resource_path("packaging/icone.ico")
     if ico.exists():
         app.setWindowIcon(QIcon(str(ico)))
+
+    trava = True if tela_teste else _sou_o_unico()
+    if trava is None:
+        log.info("já existe um %s aberto", APP_NAME)
+        if not _mostra_o_que_ja_esta_aberto(f"{APP_NAME} {__version__}"):
+            QMessageBox.information(None, APP_NAME, f"O {APP_NAME} já está aberto neste computador.\n\nSe a janela dele "
+                                    "não aparece, encerre-o no Gerenciador de Tarefas e abra de novo.")
+        return 0
 
     def mostra(resumo: str, detalhe: str) -> None:
         box = QMessageBox(QMessageBox.Critical, APP_NAME, f"Erro inesperado:\n{resumo}")

@@ -196,8 +196,10 @@ def _path_do_motor(bindir: str) -> str:
     return os.pathsep.join(p for p in partes if p)
 
 
-def list_gpu_devices(server_exe: str | Path, timeout: float = 30.0) -> list[str]:
-    """Placas de vídeo que este motor de tradução consegue usar (saída de --list-devices)."""
+def list_gpu_devices(server_exe: str | Path, timeout: float = 120.0) -> list[str]:
+    """Placas de vídeo que este motor de tradução consegue usar (saída de --list-devices).
+
+    O prazo é longo por causa da primeira vez: o antivírus confere mais de 1 GB de bibliotecas antes de deixar abrir."""
     exe = Path(server_exe)
     env = dict(os.environ)
     env["PATH"] = _path_do_motor(str(exe.parent))

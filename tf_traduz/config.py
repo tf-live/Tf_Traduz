@@ -25,6 +25,12 @@ class AppConfig:
     input_device: str = ""           # nome do dispositivo de entrada do Original
     input_ch: str = "1+2"            # canais usados da entrada: "1", "2", "1+2", "3"...
     input_file: str = ""             # modo teste: arquivo de áudio no lugar da entrada
+    orig_device: str = ""            # saída do Original, para rotear ("" = nenhuma)
+    orig_ch: str = "LR"
+    orig_db: float = 0.0
+    orig_mudo: bool = False
+    fone_device: str = ""            # por onde se ouve no PC ("" = saída padrão do Windows)
+    fone_db: float = 0.0
     channels: list[ChannelCfg] = field(default_factory=list)
     delay_s: float = 2.5
     pause_s: float = 0.40
@@ -71,6 +77,7 @@ def load(path: Optional[Path] = None) -> AppConfig:
                 chans.append(ChannelCfg(**known))
         known = {k: v for k, v in d.items() if k in AppConfig.__dataclass_fields__}
         cfg = AppConfig(**known)
+        cfg.input_file = ""              # teste com arquivo vale só até fechar: num evento, INICIAR tem de usar o cabo
         cfg.channels = chans
         cfg.extra_langs = [c for c in cfg.extra_langs if c in LANGS]
         cfg.delay_s = float(min(8.0, max(1.5, cfg.delay_s)))

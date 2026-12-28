@@ -313,7 +313,7 @@ class Robo(QObject):
         self.exige(i >= 0, f"a entrada “{c.grava.label}” está na lista")
         w.original.dev.setCurrentIndex(i)
         yield 0.5
-        self.exige(w.session.monitor.ativo() and not w.session.running, "escolheu a entrada: já está escutando, sem INICIAR")
+        self.exige(w.session.entrada.ativo() and not w.session.running, "escolheu a entrada: já está escutando, sem INICIAR")
         yield 6.0
         self.diz(not w.original.sinal.isOn(), "sem nada tocando no cabo: “sem sinal”"
                  + (f" e o aviso “{w.original.aviso.text()}”" if w.original.aviso.isVisible() else

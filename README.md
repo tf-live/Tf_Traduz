@@ -15,29 +15,40 @@ qual idioma está sendo falado e entrega um canal de áudio por idioma:
 
 O Master da transmissão não passa pelo programa: continua sendo o áudio original do vMix.
 
-## Baixar e abrir
+## Instalar
+
+O instalador já traz **tudo**: o programa, o reconhecimento, o tradutor, as vozes (com o chinês) e os motores de placa
+de vídeo. Depois de instalado, nada é baixado e ele funciona sem internet.
 
 1. Abra a página de [Releases](https://github.com/tf-live/Tf_Traduz/releases) (logado no GitHub, porque o repositório é privado).
-2. Baixe `TF-Traduz-windows.zip` do build mais recente, descompacte numa pasta e abra `TF Traduz.exe`.
-3. O Windows pode mostrar “O Windows protegeu o computador” (o programa não tem assinatura digital):
+2. Na versão marcada como **Latest**, baixe os **três arquivos** para a mesma pasta: `TF-Traduz-Instalador.exe`,
+   `TF-Traduz-Instalador-1.bin` e `TF-Traduz-Instalador-2.bin`. São uns 4 GB; vêm em três porque o GitHub não aceita
+   arquivo de 2 GB ou mais.
+3. Espere os três downloads terminarem e abra o `TF-Traduz-Instalador.exe`.
+4. O Windows pode mostrar “O Windows protegeu o computador” (o programa não tem assinatura digital):
    clique em **Mais informações** e **Executar assim mesmo**.
-4. No primeiro **INICIAR** o programa baixa os modelos, cerca de 4 GB com placa NVIDIA (3,3 GB sem).
-   Depois disso funciona sem internet.
 
-Precisa de Windows 10 ou 11 de 64 bits.
+Precisa de Windows 10 ou 11 de 64 bits e uns 6 GB livres para o programa, fora os arquivos baixados, que podem ser
+apagados depois. Não pede senha de administrador. Para outro computador, leve os três arquivos num pendrive.
+
+Versão nova instala por cima e mantém os seus ajustes (entrada, saídas, vozes, volumes). Quem usou a 0.1.4 ou anterior:
+o instalador apaga sozinho os modelos que ela baixava por fora; a pasta antiga do programa pode ser apagada à mão.
 
 **Placa de vídeo.** A tradução é a parte pesada e roda na placa de vídeo quando dá. O programa tenta, nesta
 ordem: placa NVIDIA (CUDA), qualquer placa de vídeo (Vulkan) e, por último, o processador. Cada tentativa só
 vale depois de traduzir duas frases de verdade; se uma falhar, ele passa para a próxima sozinho. O rodapé
 mostra onde a tradução ficou (“placa de vídeo” ou “processador”) e os tempos de ouvir, traduzir e falar.
 
-Na série RTX 50 o primeiro INICIAR pode levar alguns minutos em “Ligando o tradutor”: o driver da NVIDIA prepara
-o motor para a placa e guarda o resultado. Nas vezes seguintes é rápido. Faça esse primeiro INICIAR antes do evento.
+O tradutor e as vozes se preparam sozinhos quando o programa abre; o rodapé avisa quando está tudo pronto. Na série
+RTX 50 a primeira vez pode levar alguns minutos em “Ligando o tradutor”: o driver da NVIDIA prepara o motor para a placa
+e guarda o resultado. Nas vezes seguintes é rápido. Abra o programa uma vez antes do evento.
 
 ## A tela
 
-- **ORIGINAL** (à esquerda): escolha a entrada e os canais dela. Mostra o nível, o **idioma falado agora**
-  e se a voz é masculina ou feminina.
+- **ORIGINAL** (à esquerda): escolha a entrada e os canais dela. O programa **escuta desde que abre**, sem precisar do
+  INICIAR: o medidor já se mexe. Mostra também o **idioma falado agora** e se a voz é masculina ou feminina. Se nada
+  estiver chegando, o aviso amarelo diz o que conferir.
+- **INICIAR**: liga a tradução e as saídas. Sem ele, os canais de idioma ficam em silêncio.
 - **Um cartão por idioma**: abre com Português e Inglês. Em cada um:
   - luz **“Este idioma está sendo falado”** e borda verde quando o original está nesse idioma;
   - luz **“Recebendo o Original”** com um medidor pequeno: prova de que o sinal chega ao tradutor;
@@ -47,8 +58,10 @@ o motor para a placa e guarda o resultado. Nas vezes seguintes é rápido. Faça
   - **FORÇAR ORIGINAL**: botão de pânico, passa o original direto até você soltar;
   - o último texto falado e o atraso do canal.
 - **+ Adicionar idioma**: abre o cadastro (idioma, saída, vozes). O lápis edita e o ✕ remove.
-- **⚙ Ajustes**: atraso dos canais, pausa que fecha a frase, idiomas que podem ser falados, motor de tradução.
-- **Testar com arquivo…**: toca um WAV/MP3/FLAC como se fosse a entrada, para ouvir o resultado sem evento.
+- **⚙ Ajustes**: atraso dos canais, pausa que fecha a frase, idiomas que podem ser falados, motor de tradução e começar
+  a traduzir sozinho ao abrir.
+- **Testar com arquivo…**: toca uma gravação (MP4, MOV, MKV, WAV, MP3…) como se fosse a entrada, para ouvir o resultado
+  sem evento. Usa no máximo os primeiros 20 minutos.
 
 ## Ligando com o Virtual Audio Cable (VAC) e o vMix
 
@@ -63,8 +76,9 @@ Exemplo com 3 cabos:
 | Line 2 | TF Traduz, saída do canal **Português** | vMix, entrada de áudio ligada só no bus do português |
 | Line 3 | TF Traduz, saída do canal **Inglês** | vMix, entrada de áudio ligada só no bus do inglês |
 
-No vMix, cada linha de idioma entra como uma entrada de áudio. Tire essa entrada do Master e deixe só
-no bus daquele idioma. Os nomes exatos dos menus estão no manual do vMix 30; confira lá antes do evento.
+No vMix, o cabo do Original se escolhe em **Settings → Audio Outputs**, no bus que leva o som original; no Audio Mixer,
+a letra desse bus precisa estar acesa nas entradas que têm fala. Cada linha de idioma volta para o vMix como uma entrada
+de áudio: tire essa entrada do Master e deixe só no bus daquele idioma.
 
 Cuidados tirados do manual do VAC:
 
@@ -75,15 +89,15 @@ Cuidados tirados do manual do VAC:
 - Não é preciso mexer no ajuste de relógio do cabo (“Clock corr ratio”): o TF Traduz compensa a diferença
   de relógio entre a placa e o cabo sozinho.
 - Por área de trabalho remota (RDP) os cabos podem não aparecer. Use o programa direto na máquina.
-- Se a entrada abrir mas ficar sempre em “sem sinal”, confira no Windows: Configurações → Privacidade e
-  segurança → Microfone → “Permitir que aplicativos da área de trabalho acessem o microfone”. Com isso
-  desligado o Windows entrega silêncio para qualquer programa que grava, inclusive de um cabo virtual.
+- O Windows pode calar qualquer programa que grava, inclusive de um cabo virtual, se este acesso estiver desligado:
+  Configurações → Privacidade e segurança → Microfone → “Permitir que aplicativos da área de trabalho acessem o
+  microfone”. O TF Traduz percebe e avisa no cartão do ORIGINAL.
 
 ### Prova dos cabos no seu PC (1 minuto)
 
 Com três linhas do VAC livres, o programa testa o caminho inteiro sozinho: toca uma conversa de teste na
 linha do Original, escuta, traduz, entrega nas outras duas e confere o que chegou em cada uma. Na pasta do
-programa:
+programa (clique com o botão direito no ícone → **Abrir local do arquivo**):
 
 ```
 tf-traduz-diag.exe --cabos --cabo-a "Line 1" --cabo-b "Line 2" --cabo-c "Line 3" --cabos-modo real

@@ -63,6 +63,38 @@ def _fill(combo: QComboBox, ops: list[tuple[str, str]], atual: str) -> None:
     combo.blockSignals(False)
 
 
+DICA_OUVIR = ("Ouve este canal no fone ou na caixa do PC (escolha qual no alto da tela).\n"
+              "Não muda nada no que sai para os cabos e funciona até com o canal no MUDO.")
+
+
+def _botao_ouvir() -> QPushButton:
+    b = QPushButton("🎧 OUVIR")
+    b.setObjectName("ouvir")
+    b.setCheckable(True)
+    b.setFixedWidth(BOTAO_W)
+    b.setToolTip(DICA_OUVIR)
+    return b
+
+
+def _linha_volume() -> tuple[QHBoxLayout, QSlider, QLabel, QPushButton]:
+    """Volume, quantos dB e o botão MUDO: igual no Original e nos idiomas."""
+    row = QHBoxLayout()
+    vol = QSlider(Qt.Horizontal)
+    vol.setRange(-30, 12)
+    row.addWidget(vol, 1)
+    lbl = QLabel("0 dB")
+    lbl.setObjectName("small")
+    lbl.setFixedWidth(44)
+    lbl.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+    row.addWidget(lbl)
+    mudo = QPushButton("MUDO")
+    mudo.setObjectName("mute")
+    mudo.setCheckable(True)
+    mudo.setFixedWidth(BOTAO_W)
+    row.addWidget(mudo)
+    return row, vol, lbl, mudo
+
+
 AVISO_CABO = "Nada tocando neste cabo. No vMix: Settings → Audio Outputs → escolha este cabo no bus do original."
 AVISO_ENTRADA = "Nada chegando nesta entrada. Confira o cabo e o volume dela no Windows."
 AVISO_BLOQUEIO = ("O Windows está bloqueando o som para os programas. Abra Configurações → Privacidade e segurança → "
@@ -72,7 +104,9 @@ TIPOS_TESTE = ("Áudio ou vídeo (*.wav *.mp3 *.m4a *.aac *.flac *.ogg *.wma *.m
 
 
 class OriginalCard(QFrame):
-    changed = Signal()
+    changed = Signal()                  # a entrada mudou
+    rota = Signal()                     # mudou a saída do Original (dispositivo, volume ou mudo)
+    ouvir = Signal(str, bool)           # botão OUVIR: (quem, ligado)
 
     def __init__(self, cfg: AppConfig, parent=None):
         super().__init__(parent)
@@ -91,12 +125,7 @@ class OriginalCard(QFrame):
         self.sinal = LedLabel("sem sinal")
         top.addWidget(self.sinal)
         lay.addLayout(top)
-        sub = QLabel("O que todos os idiomas escutam para traduzir")
-        sub.setObjectName("small")
-        sub.setWordWrap(True)
-        lay.addWidget(sub)
-
-        lay.addWidget(self._lbl("Entrada"))
+        lay.addWidget(self._lbl("Entrada (o que os idiomas escutam)"))
         self.dev = QComboBox()
         self.dev.currentIndexChanged.connect(self._dev_changed)
         lay.addWidget(self.dev)
@@ -115,6 +144,36 @@ class OriginalCard(QFrame):
             l.setVisible(False)
             lay.addWidget(l)
 
+        lay.addSpacing(2)
+        so = self._lbl("Saída (leva o original para outro cabo)")
+        so.setToolTip("O original passa direto e em estéreo, sem o atraso dos idiomas,\n"
+                      "desde que o programa abre: não depende do INICIAR.")
+        lay.addWidget(so)
+        self.out_dev = QComboBox()
+        self.out_dev.currentIndexChanged.connect(self._saida_mudou)
+        lay.addWidget(self.out_dev)
+        self.out_ch = QComboBox()
+        self.out_ch.currentIndexChanged.connect(self._canais_da_saida)
+        lay.addWidget(self.out_ch)
+        vrow, self.vol, self.vol_lbl, self.mute = _linha_volume()
+        self.vol.setValue(int(round(cfg.orig_db)))
+        self.vol_lbl.setText(f"{int(round(cfg.orig_db)):+d} dB")
+        self.mute.setChecked(cfg.orig_mudo)
+        self.vol.valueChanged.connect(self._vol_changed)
+        self.mute.toggled.connect(self._mute_changed)
+        lay.addLayout(vrow)
+        self.err_saida = QLabel("")
+        self.err_saida.setObjectName("error")
+        self.err_saida.setWordWrap(True)
+        self.err_saida.setVisible(False)
+        lay.addWidget(self.err_saida)
+        orow = QHBoxLayout()
+        self.b_ouvir = _botao_ouvir()
+        self.b_ouvir.toggled.connect(lambda on: self.ouvir.emit("original", on))
+        orow.addWidget(self.b_ouvir)
+        orow.addStretch(1)
+        lay.addLayout(orow)
+
         lay.addSpacing(4)
         lay.addWidget(self._lbl("IDIOMA FALADO AGORA"))
         self.lang = QLabel("—")
@@ -127,7 +186,7 @@ class OriginalCard(QFrame):
         self.text = QLabel("")
         self.text.setObjectName("text")
         self.text.setWordWrap(True)
-        self.text.setMinimumHeight(54)
+        self.text.setMinimumHeight(48)
         self.text.setAlignment(Qt.AlignTop | Qt.AlignLeft)
         lay.addWidget(self.text)
         lay.addStretch(1)
@@ -156,11 +215,39 @@ class OriginalCard(QFrame):
         l.setObjectName("small")
         return l
 
-    def reload_devices(self, devs: list) -> None:
+    def reload_devices(self, devs: list, saidas: list) -> None:
         self._devs = {d.label: d for d in devs}
+        self._saidas = {d.label: d for d in saidas}
         _combo_devices(self.dev, devs, self.cfg.input_device, "— escolha a entrada —")
         self._reload_ch()
+        _combo_devices(self.out_dev, saidas, self.cfg.orig_device, "— sem saída —")
+        self._reload_out_ch()
 
+    # ---- a saída do Original
+    def _reload_out_ch(self) -> None:
+        d = getattr(self, "_saidas", {}).get(self.cfg.orig_device)
+        _fill(self.out_ch, out_channel_options(d.n_out if d else 2), self.cfg.orig_ch)
+
+    def _saida_mudou(self) -> None:
+        self.cfg.orig_device = self.out_dev.currentData() or ""
+        self._reload_out_ch()
+        self.cfg.orig_ch = self.out_ch.currentData() or "LR"
+        self.rota.emit()
+
+    def _canais_da_saida(self) -> None:
+        self.cfg.orig_ch = self.out_ch.currentData() or "LR"
+        self.rota.emit()
+
+    def _vol_changed(self, v: int) -> None:
+        self.cfg.orig_db = float(v)
+        self.vol_lbl.setText(f"{v:+d} dB")
+        self.rota.emit()
+
+    def _mute_changed(self, on: bool) -> None:
+        self.cfg.orig_mudo = bool(on)
+        self.rota.emit()
+
+    # ---- a entrada
     def _reload_ch(self) -> None:
         d = getattr(self, "_devs", {}).get(self.cfg.input_device)
         _fill(self.ch, in_channel_options(d.n_in if d else 2), self.cfg.input_ch)
@@ -223,12 +310,15 @@ class OriginalCard(QFrame):
         self.text.setText(elide(snap.get("text", ""), 150))
         self.err.setText(snap.get("in_err", ""))
         self.err.setVisible(bool(snap.get("in_err")))
+        self.err_saida.setText(snap.get("rota_err", ""))
+        self.err_saida.setVisible(bool(snap.get("rota_err")))
 
 
 class ChannelCard(QFrame):
     changed = Signal(str)
     edit = Signal(str)
     remove = Signal(str)
+    ouvir = Signal(str, bool)           # botão OUVIR: (id do canal, ligado)
 
     def __init__(self, cfg: ChannelCfg, parent=None):
         super().__init__(parent)
@@ -286,22 +376,9 @@ class ChannelCard(QFrame):
         self.meter = Meter(height=12)
         lay.addWidget(self.meter)
 
-        vrow = QHBoxLayout()
-        self.vol = QSlider(Qt.Horizontal)
-        self.vol.setRange(-30, 12)
+        vrow, self.vol, self.vol_lbl, self.mute = _linha_volume()
         self.vol.valueChanged.connect(self._vol_changed)
-        vrow.addWidget(self.vol, 1)
-        self.vol_lbl = QLabel("0 dB")
-        self.vol_lbl.setObjectName("small")
-        self.vol_lbl.setFixedWidth(44)
-        self.vol_lbl.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        vrow.addWidget(self.vol_lbl)
-        self.mute = QPushButton("MUDO")
-        self.mute.setObjectName("mute")
-        self.mute.setCheckable(True)
-        self.mute.setFixedWidth(BOTAO_W)
         self.mute.toggled.connect(self._mute_changed)
-        vrow.addWidget(self.mute)
         lay.addLayout(vrow)
 
         brow = QHBoxLayout()
@@ -330,7 +407,12 @@ class ChannelCard(QFrame):
         self.force.setCheckable(True)
         self.force.setToolTip("Botão de pânico: este canal passa o áudio original direto, sem tradução, até você soltar.")
         self.force.toggled.connect(self._force_changed)
-        lay.addWidget(self.force)
+        frow = QHBoxLayout()
+        self.b_ouvir = _botao_ouvir()
+        self.b_ouvir.toggled.connect(lambda on: self.ouvir.emit(self.cfg.id, on))
+        frow.addWidget(self.b_ouvir)
+        frow.addWidget(self.force, 1)
+        lay.addLayout(frow)
 
         self.text = QLabel("")
         self.text.setObjectName("text")

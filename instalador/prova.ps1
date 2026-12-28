@@ -50,7 +50,8 @@ switch ($Passo) {
     $vazia = Join-Path $env:RUNNER_TEMP "vazia"
     & (Join-Path $app "tf-traduz-diag.exe") --baixar --modelos $vazia *> (Join-Path $Saida "sem-internet.txt")
     $codigo = $LASTEXITCODE
-    Get-Content (Join-Path $Saida "sem-internet.txt") -Tail 3 | Out-Host
+    $global:LASTEXITCODE = 0               # a falha acima era a esperada: não pode reprovar o passo
+    Get-Content (Join-Path $Saida "sem-internet.txt") -Tail 1 | Out-Host
     Diz ($codigo -ne 0) "internet cortada no firewall para os $($exes.Count) executáveis (um download de teste falhou, como devia)"
   }
   "robo" {

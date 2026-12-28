@@ -69,7 +69,8 @@ class EntradaFalsa:
     def _toca(self):
         t = np.arange(480) / 48000
         while self.viva:
-            self.on_block((EntradaFalsa.volume * np.sin(2 * np.pi * 500 * t)).astype(np.float32))
+            x = (EntradaFalsa.volume * np.sin(2 * np.pi * 500 * t)).astype(np.float32)
+            self.on_block(x, np.stack([x, 0.5 * x], axis=1))
             time.sleep(0.01)
 
     def stop(self):
@@ -119,9 +120,9 @@ def test_original_e_idiomas_recebem_o_som_sem_iniciar(app, cabo, tmp_path, monke
     # INICIAR: a escuta dá lugar à entrada de verdade (uma abertura só); PARAR devolve
     w.b_start.click()
     assert roda(app, 5, lambda: s.running)
-    assert len(cabo.abertas) == 1 and s.monitor._in is None
+    assert len(cabo.abertas) == 1 and s.entrada.ativo()
     w.b_start.click()
-    assert not s.running and len(cabo.abertas) == 1 and s.monitor.ativo()
+    assert not s.running and len(cabo.abertas) == 1 and s.entrada.ativo()
     w.close()
     assert cabo.abertas == []
 
@@ -130,7 +131,7 @@ def test_cabo_calado_diz_o_que_conferir_no_vmix(app, cabo, tmp_path, monkeypatch
     w, s, cfg = _janela(tmp_path, monkeypatch)
     roda(app, 0.3)
     assert not w.original.aviso.isVisible()
-    s.monitor._som_t -= 10                                            # como se 10 s de silêncio tivessem passado
+    s.entrada._som_t -= 10                                            # como se 10 s de silêncio tivessem passado
     assert roda(app, 1, lambda: w.original.aviso.isVisible())
     assert "vMix" in w.original.aviso.text() and "Audio Outputs" in w.original.aviso.text()
     cabo.volume = 0.2
@@ -139,7 +140,7 @@ def test_cabo_calado_diz_o_que_conferir_no_vmix(app, cabo, tmp_path, monkeypatch
     monkeypatch.setattr(audio_io, "microfone_bloqueado", lambda: True)
     cabo.volume = 0.0
     roda(app, 0.2)
-    s.monitor._som_t -= 10
+    s.entrada._som_t -= 10
     assert roda(app, 1, lambda: w.original.aviso.isVisible()) and "Privacidade" in w.original.aviso.text()
     w.close()
 
@@ -150,10 +151,10 @@ def test_entrada_que_nao_abre_mostra_o_motivo_e_tenta_de_novo(app, cabo, tmp_pat
     assert roda(app, 1, lambda: "dispositivo em uso" in w.original.err.text())
     cabo.defeito = ""
     s.escuta()
-    assert not s.monitor.ativo()                                      # não insiste a cada volta da tela
-    s.monitor._tentou_t -= 6
+    assert not s.entrada.ativo()                                      # não insiste a cada volta da tela
+    s.entrada._tentou_t -= 6
     s.escuta()
-    assert s.monitor.ativo()                                          # 5 s depois, tenta e consegue
+    assert s.entrada.ativo()                                          # 5 s depois, tenta e consegue
     assert roda(app, 1, lambda: not w.original.err.text())
     w.close()
 
@@ -161,7 +162,7 @@ def test_entrada_que_nao_abre_mostra_o_motivo_e_tenta_de_novo(app, cabo, tmp_pat
 def test_trocar_a_entrada_ou_usar_arquivo_troca_a_escuta(app, cabo, tmp_path, monkeypatch, sem_erros):
     w, s, cfg = _janela(tmp_path, monkeypatch, entrada="")
     roda(app, 0.2)
-    assert cabo.abertas == [] and w.status.text() == "Escolha a entrada do Original"
+    assert cabo.abertas == [] and w.status.text() == "Escolha a entrada"
     w.original.dev.setCurrentIndex(w.original.dev.findData(CABO.label))
     assert len(cabo.abertas) == 1                                     # escolheu: escuta na hora
     w.original.ch.setCurrentIndex(w.original.ch.findData("2"))
@@ -424,6 +425,15 @@ def test_erro_novo_com_a_janela_aberta_nao_empilha():
     av = Avisador(mostra)
     av(*_estoura("primeiro"))
     assert len(caixas) == 1 and "primeiro" in caixas[0]
+
+
+def test_arquivo_de_teste_nao_fica_para_a_proxima_vez(tmp_path):
+    from tf_traduz import config
+    c = config.AppConfig.padrao()
+    c.input_file, c.input_device = "gravação.mp4", CABO.label
+    config.save(c, tmp_path / "config.json")
+    lido = config.load(tmp_path / "config.json")
+    assert lido.input_file == "" and lido.input_device == CABO.label      # no evento, INICIAR usa o cabo
 
 
 # ------------------------------------------------------------------ instalador completo

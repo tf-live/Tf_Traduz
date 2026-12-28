@@ -17,11 +17,12 @@ from typing import Callable, Optional
 
 import numpy as np
 
-from .dsp import SR, StreamResampler, resample
+from .dsp import SR, StreamResampler, resample, soft_limit
 
 log = logging.getLogger("tf_traduz.audio")
 
 _sd = None
+_ABERTOS: set = set()       # fluxos em uso: se o Python descartasse um deles, a placa de som chamaria um endereço que já não existe
 
 
 def sd(asio: bool = False):
@@ -132,14 +133,14 @@ def parse_channels(sel: str, n_avail: int) -> list[int]:
 
 
 class InputStream:
-    """Entrada do Original: entrega blocos mono a 48 kHz."""
+    """Entrada do Original: entrega cada bloco a 48 kHz, em mono (para o motor) e em estéreo (para rotear e ouvir)."""
 
-    def __init__(self, dev: Dev, ch_sel: str, on_block: Callable[[np.ndarray], None]):
+    def __init__(self, dev: Dev, ch_sel: str, on_block: Callable[[np.ndarray, np.ndarray], None]):
         self.dev = dev
         self.on_block = on_block
         self.nch = max(1, dev.n_in)
         self.sel = parse_channels(ch_sel, self.nch)
-        self.rs = StreamResampler(dev.sr, SR)
+        self.rs = StreamResampler(dev.sr, SR, len(self.sel))
         self.stream = None
         self.overflows = 0
         self.errors = 0
@@ -148,9 +149,13 @@ class InputStream:
         if status and status.input_overflow:
             self.overflows += 1
         try:
-            x = indata[:, self.sel]
-            mono = x[:, 0] if x.shape[1] == 1 else x.mean(axis=1)
-            self.on_block(self.rs.process(np.ascontiguousarray(mono, dtype=np.float32)))
+            x = np.ascontiguousarray(indata[:, self.sel], dtype=np.float32)      # cópia: a placa reaproveita a memória
+            if len(self.sel) == 1:
+                mono = self.rs.process(x[:, 0])
+                self.on_block(mono, np.stack([mono, mono], axis=1))
+            else:
+                y = self.rs.process(x)
+                self.on_block(y.mean(axis=1), y[:, :2])
         except Exception:  # noqa: BLE001  (um erro aqui não pode derrubar a entrada)
             self.errors += 1
             if self.errors <= 3:
@@ -160,10 +165,12 @@ class InputStream:
         s = sd()
         self.stream = s.InputStream(device=self.dev.index, samplerate=self.dev.sr, channels=self.nch,
                                     dtype="float32", latency="high", callback=self._cb)
+        _ABERTOS.add(self)
         self.stream.start()
 
     def stop(self) -> None:
         st, self.stream = self.stream, None
+        _ABERTOS.discard(self)
         if st is not None:
             try:
                 st.stop()
@@ -176,15 +183,18 @@ class InputStream:
 
 
 class OutputStream:
-    """Saída de um canal de idioma: puxa o áudio do canal (48 kHz) e entrega na taxa do dispositivo."""
+    """Uma saída: puxa blocos a 48 kHz de quem produz o som e entrega na taxa do dispositivo.
 
-    def __init__(self, dev: Dev, ch_sel: str, render: Callable[[int], np.ndarray]):
+    lados=1: o mesmo som em todos os canais escolhidos (canais de idioma). lados=2: estéreo (Original e fone)."""
+
+    def __init__(self, dev: Dev, ch_sel: str, render: Callable[[int], np.ndarray], lados: int = 1):
         self.dev = dev
         self.render = render
+        self.lados = lados
         self.nch = max(1, dev.n_out)
         self.sel = parse_channels(ch_sel, self.nch)
-        self.rs = StreamResampler(SR, dev.sr)
-        self._fifo = np.zeros(0, dtype=np.float32)
+        self.rs = StreamResampler(SR, dev.sr, lados)
+        self._fifo = np.zeros((0, lados), dtype=np.float32)
         self.stream = None
         self.underflows = 0
         self.errors = 0
@@ -195,12 +205,17 @@ class OutputStream:
         try:
             while len(self._fifo) < frames:
                 blk = self.rs.process(self.render(480))
-                self._fifo = np.concatenate([self._fifo, blk])
-            mono = self._fifo[:frames]
+                self._fifo = np.concatenate([self._fifo, blk.reshape(-1, self.lados)])
+            x = self._fifo[:frames]
             self._fifo = self._fifo[frames:]
             outdata.fill(0.0)
-            for c in self.sel:
-                outdata[:, c] = mono
+            if self.lados == 2 and len(self.sel) > 1:
+                outdata[:, self.sel[0]] = x[:, 0]
+                outdata[:, self.sel[1]] = x[:, 1]
+            else:
+                mono = x[:, 0] if self.lados == 1 else x.mean(axis=1)
+                for c in self.sel:
+                    outdata[:, c] = mono
         except Exception:  # noqa: BLE001
             outdata.fill(0.0)
             self.errors += 1
@@ -211,10 +226,12 @@ class OutputStream:
         s = sd()
         self.stream = s.OutputStream(device=self.dev.index, samplerate=self.dev.sr, channels=self.nch,
                                      dtype="float32", latency="high", callback=self._cb)
+        _ABERTOS.add(self)
         self.stream.start()
 
     def stop(self) -> None:
         st, self.stream = self.stream, None
+        _ABERTOS.discard(self)
         if st is not None:
             try:
                 st.stop()
@@ -258,58 +275,82 @@ class NullOutput(threading.Thread):
         return self.is_alive()
 
 
-class Monitor:
-    """Escuta a entrada escolhida enquanto o programa está parado, só para o medidor mexer.
+class Entrada:
+    """O Original chegando: fica aberto desde que o programa abre até fechar, com ou sem tradução.
 
-    Não guarda nem processa nada: mede o pico e há quanto tempo só chega silêncio absoluto (sinal de que nada está
-    tocando naquele cabo)."""
+    Um ponto só recebe o som e entrega para quem estiver inscrito: o motor (depois do INICIAR), a saída do Original e o
+    "ouvir no PC". INICIAR e PARAR não reabrem nada, então o que está sendo roteado não pisca. Também mede o pico e há
+    quanto tempo só chega silêncio absoluto (sinal de que nada está tocando naquele cabo)."""
+
+    TENTA_S = 5.0                          # a entrada caiu ou não abriu: tenta de novo a cada 5 s
 
     def __init__(self):
+        self._ouvintes: dict[str, Callable] = {}      # trocado inteiro a cada mudança: a placa de som lê sem trava
         self._in: Optional[InputStream] = None
         self._key: Optional[tuple] = None
+        self.dev: Optional[Dev] = None
         self._pico = 0.0
         self._som_t = 0.0                  # última vez que chegou alguma coisa diferente de zero
-        self._abriu_t = 0.0
         self._tentou_t = 0.0
         self.erro = ""
 
-    def _bloco(self, x: np.ndarray) -> None:
-        if not len(x):
+    # ---- quem recebe
+    def inscreve(self, nome: str, f: Callable[[np.ndarray, np.ndarray], None]) -> None:
+        self._ouvintes = {**self._ouvintes, nome: f}
+
+    def tira(self, nome: str) -> None:
+        self._ouvintes = {k: v for k, v in self._ouvintes.items() if k != nome}
+
+    def recebe(self, mono: np.ndarray, lr: Optional[np.ndarray] = None) -> None:
+        """Chega um bloco (da placa de som ou do arquivo de teste)."""
+        if not len(mono):
             return
-        p = float(np.max(np.abs(x)))
+        p = float(np.max(np.abs(mono)))
         self._pico = max(p, self._pico * 0.8)
         if p > 1e-5:
             self._som_t = time.monotonic()
+        if lr is None:
+            lr = np.stack([mono, mono], axis=1)
+        for nome, f in self._ouvintes.items():
+            try:
+                f(mono, lr)
+            except Exception:  # noqa: BLE001  (um ouvinte com defeito não pode calar os outros)
+                log.exception("erro ao entregar o Original para %s", nome)
 
-    def ajusta(self, device: str, ch: str) -> None:
-        """Deixa aberta a entrada pedida ('' = nenhuma). Barato quando nada mudou: pode ser chamado sempre."""
+    # ---- o dispositivo
+    def ajusta(self, device: str, ch: str, precisa: bool = False) -> None:
+        """Deixa aberta a entrada pedida ('' = nenhuma). Barato quando nada mudou: pode ser chamado sempre.
+        precisa=True: alguém depende do som agora (INICIAR, saída do Original, fone), então vale abrir até um ASIO."""
         key = (device, ch) if device else None
         agora = time.monotonic()
         if key == self._key:
-            if key is None or (self._in is not None and self._in.active()) or agora - self._tentou_t < 5.0:
-                return                      # nada a fazer, ou falhou há pouco: tenta de novo a cada 5 s
+            if key is None or self.ativo():
+                return
+            guardada = self._in is None and not self.erro          # ASIO que não abriu porque ninguém precisava
+            if (guardada and not precisa) or (not guardada and agora - self._tentou_t < self.TENTA_S):
+                return
         self.fecha()
-        self._key, self._tentou_t = key, agora
         if key is None:
             return
-        dev = find(device, "input")
-        if dev is None:
+        self._key, self._tentou_t = key, agora
+        self.dev = find(device, "input")
+        if self.dev is None:
             self.erro = "Entrada não encontrada"
             return
-        if dev.api == "ASIO":               # o ASIO costuma ser de um programa só: não segura a placa à toa
+        if self.dev.api == "ASIO" and not precisa:      # o ASIO costuma ser de um programa só: não segura a placa à toa
             return
         try:
-            self._in = InputStream(dev, ch, self._bloco)
+            self._in = InputStream(self.dev, ch, self.recebe)
             self._in.start()
-            self._abriu_t = self._som_t = agora
+            self._som_t = agora
         except Exception as e:  # noqa: BLE001
-            log.warning("não consegui escutar %s: %s", device, e)
+            log.warning("não consegui abrir a entrada %s: %s", device, e)
             self._in = None
             self.erro = f"Não abriu: {e}"
 
     def fecha(self) -> None:
         st, self._in = self._in, None
-        self._key = None
+        self._key = self.dev = None
         self.erro = ""
         self._pico = 0.0
         if st is not None:
@@ -321,11 +362,211 @@ class Monitor:
     def nivel(self) -> float:
         p = self._pico
         self._pico *= 0.6                   # a tela lê 20 vezes por segundo: o medidor cai suave
-        return p if self.ativo() else 0.0
+        return p
 
     def silencio_s(self) -> float:
         """Há quantos segundos a entrada está aberta e só chega silêncio absoluto."""
         return time.monotonic() - self._som_t if self.ativo() else 0.0
+
+
+def mesmo_cabo(entrada: Optional[Dev], saida: Optional[Dev]) -> bool:
+    """As duas pontas são do mesmo cabo virtual? Tocar nele o que se escuta dele faz o som voltar em círculo."""
+    if entrada is None or saida is None:
+        return False
+    if entrada.is_vac and entrada.name == saida.name:           # VAC: as duas pontas têm o mesmo nome
+        return True
+    a, b = (d.name[d.name.rfind("("):] for d in (entrada, saida))       # VB-CABLE: "CABLE Output (VB-Audio ...)"
+    return a == b and a.startswith("(VB-Audio")
+
+
+CIRCULO = "É o mesmo cabo da entrada do Original: o som voltaria em círculo. Escolha outro."
+
+
+def saida_padrao() -> Optional[Dev]:
+    """A saída de som padrão do Windows."""
+    try:
+        s = sd()
+        apis = s.query_hostapis()
+        api = next((a for a in apis if a["name"] == "Windows WASAPI"), None) if sys.platform == "win32" else None
+        i = api["default_output_device"] if api else s.default.device[1]
+        return next((d for d in list_devices("output") if d.index == i), None)
+    except Exception:  # noqa: BLE001
+        log.exception("não achei a saída padrão")
+        return None
+
+
+def _tabela_sinc(pontos: int = 32, fases: int = 256) -> np.ndarray:
+    """Filtro que calcula o som entre duas amostras (interpolação de banda limitada, plana até 20 kHz)."""
+    t = np.arange(pontos) - (pontos // 2 - 1)
+    h = np.array([np.sinc(t - f / fases) * np.interp(np.abs(t - f / fases) / (pontos / 2), np.linspace(0, 1, 512),
+                                                     np.kaiser(1023, 7.0)[511:]) for f in range(fases + 1)])
+    return (h / h.sum(axis=1, keepdims=True)).astype(np.float32)
+
+
+class Ponte:
+    """Leva som de um relógio para outro: a placa que grava e a que toca nunca andam exatamente juntas.
+
+    Quem grava chama escreve(); quem toca chama le(n). A leitura anda milésimos mais rápido ou mais devagar para manter
+    o atraso combinado: sem buraco, sem estalo e sem mudança de tom que se ouça (no máximo 0,3%). Se faltar som no meio
+    (computador engasgou), cala por um instante e volta com um pouco mais de folga."""
+
+    PONTOS, FASES = 32, 256
+    _H: Optional[np.ndarray] = None
+
+    def __init__(self, atraso_s: float = 0.06, memoria_s: float = 3.0):
+        if Ponte._H is None:
+            Ponte._H = _tabela_sinc(self.PONTOS, self.FASES)
+        self.alvo = float(atraso_s * SR)
+        self.n = int(memoria_s * SR)
+        self._buf = np.zeros((self.n, 2), dtype=np.float32)
+        self._w = 0                        # posição absoluta da próxima amostra a gravar
+        self._ini = 0                      # o que veio antes daqui já não vale (início, ou depois de uma falta de som)
+        self._p: Optional[float] = None    # posição de leitura (com fração); None = esperando encher
+        self._media = 0.0                  # atraso médio, sem o sobe e desce dos blocos
+        self._lock = threading.Lock()
+        self.faltas = 0
+        self.saltos = 0
+
+    def zera(self) -> None:
+        with self._lock:
+            self._w = self._ini = 0
+            self._p = None
+
+    def escreve(self, x: np.ndarray) -> None:
+        x = np.asarray(x, dtype=np.float32)
+        if x.ndim == 1:
+            x = np.stack([x, x], axis=1)
+        k = len(x)
+        if not k or k > self.n:
+            return
+        with self._lock:
+            i = self._w % self.n
+            m = min(k, self.n - i)
+            self._buf[i:i + m] = x[:m]
+            self._buf[:k - m] = x[m:]
+            self._w += k
+
+    def atraso_s(self) -> float:
+        return self._media / SR if self._p is not None else 0.0
+
+    def _le(self, p: float, r: float, n: int) -> np.ndarray:
+        """n amostras a partir da posição p, andando r por amostra."""
+        q = p + r * np.arange(n, dtype=np.float64)
+        i = np.floor(q).astype(np.int64)
+        f = (q - i) * self.FASES
+        j = f.astype(np.int64)
+        d = (f - j).astype(np.float32)[:, None]
+        h = self._H[j] * (1.0 - d) + self._H[j + 1] * d
+        idx = (i[:, None] + np.arange(self.PONTOS) - (self.PONTOS // 2 - 1)) % self.n
+        return np.einsum("nt,ntc->nc", h, self._buf[idx])
+
+    def le(self, n: int) -> np.ndarray:
+        with self._lock:
+            meio = self.PONTOS // 2 + 1
+            if self._p is None:
+                if self._w - self._ini < self.alvo + 2 * meio:  # ainda enchendo
+                    return np.zeros((n, 2), dtype=np.float32)
+                self._p, self._media = float(self._w) - self.alvo, self.alvo
+                y = self._le(self._p, 1.0, n)
+                self._p += n
+                m = min(n, 480)
+                y[:m] *= np.linspace(0.0, 1.0, m, dtype=np.float32)[:, None]
+                return y
+            atraso = self._w - self._p
+            self._media += (atraso - self._media) * min(1.0, n / (2.0 * SR))
+            r = 1.0 + float(np.clip((self._media - self.alvo) / (8.0 * SR), -0.003, 0.003))
+            if self._w - (self._p + r * n) < meio:             # faltou som: sai em 5 ms e recomeça com mais folga
+                k = max(0, min(n, int(self._w - self._p) - meio))
+                y = np.zeros((n, 2), dtype=np.float32)
+                if k > 0:
+                    y[:k] = self._le(self._p, 1.0, k)
+                    m = min(k, 240)
+                    y[k - m:k] *= np.linspace(1.0, 0.0, m, dtype=np.float32)[:, None]
+                self._p, self._ini = None, self._w             # recomeça só com o que ainda vai chegar: nada se repete
+                self.alvo = min(self.alvo + 0.02 * SR, 0.25 * SR)
+                self.faltas += 1
+                return y
+            y = self._le(self._p, r, n)
+            self._p += r * n
+            if atraso > self.alvo + 0.25 * SR:                 # ficou para trás de uma vez: volta ao ponto, cruzando
+                novo = float(self._w) - self.alvo - n
+                c = np.linspace(0.0, 1.0, n, dtype=np.float32)[:, None]
+                y = y * (1.0 - c) + self._le(novo, 1.0, n) * c
+                self._p, self._media = novo + n, self.alvo
+                self.saltos += 1
+            return y
+
+
+class Ramal:
+    """Uma derivação do som para uma saída: a saída do Original (vai para o ar) ou o fone do PC (só quem opera ouve)."""
+
+    TENTA_S = 5.0
+
+    def __init__(self, atraso_s: float = 0.06):
+        self.ponte = Ponte(atraso_s)
+        self.ganho = 1.0
+        self.mudo = False
+        self._g = 0.0
+        self.nivel = 0.0
+        self.erro = ""
+        self.dev: Optional[Dev] = None
+        self._out: Optional[OutputStream] = None
+        self._key: Optional[tuple] = None
+        self._tentou_t = 0.0
+
+    def entra(self, mono: np.ndarray, lr: Optional[np.ndarray] = None) -> None:
+        if self._out is not None:
+            self.ponte.escreve(mono if lr is None else lr)
+
+    def _render(self, n: int) -> np.ndarray:
+        x = self.ponte.le(n)
+        alvo = 0.0 if self.mudo else self.ganho
+        if self._g != alvo or alvo != 1.0:                     # volume e mudo andam em 10 ms, sem estalo
+            x = x * np.linspace(self._g, alvo, n, dtype=np.float32)[:, None]
+            self._g = alvo
+        if alvo > 1.0:                                         # em volume normal o som passa intocado
+            x = soft_limit(x)
+        self.nivel = max(float(np.max(np.abs(x))), self.nivel * 0.8)
+        return x
+
+    def ajusta(self, dev: Optional[Dev], ch: str, entrada: Optional[Dev] = None, pedido: str = "") -> None:
+        """Deixa a saída pedida aberta (dev=None: nenhuma). pedido: o nome escolhido, para dizer que ele sumiu."""
+        key = (dev.label, dev.index, ch) if dev is not None else (pedido, -1, ch) if pedido else None
+        agora = time.monotonic()
+        circulo = mesmo_cabo(entrada, dev)
+        if key == self._key and not circulo and self.erro != CIRCULO:
+            if key is None or self.ativo() or agora - self._tentou_t < self.TENTA_S:
+                return
+        self.fecha()
+        self._key, self._tentou_t = key, agora
+        if key is None:
+            return
+        if dev is None:
+            self.erro = "Saída não encontrada"
+            return
+        if circulo:
+            self.erro = CIRCULO
+            return
+        try:
+            self.ponte.zera()
+            out = OutputStream(dev, ch, self._render, lados=2)
+            out.start()
+            self.dev, self._out = dev, out
+        except Exception as e:  # noqa: BLE001
+            log.warning("não consegui abrir a saída %s: %s", dev.label, e)
+            self.erro = f"Não abriu: {e}"
+
+    def fecha(self) -> None:
+        st, self._out = self._out, None
+        self._key = self.dev = None
+        self.erro = ""
+        self.nivel = 0.0
+        self._g = 0.0
+        if st is not None:
+            st.stop()
+
+    def ativo(self) -> bool:
+        return self._out is not None and self._out.active()
 
 
 TESTE_MAX_S = 20 * 60                       # teste com arquivo: usa no máximo os primeiros 20 minutos

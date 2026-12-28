@@ -19,6 +19,14 @@ terceiros, confira cada licença no site oficial: algumas pedem aviso de autoria
 | soxr | conversão de taxa de amostragem | LGPL 2.1 |
 | NumPy | contas | BSD |
 | num2words | números por extenso antes da voz | LGPL |
+| PyAV, com o FFmpeg dentro | lê o áudio de vídeos no “Testar com arquivo” | PyAV: BSD. FFmpeg com x264 e x265: GPL |
+| certifi | certificados de segurança para download | MPL 2.0 |
+| Bibliotecas CUDA (NVIDIA) | conta na placa de vídeo | contrato da NVIDIA (CUDA EULA) |
+| Inno Setup | monta o instalador | própria, permite uso comercial; os autores pedem que empresas comprem a licença |
+
+Se um dia o programa for vendido ou distribuído, dois pontos pedem atenção primeiro: o FFmpeg com x264/x265 (GPL), que
+só serve para ler gravações de teste e pode sair sem fazer falta ao vivo, e as regras de uso do TranslateGemma e do
+Supertonic. O aviso que o Google pede para o TranslateGemma já vai no instalador (`AVISO-GEMMA.txt`).
 
 O modelo Seamless, da Meta, ficou de fora de propósito: a licença dele não permite uso comercial.
 
