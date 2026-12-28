@@ -303,6 +303,17 @@ meio da mesma pessoa. As vozes dessas conversas são das mesmas gravações do a
 Ficou o do meio: trechos menores atrasam menos, mas quebram mais as frases. A voz acelera até 35%; mudando aos poucos em vez de
 de uma vez, o atraso é o mesmo e a variação entre uma frase e a seguinte cai de 0,19 para 0,04.
 
+**A mesma conversa com os modelos de verdade** (montagem 15): podcast de 64 s sem pausa, com três pessoas e resposta de 1 segundo
+em inglês, português, inglês, espanhol e chinês ao mesmo tempo. O relógio anda mais devagar, para uma máquina sem placa passar pelo
+aperto de uma com placa (uns 2 s para conferir o idioma, ouvir, traduzir para todos e falar).
+
+| Canal | Atraso mediano | Pior | Frases puladas | Original de outro idioma |
+|---|---|---|---|---|
+| Português | 3,6 s | 4,2 s | 0 | nada |
+| Inglês | 3,9 s | 7,6 s | 0 | nada |
+| Espanhol | 4,8 s | 6,6 s | 0 | nada |
+| Chinês | 4,8 s | 6,3 s | 0 | nada |
+
 **Tradução em pedaços.** Com o começo da frase à vista, o tradutor acerta mais o sujeito (“They couldn't hear”, e não “I couldn't
 hear”, para “mas quem estava em casa / não ouvia nada”), mas às vezes engole o pedaço novo. Quando isso acontece, o pedaço é
 traduzido sozinho.

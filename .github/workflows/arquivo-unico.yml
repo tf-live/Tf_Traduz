@@ -1,7 +1,7 @@
 name: Instalador em arquivo único
 
 # A página de Releases não aceita arquivo de 2 GB ou mais, então lá o instalador completo fica em três partes.
-# Aqui a versão que está como Latest (já aprovada pelo robô) vira um .exe só, de 4 GB, com os mesmos arquivos.
+# Aqui o último instalador completo (COMPLETO, já aprovado pelo robô) vira um .exe só, de 4 GB, com os mesmos arquivos.
 # Ele fica guardado por 2 dias na página desta execução. Para gerar de novo: Actions → este item → Run workflow.
 # Dois dias, e não mais, porque o espaço gratuito da conta é contado por hora: 4 GB por 2 dias gastam metade do mês.
 on:
@@ -11,6 +11,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  COMPLETO: build-11                  # 0.1.6. As versões seguintes são atualizações, que se passam por cima dele
 
 concurrency:
   group: arquivo-unico
@@ -33,7 +36,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download --pattern "TF-Traduz-Instalador*" --dir baixados
+          gh release download "${{ env.COMPLETO }}" --pattern "TF-Traduz-Instalador*" --dir baixados
           if ($LASTEXITCODE) { exit 1 }
           Get-ChildItem baixados | Select-Object Name, Length | Out-Host
       - name: Instalar para pegar exatamente os arquivos que passaram nos testes

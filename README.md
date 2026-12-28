@@ -36,15 +36,15 @@ acabando, o rodapé avisa: feche outros programas, porque com ela cheia o som po
 
 ### Um arquivo só
 
-A página de Releases não aceita arquivo de 2 GB ou mais, por isso o completo fica lá em três partes. Para ter tudo num
+A página de Releases não aceita arquivo de 2 GB ou mais, por isso o completo (0.1.6) fica lá em três partes. Para tê-lo num
 `.exe` só, de 4 GB: aba **Actions** → **Instalador em arquivo único** → **Run workflow**. Em uns 30 minutos o link aparece no
 alto da página daquela execução e vale por 2 dias. Baixado uma vez, o arquivo serve para qualquer computador: guarde num HD
 ou pendrive.
 
 ### Atualizar
 
-Quem já tem a 0.1.5 ou mais nova instalada baixa **um arquivo só**, o `TF-Traduz-Atualizacao.exe`, na versão marcada como
-**Latest**, e abre. Ele traz o que a versão tem de novo, fecha o programa se estiver aberto e mantém os modelos e os seus ajustes
+Quem já tem a 0.1.5 ou mais nova instalada baixa **um arquivo só**, o `TF-Traduz-Atualizacao.exe`, e abre. A mais nova é a
+[0.2.0](https://github.com/tf-live/Tf_Traduz/releases/tag/build-15). Ele traz o que a versão tem de novo, fecha o programa se estiver aberto e mantém os modelos e os seus ajustes
 (entrada, saídas, vozes, volumes). Nada é baixado depois.
 
 O instalador completo mais recente é o da [0.1.6](https://github.com/tf-live/Tf_Traduz/releases/tag/build-11). Num computador
