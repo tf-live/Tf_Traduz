@@ -65,6 +65,7 @@ QCheckBox::indicator {{ width: 16px; height: 16px; }}
 QStatusBar {{ background: {CARD_ALT}; color: {MUTED}; border-top: 1px solid {BORDER}; }}
 QStatusBar::item {{ border: none; }}
 QStatusBar QLabel {{ color: {MUTED}; font-size: 12px; }}
+QStatusBar QLabel#mem {{ color: {AMBER}; font-weight: 700; }}
 QToolTip {{ background: #262b34; color: {TEXT}; border: 1px solid {BORDER}; }}
 QScrollBar:horizontal {{ height: 10px; background: {BG}; }}
 QScrollBar::handle:horizontal {{ background: #333a46; border-radius: 5px; min-width: 30px; }}

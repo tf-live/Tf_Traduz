@@ -12,7 +12,7 @@ from . import APP_NAME, __version__, config
 from .erros import Avisador, erro_em_segundo_plano
 from .paths import data_dir, logs_dir, models_dir, resource_path
 from .prioridade import som_na_frente
-from .vigia import Vigia
+from .vigia import Vigia, memoria_gb
 
 
 def setup_logging(console: bool = True) -> None:
@@ -74,6 +74,7 @@ def run_gui(tela_teste: str = "", robo: str = "", tradutor: str = "auto", comple
     log = logging.getLogger("tf_traduz")
     log.info("%s %s iniciando", APP_NAME, __version__)
     som_na_frente()
+    log.info("memória: %.1f GB livres de %.1f GB", *memoria_gb())
     cfg = config.AppConfig.padrao() if robo else config.load()      # o robô parte sempre do programa recém-instalado
     if cfg.asio:
         os.environ["SD_ENABLE_ASIO"] = "1"

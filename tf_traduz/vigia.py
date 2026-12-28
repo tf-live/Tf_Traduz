@@ -1,7 +1,7 @@
 """Vigia de travadas: anota no registro quando o programa inteiro ficou parado tempo bastante para o som sofrer.
 
 Uma tarefa acorda a cada 20 ms. Se ela mesma demorou para acordar, ninguém no programa andou, nem o som. No registro fica
-quanto durou e o que cada tarefa estava fazendo, que é o que aponta o culpado."""
+quanto durou, quanta memória sobrava e o que cada tarefa estava fazendo, que é o que aponta o culpado."""
 from __future__ import annotations
 
 import logging
@@ -12,6 +12,30 @@ import traceback
 from pathlib import Path
 
 log = logging.getLogger("tf_traduz.vigia")
+
+POUCA_GB = 0.7            # daqui para baixo o Windows usa o disco como memória, e tudo para por instantes, até outros programas
+BASTA_GB = 1.2            # o aviso só some quando volta a sobrar isto, para não ficar piscando
+
+
+def memoria_gb() -> tuple[float, float]:
+    """(livre, total) da memória do computador, em GB. (0, 0) se não deu para saber."""
+    try:
+        if sys.platform == "win32":
+            import ctypes
+
+            class Estado(ctypes.Structure):
+                _fields_ = [("tamanho", ctypes.c_ulong), ("uso", ctypes.c_ulong)] + [
+                    (n, ctypes.c_ulonglong) for n in ("total", "livre", "pag_total", "pag_livre", "virt_total", "virt_livre", "ext")]
+            e = Estado()
+            e.tamanho = ctypes.sizeof(e)
+            if not ctypes.WinDLL("kernel32").GlobalMemoryStatusEx(ctypes.byref(e)):
+                return 0.0, 0.0
+            return e.livre / 2**30, e.total / 2**30
+        v = dict(x.split(":", 1) for x in Path("/proc/meminfo").read_text().splitlines())
+        return int(v["MemAvailable"].split()[0]) / 2**20, int(v["MemTotal"].split()[0]) / 2**20
+    except Exception:  # noqa: BLE001
+        log.debug("não li a memória", exc_info=True)
+        return 0.0, 0.0
 
 
 class Vigia(threading.Thread):
@@ -41,7 +65,8 @@ class Vigia(threading.Thread):
                 self.travas.append((time.time(), d))
                 del self.travas[:-500]
                 if sum(1 for q, _ in self.travas if time.time() - q < 60) <= self.max_por_min:
-                    log.warning("o programa ficou parado por %.0f ms · %s", d * 1000, self._onde())
+                    log.warning("o programa ficou parado por %.0f ms · memória livre: %.1f GB · %s", d * 1000, memoria_gb()[0],
+                                self._onde())
             t0 = time.perf_counter()
 
     def para(self) -> None:

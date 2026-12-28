@@ -271,12 +271,15 @@ class LlamaTranslator:
         if not self.model_path.exists():
             raise FileNotFoundError(f"Modelo de tradução não encontrado: {self.model_path}")
         self.port = _free_port()
+        # 1024 fichas por pedido sobram: o maior trecho (12 s de fala) mais a tradução não passa de umas 700
         cmd = self.cmd_prefix + [str(self.server_exe), "-m", str(self.model_path), "--host", "127.0.0.1", "--port", str(self.port),
-               "-c", str(2048 * self.parallel), "-np", str(self.parallel), "--no-webui", "--offline",
-               "--swa-full"]      # guarda o começo do pedido (igual em toda frase) em vez de reprocessar
+               "-c", str(1024 * self.parallel), "-np", str(self.parallel), "--no-webui", "--offline",
+               "--swa-full",      # guarda o começo do pedido (igual em toda frase) em vez de reprocessar
+               "--cache-ram", "0"]        # sem isto o servidor vai guardando os pedidos antigos, até 8 GB de memória
         threads = self.threads
         if self.device == "cpu":
-            cmd += ["-dev", "none"]
+            # lê o modelo direto para a memória: aberto pelo mapa do Windows ele fica nela duas vezes (2 GB à toa)
+            cmd += ["-dev", "none", "--load-mode", "none", "-ub", "128"]
             if threads <= 0:       # no processador, usa os núcleos que houver (o padrão do servidor usa metade)
                 n = os.cpu_count() or 4
                 threads = n if n <= 4 else n // 2
