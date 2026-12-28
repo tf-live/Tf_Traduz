@@ -31,6 +31,7 @@ jobs:
       - uses: LABSN/sound-ci-helpers@19599c3a177e6420c061a473b5aa63d1bc73c925
       - name: Nomes e prioridades
         shell: pwsh
+        timeout-minutes: 5
         run: python nomes.py "$env:USERPROFILE\tf-modelos" 2>&1 | Tee-Object nomes.txt
       - name: Mostrar
         if: always()

@@ -47,17 +47,32 @@ def mostra(titulo):
         k.CloseHandle(h)
 
 
-threading.Thread(target=abre, name="abre-saida").start()
-with prioridade.trabalho_pesado("reconhecimento"):
-    stt = Stt(md / STT_DIR, num_threads=4)
-while not saidas:
-    time.sleep(0.05)
-mostra("reconhecimento carregado, saída aberta no meio")
-threading.Thread(target=abre, name="abre-saida").start()
+class Info(ctypes.Structure):
+    _fields_ = [("versao", ctypes.c_ulong), ("o_que", ctypes.c_ulong), ("ligada", ctypes.c_ulong)]
+
+
+i = Info(1, 0, 0)
+k.GetProcessInformation.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_ulong]
+ok = k.GetProcessInformation(k.GetCurrentProcess(), 4, ctypes.byref(i), ctypes.sizeof(i))
+print("economia de energia: leu", ok, "controla", hex(i.o_que), "ligada", hex(i.ligada), flush=True)
+
+
+def carrega(nome, f):
+    def vai():
+        with prioridade.trabalho_pesado(nome):
+            f()
+    t = threading.Thread(target=vai, name="carrega")
+    t.start()
+    abre()                                   # abre a saída no meio da carga, na tarefa principal, como a tela faz
+    t.join(200)
+    time.sleep(0.5)
+    mostra(nome)
+
+
+carrega("reconhecimento", lambda: Stt(md / STT_DIR, num_threads=4))
 tts = Tts(md, num_threads=3)
-with prioridade.trabalho_pesado("vozes"):
-    tts.load_supertonic()
-time.sleep(1)
-mostra("vozes")
+carrega("vozes", tts.load_supertonic)
+carrega("voz do mandarim", tts.load_kokoro)
 for o in saidas:
     o.stop()
+print("fim", flush=True)
