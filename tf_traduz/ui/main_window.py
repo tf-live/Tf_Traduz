@@ -5,7 +5,6 @@ import logging
 import threading
 import time
 
-import numpy as np
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (QComboBox, QDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton,
@@ -13,7 +12,7 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QFrame, QHBoxLayout, QLabel, 
 
 from .. import __version__, audio_io, config
 from ..config import AppConfig
-from ..dsp import SR, finish_tts, resample
+from ..dsp import finish_tts
 from ..erros import texto_erro
 from ..langs import LANGS
 from ..paths import logs_dir
@@ -42,7 +41,7 @@ class _Task(QObject):
 
 class MainWindow(QMainWindow):
     pergunta_ao_fechar = True    # no ar, fechar sem querer calaria os canais (o robô e os testes desligam)
-    avisa = Signal(str)          # aviso no rodapé vindo de uma tarefa de fundo (só a linha da tela mexe na tela)
+    amostra = Signal(object)     # voz pronta para experimentar: gerada no fundo, tocada pela tarefa da tela
 
     def __init__(self, cfg: AppConfig, session: Session):
         super().__init__()
@@ -137,7 +136,7 @@ class MainWindow(QMainWindow):
 
         sb = self.statusBar()
         self.sb_msg = QLabel("")
-        self.avisa.connect(self.sb_msg.setText)
+        self.amostra.connect(self._toca_amostra)
         sb.addWidget(self.sb_msg, 1)
         self.sb_mem = QLabel("")
         self.sb_mem.setObjectName("mem")
@@ -296,31 +295,34 @@ class MainWindow(QMainWindow):
         if eng is None or eng.tts is None:
             return None
 
-        def play(texto: str, lang: str, sid: int, dev_label: str) -> None:
+        def play(texto: str, lang: str, sid: int, diz) -> None:
+            """Gera a amostra numa tarefa de fundo e toca no fone do PC. diz(texto): mostra o andamento na janela do idioma."""
+            diz("Preparando a amostra…")
+
             def work():
                 try:
                     if not eng.tts.ready_for(lang):
                         if LANGS[lang].tts == "kokoro" and eng.tts.has_kokoro():
                             eng.tts.load_kokoro()
                         else:
-                            self.avisa.emit("A voz deste idioma ainda não foi baixada.")
+                            self.amostra.emit((None, "A voz deste idioma ainda não foi baixada.", diz))
                             return
                     x, sr = eng.tts.synth(texto, lang, sid)
-                    a = finish_tts(x, sr, 0.1)
-                    dev = audio_io.find(dev_label, "output")
-                    s = audio_io.sd()
-                    if dev is not None:
-                        y = resample(a, SR, dev.sr)
-                        out = np.zeros((len(y), dev.n_out), np.float32)
-                        out[:, : min(2, dev.n_out)] = y[:, None]
-                        s.play(out, dev.sr, device=dev.index)
-                    else:
-                        s.play(a, SR)
+                    self.amostra.emit((finish_tts(x, sr, 0.1), "", diz))
                 except Exception as e:  # noqa: BLE001
-                    log.exception("não tocou a amostra")
-                    self.avisa.emit(f"Não consegui tocar a amostra: {texto_erro(e)}")
-            threading.Thread(target=work, daemon=True).start()
+                    log.exception("não gerou a amostra")
+                    self.amostra.emit((None, f"Não consegui gerar a amostra: {texto_erro(e)}", diz))
+            threading.Thread(target=work, daemon=True, name="amostra").start()
         return play
+
+    def _toca_amostra(self, pacote) -> None:
+        som, motivo, diz = pacote
+        if som is not None:
+            motivo = self.session.toca_amostra(som) or "Tocando só no PC, no fone escolhido no alto da tela."
+        try:
+            diz(motivo)
+        except RuntimeError:                  # a janela do idioma já foi fechada
+            self.sb_msg.setText(motivo)
 
     def _add_channel(self) -> None:
         usados = {c.lang for c in self.cfg.channels}

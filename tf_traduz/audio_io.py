@@ -588,6 +588,29 @@ class Ramal:
         return self._out is not None and self._out.active()
 
 
+class Amostra:
+    """Toca um som curto uma vez, numa saída só dela (a amostra de uma voz, no fone de quem opera)."""
+
+    def __init__(self, dev: Dev, x48: np.ndarray, ganho: float = 1.0):
+        self.x = soft_limit(np.asarray(x48, dtype=np.float32) * ganho)
+        self.pos = 0
+        self._out = OutputStream(dev, "LR", self._render, lados=2, folga_s=LATENCIA_RAMAL)
+        self._out.start()
+
+    def _render(self, n: int) -> np.ndarray:
+        y = np.zeros((n, 2), dtype=np.float32)
+        b = self.x[self.pos:self.pos + n]
+        y[:len(b)] = b[:, None]
+        self.pos += n
+        return y
+
+    def acabou(self) -> bool:
+        return self.pos > len(self.x) + SR // 2 or not self._out.active()      # meio segundo a mais: esvazia a folga
+
+    def stop(self) -> None:
+        self._out.stop()
+
+
 TESTE_MAX_S = 20 * 60                       # teste com arquivo: usa no máximo os primeiros 20 minutos
 
 

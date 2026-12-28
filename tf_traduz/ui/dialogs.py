@@ -96,8 +96,9 @@ class ChannelDialog(QDialog):
             h.addWidget(combo, 1)
             b = QPushButton("▶ Ouvir")
             b.setEnabled(self._play is not None)
-            if self._play is None:
-                b.setToolTip("As vozes ainda estão carregando. Quando o rodapé disser “Tudo pronto”, abra esta janela de novo.")
+            b.setToolTip("Toca só no PC, no fone escolhido no alto da tela. Não vai para a saída deste canal."
+                         if self._play is not None else
+                         "As vozes ainda estão carregando. Quando o rodapé disser “Tudo pronto”, abra esta janela de novo.")
             b.clicked.connect(lambda _=False, g=g: self._ouvir(g))
             h.addWidget(b)
             form.addRow("Voz masculina" if g == "M" else "Voz feminina", w)
@@ -163,7 +164,7 @@ class ChannelDialog(QDialog):
             return
         code = self.lang.currentData()
         sid = (self.vm if g == "M" else self.vf).currentData()
-        self._play(AMOSTRA.get(code, AMOSTRA["en"]), code, sid, self.dev.currentData() or "")
+        self._play(AMOSTRA.get(code, AMOSTRA["en"]), code, sid, self.aviso.setText)
 
     def _save(self) -> None:
         c = self.cfg

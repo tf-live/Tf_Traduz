@@ -272,6 +272,7 @@ class Robo(QObject):
         if grav is not None and not s.missing_assets():
             yield self.ate(lambda: not s.engine._stt_thread.is_alive(), 40, "o reconhecimento não terminou")
             self._confere_o_fone(novo, ouvido)
+            yield from self._amostra_no_fone(next(iter(w.cards.values())))
         self._caixa_esperada = True
         self.clica(_botao(novo, "✕"))
         cx = yield self.janela(QMessageBox)
@@ -347,6 +348,10 @@ class Robo(QObject):
             self.exige(not w.original.aviso.isVisible(), "o aviso de silêncio sumiu")
         finally:
             toca.stop()
+        self.clica(next(b for b in w.findChildren(QPushButton) if "Dispositivos" in b.text()))
+        yield 1.0
+        self.exige(w.session.entrada.ativo() and w.original.dev.currentData() == c.grava.label,
+                   f"⟳ Dispositivos procurou de novo ({len(w._in_devs)} entradas, {len(w._out_devs)} saídas) e voltou a escutar")
         from .audio_io import mesmo_cabo
         if mesmo_cabo(c.grava, c.toca):
             o = w.original
@@ -418,6 +423,27 @@ class Robo(QObject):
                    f"OUVIR no PC: o fone recebeu só o canal escolhido ({LANGS[lang].nome}: “{texto}”)")
         card.b_ouvir.click()
         self.exige(s.ouvindo == "" and not s.fone.ativo(), "clicar de novo em OUVIR solta o fone")
+
+    def _amostra_no_fone(self, card):
+        """▶ Ouvir, na janela do idioma: a voz toca só no fone do PC (que nesta prova é o cabo)."""
+        import soundfile as sf
+
+        from .cabos import GravaFora
+        from .ui.dialogs import ChannelDialog
+        g = GravaFora(self.cabo, self.out / "cabo.npy")
+        yield self.ate(g.pronto, 30, "o gravador da prova não começou")
+        self.clica(_botao(card, "✎"))
+        d = yield self.janela(ChannelDialog)
+        self.clica(_botao(d, "▶ Ouvir"))
+        yield self.ate(lambda: "Tocando" in d.aviso.text() or "não" in d.aviso.text().lower(), 60, "a amostra não ficou pronta")
+        self.exige("só no PC" in d.aviso.text(), f"▶ Ouvir uma voz no lápis: “{d.aviso.text()}”")
+        yield self.ate(lambda: self.w.session._amostra is None, 30, "a amostra não terminou")
+        self.clica(_botao(d, "Cancelar"))
+        yield self.ate(lambda: not d.isVisible(), 10, "a janela do lápis não fechou")
+        y = g.stop()
+        sf.write(str(self.out / "amostra-no-pc.mp3"), y, SR, format="MP3")
+        som = np.flatnonzero(np.abs(y) > 0.01)
+        self.exige(len(som) and (som[-1] - som[0]) > SR, f"a amostra chegou ao fone ({(som[-1] - som[0]) / SR if len(som) else 0:.1f} s de voz)")
 
     def _lapis(self, card):
         from .ui.dialogs import ChannelDialog
