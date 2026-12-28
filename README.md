@@ -48,7 +48,9 @@ e guarda o resultado. Nas vezes seguintes é rápido. Abra o programa uma vez an
 - **ORIGINAL** (à esquerda): escolha a entrada e os canais dela. O programa **escuta desde que abre**, sem precisar do
   INICIAR: o medidor já se mexe. Mostra também o **idioma falado agora** e se a voz é masculina ou feminina. Se nada
   estiver chegando, o aviso amarelo diz o que conferir.
-- **INICIAR**: liga a tradução e as saídas. Sem ele, os canais de idioma ficam em silêncio.
+  - **Saída do original**: leva o som para outro cabo ou interface, com volume e **MUDO** (veja abaixo).
+- **INICIAR**: liga a tradução e as saídas dos idiomas. Sem ele, os canais de idioma ficam em silêncio.
+- **🎧 OUVIR**, em cada cartão: escuta aquele canal só no PC, no fone ou na caixa escolhida no alto da tela (veja abaixo).
 - **Um cartão por idioma**: abre com Português e Inglês. Em cada um:
   - luz **“Este idioma está sendo falado”** e borda verde quando o original está nesse idioma;
   - luz **“Recebendo o Original”** com um medidor pequeno: prova de que o sinal chega ao tradutor;
@@ -108,6 +110,24 @@ O resultado sai na tela e na pasta `tf-traduz-saida` (relatório e um MP3 do que
 
 O TF Traduz abre os dispositivos em WASAPI compartilhado, o modo mais compatível: outros programas podem
 usar o mesmo cabo ao mesmo tempo.
+
+## Rotear o original e ouvir no PC
+
+**Saída do ORIGINAL.** No cartão do ORIGINAL, escolha a saída: o som passa direto para ela, em estéreo e sem o atraso dos
+idiomas. Funciona desde que o programa abre, com ou sem INICIAR, e ligar ou desligar a tradução não interrompe. O volume e
+o MUDO dali valem só para essa saída: os idiomas continuam recebendo o original normalmente.
+
+- Escolhendo a entrada como “Canais 1+2 somados”, os dois lados saem separados, em estéreo. Com “Só canal 3”, por exemplo,
+  aquele canal sai igual nos dois lados.
+- O programa não deixa sair pelo **mesmo cabo da entrada**: o som voltaria em círculo. Isso vale também para os idiomas.
+- Fechar o programa corta essa saída. Se ela estiver em uso, ele pergunta antes.
+
+**🎧 OUVIR.** O botão de cada cartão toca aquele canal só no PC, sem mudar nada no que sai para os cabos. É um canal por
+vez: clicar em outro troca, clicar de novo desliga.
+
+- Escolha o fone ou a caixa no alto da tela, com o volume ao lado. O começo é a saída padrão do Windows.
+- Funciona com o canal no **MUDO** e até sem saída nenhuma escolhida: dá para conferir uma tradução antes de mandar para o ar.
+- O ORIGINAL pode ser ouvido a qualquer momento; os idiomas, depois do INICIAR.
 
 ## O que esperar
 

@@ -40,6 +40,7 @@ class _Task(QObject):
 
 
 class MainWindow(QMainWindow):
+    pergunta_ao_fechar = True    # no ar, fechar sem querer calaria os canais (o robô e os testes desligam)
     avisa = Signal(str)          # aviso no rodapé vindo de uma tarefa de fundo (só a linha da tela mexe na tela)
 
     def __init__(self, cfg: AppConfig, session: Session):
@@ -490,6 +491,12 @@ class MainWindow(QMainWindow):
                 self.sb_msg.setText("O arquivo de teste terminou.")
 
     def closeEvent(self, ev: QCloseEvent) -> None:
+        if self.pergunta_ao_fechar and (self.session.running or self.session.rota.ativo()):
+            r = QMessageBox.question(self, "TF Traduz", "O programa está no ar: os canais de idioma e a saída do Original "
+                                     "vão ficar mudos.\n\nFechar mesmo assim?", QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if r != QMessageBox.Yes:
+                ev.ignore()
+                return
         self.cfg.window = {"w": self.width(), "h": self.height()}
         self._save()
         self.timer.stop()

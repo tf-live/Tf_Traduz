@@ -140,7 +140,7 @@ def test_ouvir_no_pc_pega_o_canal_antes_do_mudo_e_nao_muda_a_saida():
 class SaidaFalsa:
     abertas: list = []
 
-    def __init__(self, dev, ch, render, lados=1):
+    def __init__(self, dev, ch, render, lados=1, folga_s=None):
         self.dev, self.ch, self.render, self.lados, self.viva = dev, ch, render, lados, False
         self.pico = 0.0
 
@@ -280,3 +280,25 @@ def test_entrada_que_cai_no_ar_volta_sozinha(app, saidas, tmp_path, monkeypatch,
     EntradaFalsa.volume = 0.3
     assert roda(app, 3, lambda: w.original.sinal.isOn()) and s.running
     w.close()
+
+
+def test_fechar_no_ar_pergunta_antes(app, saidas, tmp_path, monkeypatch, sem_erros):  # noqa: F811
+    from tf_traduz.ui import main_window as mw
+    w, s, cfg = _janela(tmp_path, monkeypatch)
+    w.pergunta_ao_fechar = True
+    respostas, perguntas = [mw.QMessageBox.No, mw.QMessageBox.Yes], []
+    monkeypatch.setattr(mw.QMessageBox, "question", lambda *a: (perguntas.append(a[2]), respostas.pop(0))[1])
+    w.original.out_dev.setCurrentIndex(w.original.out_dev.findData(SAIDAS[2].label))
+    w.close()                                                               # parado, mas com o Original roteado: pergunta
+    assert w.isVisible() and "no ar" in perguntas[0] and s.rota.ativo()
+    w.close()
+    assert not w.isVisible() and not s.rota.ativo() and len(perguntas) == 2
+
+
+def test_fechar_parado_nao_pergunta(app, saidas, tmp_path, monkeypatch, sem_erros):  # noqa: F811
+    from tf_traduz.ui import main_window as mw
+    w, s, cfg = _janela(tmp_path, monkeypatch)
+    w.pergunta_ao_fechar = True
+    monkeypatch.setattr(mw.QMessageBox, "question", lambda *a: pytest.fail("perguntou à toa"))
+    w.close()
+    assert not w.isVisible()

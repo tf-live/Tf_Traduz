@@ -238,6 +238,15 @@ class _Grava:
                                                 channels=_nch(self.dev.n_in), dtype="float32", callback=self._cb)
         self.stream.start()
 
+    def espera(self, seg: float = 0.5, prazo: float = 5.0) -> None:
+        """Só segue quando o gravador já está recebendo de verdade (alguns cabos demoram a acordar)."""
+        fim = time.monotonic() + prazo
+        while time.monotonic() < fim and self.gravado_s() < seg:
+            time.sleep(0.02)
+
+    def gravado_s(self) -> float:
+        return sum(len(b) for b in self.blocos) / self.dev.sr
+
     def stop(self) -> np.ndarray:
         if self.stream is not None:
             self.stream.stop()
@@ -468,7 +477,8 @@ def _prova_rotas(out: Path, cabos: list[Cabo], diz, marca) -> None:
             sess.escuta()
             ga.start()
             gb.start()
-            time.sleep(1.0)
+            ga.espera()
+            gb.espera()
             toc = _Toca(a.toca, x)
             toc.start()
             time.sleep(4.0)
@@ -504,7 +514,7 @@ def _prova_rotas(out: Path, cabos: list[Cabo], diz, marca) -> None:
         try:
             sess.escuta()
             g.start()
-            time.sleep(1.0)
+            g.espera()
             sess.start()
             time.sleep(10.0)
             faltas, erro = sess.rota.ponte.faltas, sess.rota.erro
@@ -529,7 +539,7 @@ def _prova_rotas(out: Path, cabos: list[Cabo], diz, marca) -> None:
     try:
         sess.ouve("pt")
         g.start()
-        time.sleep(1.0)
+        g.espera()
         sess.start()
         time.sleep(10.0)
         faltas, erro = sess.fone.ponte.faltas, sess.fone.erro

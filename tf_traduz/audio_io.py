@@ -21,6 +21,11 @@ from .dsp import SR, StreamResampler, resample, soft_limit
 
 log = logging.getLogger("tf_traduz.audio")
 
+# Folga dos dispositivos, em segundos. O padrão do Windows dá 22 ms e, com o computador ocupado, o programa chega a
+# demorar 54 ms para entregar um bloco: o som picotava (medido no Windows; ver docs/MEDICOES.md).
+LATENCIA_ENTRADA = 0.12          # na entrada a folga não atrasa nada: o som é entregue assim que chega
+LATENCIA_SAIDA = 0.12            # canais de idioma: já andam segundos atrás, 0,1 s não faz diferença
+LATENCIA_RAMAL = 0.08            # Original roteado e fone: menos, para o som não descolar da imagem
 _sd = None
 _ABERTOS: set = set()       # fluxos em uso: se o Python descartasse um deles, a placa de som chamaria um endereço que já não existe
 
@@ -164,7 +169,7 @@ class InputStream:
     def start(self) -> None:
         s = sd()
         self.stream = s.InputStream(device=self.dev.index, samplerate=self.dev.sr, channels=self.nch,
-                                    dtype="float32", latency="high", callback=self._cb)
+                                    dtype="float32", latency=LATENCIA_ENTRADA, callback=self._cb)
         _ABERTOS.add(self)
         self.stream.start()
 
@@ -187,10 +192,12 @@ class OutputStream:
 
     lados=1: o mesmo som em todos os canais escolhidos (canais de idioma). lados=2: estéreo (Original e fone)."""
 
-    def __init__(self, dev: Dev, ch_sel: str, render: Callable[[int], np.ndarray], lados: int = 1):
+    def __init__(self, dev: Dev, ch_sel: str, render: Callable[[int], np.ndarray], lados: int = 1,
+                 folga_s: Optional[float] = None):
         self.dev = dev
         self.render = render
         self.lados = lados
+        self.folga_s = LATENCIA_SAIDA if folga_s is None else folga_s
         self.nch = max(1, dev.n_out)
         self.sel = parse_channels(ch_sel, self.nch)
         self.rs = StreamResampler(SR, dev.sr, lados)
@@ -225,7 +232,7 @@ class OutputStream:
     def start(self) -> None:
         s = sd()
         self.stream = s.OutputStream(device=self.dev.index, samplerate=self.dev.sr, channels=self.nch,
-                                     dtype="float32", latency="high", callback=self._cb)
+                                     dtype="float32", latency=self.folga_s, callback=self._cb)
         _ABERTOS.add(self)
         self.stream.start()
 
@@ -549,7 +556,7 @@ class Ramal:
             return
         try:
             self.ponte.zera()
-            out = OutputStream(dev, ch, self._render, lados=2)
+            out = OutputStream(dev, ch, self._render, lados=2, folga_s=LATENCIA_RAMAL)
             out.start()
             self.dev, self._out = dev, out
         except Exception as e:  # noqa: BLE001

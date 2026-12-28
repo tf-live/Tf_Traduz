@@ -175,6 +175,29 @@ Medido no som que sai do canal, com um tom por idioma:
 Com as vozes de verdade, homem falando inglês por baixo do português: o Whisper entendeu todas as palavras da
 tradução sem bafinho, com −18 dB e com −12 dB. Não foi testado com som de sala de verdade (eco, palmas, música).
 
+## 27/12/2026 — som sem picotar, saída do original e ouvir no PC
+
+**Folga das saídas no Windows.** Um tom contínuo tocado pelo programa num cabo (VB-CABLE), gravado por outro processo, com o
+computador livre e depois no limite (seis tarefas pesadas em quatro núcleos):
+
+| Folga pedida | Folga real | Maior demora do programa | Buracos no som |
+|---|---|---|---|
+| padrão do Windows (usado até a 0.1.4) | 22 ms | 54 ms | 55 ms |
+| 0,04 s | 50 ms | 41 ms | nenhum |
+| 0,08 s | 90 ms | 46 ms | nenhum |
+| 0,12 s | 130 ms | 35 ms | nenhum |
+
+Desde a 0.1.5 os canais de idioma usam 0,12 s (eles já andam segundos atrás) e a saída do original e o fone, 0,08 s.
+
+**Passagem do original de um cabo para outro.** As duas placas nunca andam no mesmo relógio; o programa ajusta a velocidade
+em milésimos para o atraso não crescer. Simulado com relógios até 0,03% diferentes por 4 minutos: nenhum buraco, nenhum
+estalo, resposta plana até 20 kHz, atraso parado em 60 ms (±3 ms), esquerda e direita separadas.
+
+Com três dispositivos de áudio virtuais no Linux: 12 s de tom passaram inteiros do cabo A para o B, ligando e desligando a
+tradução no meio, sem nenhum buraco e no mesmo volume. Do cabo A ao B: 95 a 137 ms.
+
+**Falta medir** no Windows com VAC o atraso total da passagem do original, que deve ficar perto de 0,2 s.
+
 ## Falta medir
 
 - Tempo de ouvir, traduzir e falar no PC do evento (o rodapé do programa mostra esses três tempos).

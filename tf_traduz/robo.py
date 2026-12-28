@@ -51,6 +51,7 @@ class Robo(QObject):
     def __init__(self, win, out: Path, app, completo: bool = False, cabo: str = ""):
         super().__init__()
         self.w, self.app, self.completo, self.cabo = win, app, completo, cabo
+        win.pergunta_ao_fechar = False
         self.out = Path(out)
         self.out.mkdir(parents=True, exist_ok=True)
         self.linhas: list[str] = []
@@ -197,8 +198,11 @@ class Robo(QObject):
         self.exige(w.b_start.text().endswith("INICIAR"), "terminou o arquivo e voltou para INICIAR")
 
         # conversa de verdade, num MP4, com os controles mexidos no ar
-        video, dur = self._conversa()
+        video, dur, conversa = self._conversa()
         self._usa_arquivo(video)
+        grav = None
+        if self.cabo:                          # o ORIGINAL sai pelo cabo, escolhido na tela; a prova grava o cabo
+            grav = yield from self._roteia_o_original()
         self.luzes.clear()
         t0 = time.monotonic()
         self.clica(w.b_start)
@@ -232,6 +236,9 @@ class Robo(QObject):
                    f"traduções; Inglês: {en_.n_pass} e {en_.n_tts}; frases sem tradução: {semtr})")
         self.diz(True, "luzes de idioma falado: " + (" → ".join(LANGS[l].nome for l in self.luzes) or "nenhuma a tempo")
                  + f" · último texto: “{s.engine.last_text}”")
+        if grav is not None:
+            self._confere_a_rota(grav.stop(), conversa)
+            w.original.out_dev.setCurrentIndex(0)
         st = s.engine.stats
         self.diz(True, f"tempos nesta máquina: ouvir {st['stt_ms'] / 1000:.1f} s · traduzir {st['mt_ms'] / 1000:.1f} s · "
                        f"falar {st['tts_ms'] / 1000:.1f} s")
@@ -250,13 +257,21 @@ class Robo(QObject):
         self.diz(True, f"botão + adicionou {novo.title.text()} com o programa no ar")
         if not s.missing_assets():
             zh = s.engine.channel(novo.cfg.id)
+            if self.cabo:                      # OUVIR no PC: o canal novo não tem saída nenhuma, só o "fone" (o cabo) ouve
+                grav = yield from self._ouve_no_cabo(novo)
             yield self.ate(lambda: zh.n_tts >= 1, 120, "o chinês não falou nenhuma tradução")
             self.diz(True, f"o chinês já falou a tradução: “{zh.last_text}”")
             self.foto("3-chines")
+            if self.cabo:
+                yield 0.5
+                ouvido = grav.stop()
         t0 = time.monotonic()
         self.clica(w.b_start)
         yield self.ate(lambda: not s.running, 10, "PARAR não parou")
         self.diz(True, f"PARAR no meio parou em {time.monotonic() - t0:.1f} s")
+        if grav is not None and not s.missing_assets():
+            yield self.ate(lambda: not s.engine._stt_thread.is_alive(), 40, "o reconhecimento não terminou")
+            self._confere_o_fone(novo, ouvido)
         self._caixa_esperada = True
         self.clica(_botao(novo, "✕"))
         cx = yield self.janela(QMessageBox)
@@ -332,6 +347,75 @@ class Robo(QObject):
             self.exige(not w.original.aviso.isVisible(), "o aviso de silêncio sumiu")
         finally:
             toca.stop()
+        from .audio_io import mesmo_cabo
+        if mesmo_cabo(c.grava, c.toca):
+            o = w.original
+            o.out_dev.setCurrentIndex(o.out_dev.findData(c.toca.label))
+            yield self.ate(lambda: "mesmo cabo" in o.err_saida.text(), 3, "deixou o Original sair pelo próprio cabo da entrada")
+            self.diz(not w.session.rota.ativo(), "sair pelo mesmo cabo da entrada: não deixa e explica")
+            o.out_dev.setCurrentIndex(0)
+
+    def _roteia_o_original(self):
+        """Escolhe o cabo na saída do ORIGINAL e começa a gravar o que chega do outro lado."""
+        from .cabos import _Grava, cabo
+        c = cabo(self.cabo)
+        o = self.w.original
+        o.out_dev.setCurrentIndex(o.out_dev.findData(c.toca.label))
+        yield self.ate(lambda: self.w.session.rota.ativo(), 5, "a saída do Original não abriu")
+        g = _Grava(c.grava)
+        g.start()
+        yield self.ate(lambda: g.gravado_s() > 0.3, 10, "o gravador da prova não começou")
+        return g
+
+    def _confere_a_rota(self, y: np.ndarray, x: np.ndarray) -> None:
+        """O que chegou pelo cabo é a conversa inteira? Acha o atraso e compara amostra por amostra."""
+        import soundfile as sf
+        sf.write(str(self.out / "original-pela-saida.mp3"), y, SR, format="MP3")
+        n = 1 << int(np.ceil(np.log2(len(x) + len(y))))
+        i = int(np.argmax(np.fft.irfft(np.fft.rfft(y, n) * np.conj(np.fft.rfft(x, n)), n)[: len(y)]))
+        # em janelas de 0,2 s, cada uma com o seu ajuste: a ponte entre os relógios anda milésimos mais rápido ou devagar
+        jan, folga, m = SR // 5, int(0.15 * SR), 1 << 15
+        notas = []
+        for a in range(0, len(x) - jan, jan):
+            t = x[a:a + jan]
+            if np.sqrt(np.mean(t * t)) < 0.01:
+                continue                       # pausa entre as falas
+            z = y[max(0, i + a - folga):max(0, i + a - folga) + jan + 2 * folga]
+            z = np.concatenate([z, np.zeros(max(0, jan + 2 * folga - len(z)), np.float32)])
+            j = int(np.argmax(np.fft.irfft(np.fft.rfft(z, m) * np.conj(np.fft.rfft(t, m)), m)[: 2 * folga]))
+            w = z[j:j + jan]
+            notas.append(float(np.dot(w, t) / (np.linalg.norm(w) * np.linalg.norm(t) + 1e-9)))
+        ruins = sum(1 for v in notas if v < 0.9)
+        faltas = self.w.session.rota.ponte.faltas
+        self.exige(notas and np.median(notas) > 0.95 and ruins <= 0.15 * len(notas),
+                   f"a saída do ORIGINAL levou a conversa pelo cabo (semelhança {np.median(notas):.3f} de 1; "
+                   f"{len(notas) - ruins} de {len(notas)} trechos de 0,2 s intactos; faltas de som: {faltas})")
+
+    def _ouve_no_cabo(self, card):
+        from .cabos import _Grava, cabo
+        c = cabo(self.cabo)
+        w = self.w
+        w.fone_dev.setCurrentIndex(w.fone_dev.findData(c.toca.label))
+        card.b_ouvir.click()
+        g = _Grava(c.grava)
+        g.start()
+        yield self.ate(lambda: g.gravado_s() > 0.3, 10, "o gravador da prova não começou")
+        return g
+
+    def _confere_o_fone(self, card, y: np.ndarray) -> None:
+        import soundfile as sf
+
+        from .dsp import SR_ANA, resample
+        sf.write(str(self.out / "ouvir-no-pc.mp3"), y, SR, format="MP3")
+        s = self.w.session
+        som = np.flatnonzero(np.abs(y) > 0.01)
+        self.exige(len(som) > SR // 4, "OUVIR no PC: chegou som ao fone")
+        lang, texto = s.engine.stt.transcribe(resample(y[som[0]:som[-1]], SR, SR_ANA), candidates=["zh", "pt", "en"])
+        falso = getattr(s.translator, "backend", "") == "teste"      # o tradutor de mentira devolve o texto em inglês
+        self.exige((falso or lang == card.cfg.lang) and s.ouvindo == card.cfg.id and card.b_ouvir.isChecked(),
+                   f"OUVIR no PC: o fone recebeu só o canal escolhido ({LANGS[lang].nome}: “{texto}”)")
+        card.b_ouvir.click()
+        self.exige(s.ouvindo == "" and not s.fone.ativo(), "clicar de novo em OUVIR solta o fone")
 
     def _lapis(self, card):
         from .ui.dialogs import ChannelDialog
@@ -357,7 +441,7 @@ class Robo(QObject):
         if not dizer:
             self.diz(True, "Ajustes abriu e salvou no ar")
 
-    def _conversa(self) -> tuple[Path, float]:
+    def _conversa(self) -> tuple[Path, float, np.ndarray]:
         """Gera a conversa com as vozes do programa e grava num MP4 (como uma gravação do vMix)."""
         import av
 
@@ -377,4 +461,4 @@ class Robo(QObject):
                     c.mux(pkt)
             for pkt in st.encode(None):
                 c.mux(pkt)
-        return f, len(x) / SR
+        return f, len(x) / SR, x
