@@ -431,12 +431,13 @@ class Ponte:
         self._p: Optional[float] = None    # posição de leitura (com fração); None = esperando encher
         self._media = 0.0                  # atraso médio, sem o sobe e desce dos blocos
         self._lock = threading.Lock()
-        self.faltas = 0
+        self._calada = 0                   # há quantas amostras está muda desde que faltou som (0 = não faltou)
+        self.faltas = 0                    # engasgos curtos; a fonte parar de vez não conta
         self.saltos = 0
 
     def zera(self) -> None:
         with self._lock:
-            self._w = self._ini = 0
+            self._w = self._ini = self._calada = 0
             self._p = None
 
     def escreve(self, x: np.ndarray) -> None:
@@ -472,8 +473,14 @@ class Ponte:
             meio = self.PONTOS // 2 + 1
             if self._p is None:
                 if self._w - self._ini < self.alvo + 2 * meio:  # ainda enchendo
+                    self._calada += n if self._calada else 0
                     return np.zeros((n, 2), dtype=np.float32)
-                self._p, self._media = float(self._w) - self.alvo, self.alvo
+                if 0 < self._calada < self.alvo + 0.3 * SR:     # o som voltou logo: foi engasgo, pede mais folga
+                    self.faltas += 1
+                    self.alvo = min(self.alvo + 0.02 * SR, 0.25 * SR)
+                self._calada = 0
+                self._p = max(float(self._w) - self.alvo, float(self._ini + meio))      # nunca antes do ponto da falta
+                self._media = self._w - self._p
                 y = self._le(self._p, 1.0, n)
                 self._p += n
                 m = min(n, 480)
@@ -490,8 +497,7 @@ class Ponte:
                     m = min(k, 240)
                     y[k - m:k] *= np.linspace(1.0, 0.0, m, dtype=np.float32)[:, None]
                 self._p, self._ini = None, self._w             # recomeça só com o que ainda vai chegar: nada se repete
-                self.alvo = min(self.alvo + 0.02 * SR, 0.25 * SR)
-                self.faltas += 1
+                self._calada = n
                 return y
             y = self._le(self._p, r, n)
             self._p += r * n

@@ -57,10 +57,12 @@ def test_relogios_diferentes_nao_dao_estalo_nem_buraco(ppm):
     assert abs(np.max(np.abs(y[:, 1])) - 0.25) < 0.005                      # esquerda e direita seguem separadas
 
 
-def test_engasgo_cala_sem_estalo_e_volta_com_mais_folga():
+@pytest.mark.parametrize("fim,engasgo", [(5.12, True), (7.0, False)])
+def test_engasgo_cala_sem_estalo_e_volta_com_mais_folga(fim, engasgo):
     p = Ponte(0.06)
-    y = _duas_placas(0, 12, p, para=(5.0, 5.4))
-    assert p.faltas >= 1 and p.alvo > 0.06 * SR
+    y = _duas_placas(0, 12, p, para=(5.0, fim))
+    # engasgo curto pede mais folga; a fonte parar por um tempo (troca de entrada) não é motivo para aumentar o atraso
+    assert (p.faltas >= 1 and p.alvo > 0.06 * SR) if engasgo else (p.faltas == 0 and p.alvo == 0.06 * SR)
     passo = 0.5 * 2 * np.pi * 997 / SR
     assert np.max(np.abs(np.diff(y[:, 0]))) < 1.1 * passo                   # saiu e voltou em rampa
     fim = y[8 * SR:]
