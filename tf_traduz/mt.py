@@ -292,7 +292,7 @@ class LlamaTranslator:
             env["LD_LIBRARY_PATH"] = bindir + os.pathsep + env.get("LD_LIBRARY_PATH", "")
         kw = {}
         if sys.platform == "win32":
-            kw["creationflags"] = 0x08000000  # CREATE_NO_WINDOW
+            kw["creationflags"] = 0x08000000 | (0x4000 if os.environ.get("TF_PRIO", "A") in "CE" else 0)
         log.info("subindo tradutor: %s", " ".join(cmd))
         with _filho_sem_caixa_de_erro():
             self.proc = subprocess.Popen(cmd, cwd=bindir, env=env, stdin=subprocess.DEVNULL,

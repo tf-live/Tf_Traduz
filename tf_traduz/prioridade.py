@@ -14,6 +14,9 @@ import sys
 log = logging.getLogger("tf_traduz.prioridade")
 
 ACIMA_DO_NORMAL = 0x00008000          # classe do processo
+V = os.environ.get("TF_PRIO", "A")
+if V in "DE":
+    ACIMA_DO_NORMAL = 0x20
 MAIS_BAIXA = -2                       # da tarefa: dentro da classe acima, equivale à de um programa comum
 
 
@@ -51,7 +54,7 @@ def som_na_frente() -> bool:
 
 def esta_tarefa_e_pesada() -> None:
     """A tarefa que chama isto passa a disputar o processador como um programa comum."""
-    if sys.platform == "win32":
+    if sys.platform == "win32" and V == "A":
         try:
             k = _k32()
             k.SetThreadPriority(k.GetCurrentThread(), MAIS_BAIXA)
@@ -89,7 +92,7 @@ def _tarefas() -> set[int]:
 @contextlib.contextmanager
 def trabalho_pesado(o_que: str = ""):
     """As tarefas criadas aqui dentro (os núcleos que reconhecem e geram voz) ficam com a prioridade comum."""
-    if sys.platform != "win32":
+    if sys.platform != "win32" or V in "DE":
         yield
         return
     try:

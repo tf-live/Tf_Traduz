@@ -35,24 +35,27 @@ jobs:
           New-Item -ItemType Directory -Force $env:TF_TRADUZ_HOME | Out-Null
           cmd /c mklink /J "$env:TF_TRADUZ_HOME\modelos" "$env:USERPROFILE\tf-modelos"
           Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors | Out-Host
-          python -m tf_traduz --robo saida --robo-completo --cabo-a "VB-Audio Virtual Cable" 2> erros.txt
-          Write-Host "codigo $LASTEXITCODE"
-          Get-Content saida\relatorio-robo.md -Encoding utf8 | Select-Object -Last 22 | Out-Host
+          foreach ($v in "B", "C", "D", "E", "A") {
+            $env:TF_PRIO = $v
+            python -m tf_traduz --robo saida-$v --robo-completo --cabo-a "VB-Audio Virtual Cable" 2> erros-$v.txt
+            Write-Host "== $v codigo $LASTEXITCODE"
+            Get-Content saida-$v\relatorio-robo.md -Encoding utf8 | Select-Object -Last 14 | Out-Host
+            Move-Item "$env:TF_TRADUZ_HOME\logs" "saida-$v\logs"
+          }
           $global:LASTEXITCODE = 0
       - name: Mostrar
         if: always()
         shell: bash
         run: |
-          { sed -n '/saída do ORIGINAL/,$p' saida/relatorio-robo.md; echo; grep "ficou parado" casa/logs/tf-traduz.log | cut -c1-1500; } > resumo.txt
-          echo "::notice title=robo::$(awk '{gsub(/\r/,""); gsub(/%/,"%25"); printf "%s%%0A", $0}' resumo.txt | head -c 60000)"
-          tail -40 casa/logs/tradutor.log || true
+          for v in A B C D E; do
+            { grep "saída do ORIGINAL\|cada canal\|tempos nesta\|INICIAR: entrou\|RESULTADO" saida-$v/relatorio-robo.md | sort -u; echo; grep "ficou parado" saida-$v/logs/tf-traduz.log | cut -c12-420; } > resumo.txt
+            echo "::notice title=$v::$(awk '{gsub(/\r/,""); gsub(/%/,"%25"); printf "%s%%0A", $0}' resumo.txt | head -c 30000)"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: prova
-          path: |
-            saida
-            casa/logs
+          path: saida-*
           retention-days: 2
   relatorio:
     needs: robo
