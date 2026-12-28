@@ -16,6 +16,7 @@ from tf_traduz.audio_io import Dev, Entrada, Ponte, Ramal, mesmo_cabo  # noqa: E
 from tf_traduz.channel import ChannelOut, Item  # noqa: E402
 from tf_traduz.dsp import SR  # noqa: E402
 from tf_traduz.ring import Ring  # noqa: E402
+from tf_traduz.ui.dialogs import ChannelDialog  # noqa: E402
 
 W = "Windows WASAPI"
 SAIDAS = [Dev(11, CABO.name, W, 0, 2, 48000), Dev(12, "____vCable B____ (Virtual Audio Cable)", W, 0, 2, 48000),
@@ -293,6 +294,38 @@ def test_ouvir_no_pc_nunca_vaza_para_o_publico(app, saidas, tmp_path, monkeypatc
     w.fone_dev.setCurrentIndex(w.fone_dev.findData(SAIDAS[3].label))        # fone de verdade: abre e o aviso some
     roda(app, 0.2)
     assert s.fone.ativo() and w.fone_dev.property("erro") == "false" and not s.fone.erro
+    w.close()
+
+
+def test_amostra_de_voz_toca_so_no_pc_mesmo_com_o_canal_no_ar(app, saidas, tmp_path, monkeypatch, sem_erros):  # noqa: F811
+    """O ▶ Ouvir da janela do idioma já tocou na saída do canal, que pode estar no ar, e no Windows nem tocava: a saída
+    era aberta por uma tarefa de fundo."""
+    quem_abriu = []
+    monkeypatch.setattr(SaidaFalsa, "start", lambda self, f=SaidaFalsa.start: (quem_abriu.append(threading.current_thread()),
+                                                                               f(self))[1])
+    w, s, cfg = _janela(tmp_path, monkeypatch)
+    pt, en = w.cards.values()
+    pt.dev.setCurrentIndex(pt.dev.findData(SAIDAS[1].label))
+    w.b_start.click()
+    assert roda(app, 5, lambda: s.running)
+    cabo_pt, = _em(saidas, SAIDAS[1])
+    d = ChannelDialog(w, cfg.channels[0], w._out_devs, w._player())
+    d._ouvir("F")
+    assert "Preparando" in d.aviso.text()
+    assert roda(app, 5, lambda: _em(saidas, SAIDAS[3]))
+    fone, = _em(saidas, SAIDAS[3])
+    assert roda(app, 3, lambda: fone.pico > 0.05) and cabo_pt.pico < 0.01 and "só no PC" in d.aviso.text()
+    assert set(quem_abriu) == {threading.main_thread()}
+    assert roda(app, 8, lambda: not _em(saidas, SAIDAS[3]))                 # acabou a amostra: solta o fone
+    assert s.running and _em(saidas, SAIDAS[1]) == [cabo_pt]
+    # fone apontado para o cabo de um canal: não toca e explica ali mesmo
+    w.fone_dev.setCurrentIndex(w.fone_dev.findData(SAIDAS[1].label))
+    d._ouvir("M")
+    assert roda(app, 5, lambda: "público ouviria" in d.aviso.text()) and _em(saidas, SAIDAS[1]) == [cabo_pt]
+    monkeypatch.setattr(s.engine.tts, "synth", lambda *a, **k: 1 / 0)
+    d._ouvir("M")
+    assert roda(app, 5, lambda: "Não consegui gerar" in d.aviso.text())
+    d.close()
     w.close()
 
 

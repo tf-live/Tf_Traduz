@@ -1,5 +1,12 @@
 # Novidades
 
+## 0.1.6
+
+- **Atualização pequena.** Quem já tem a 0.1.5 instalada baixa só o `TF-Traduz-Atualizacao.exe`, em vez dos 4 GB. Ela troca o programa e mantém os modelos e os seus ajustes.
+- **Corrigido:** o ▶ Ouvir da janela do lápis, que toca uma amostra da voz, agora sai só no fone do PC. Antes ele ia para a saída do canal, que pode estar no ar.
+- **Corrigido:** uma saída escolhida enquanto as vozes ainda carregavam ficava com a prioridade errada e podia picotar com o computador cheio.
+- **Windows 11:** o programa não perde velocidade quando a janela fica atrás do vMix ou minimizada.
+
 ## 0.1.5
 
 - **Instalador completo.** Reconhecimento, tradutor, vozes (com o chinês) e o motor da placa NVIDIA já vêm dentro. Nada é baixado depois e funciona sem internet.

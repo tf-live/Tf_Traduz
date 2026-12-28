@@ -12,6 +12,46 @@ env:
   PYTHONIOENCODING: "utf-8"
 
 jobs:
+  falso:
+    name: Instalador e atualização com um programa de mentira
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Programa e modelos de mentira
+        shell: powershell
+        run: |
+          $c = 'using System; using System.Windows.Forms; class P { [STAThread] static int Main(string[] a) { if (a.Length > 1) { System.IO.File.WriteAllText(a[1], "x"); return 0; } Application.Run(new Form()); return 0; } }'
+          New-Item -ItemType Directory -Force prog\_internal | Out-Null
+          Add-Type -TypeDefinition $c -ReferencedAssemblies System.Windows.Forms -OutputAssembly "$PWD\prog\TF Traduz.exe" -OutputType WindowsApplication
+          Copy-Item "prog\TF Traduz.exe" "prog\tf-traduz-diag.exe"
+          Set-Content prog\_internal\peca.txt "nova"
+          $m = "$PWD\mod"
+          $arqs = "silero_vad_v5.onnx", "sherpa-onnx-whisper-turbo\a.onnx", "sherpa-onnx-ced-tiny-audio-tagging-2024-04-19\model.int8.onnx",
+            "sherpa-onnx-supertonic-3-tts-int8-2026-05-11\a.onnx", "kokoro-multi-lang-v1_0\a.onnx", "tradutor\t.gguf"
+          foreach ($v in "win-cuda", "win-vulkan", "win-cpu") { $arqs += "llama\$v\llama-server.exe", "llama\$v\LICENSE", "llama\$v\ggml.dll" }
+          $arqs += "llama\win-cuda\ggml-cuda.dll", "llama\win-cuda\cublasLt64_12.dll", "llama\win-vulkan\ggml-vulkan.dll"
+          foreach ($x in "vad", "stt", "tagger", "voz", "voz_zh", "mt", "llama-win-cuda", "llama-win-vulkan", "llama-win-cpu", "cudart") { $arqs += ".ok-$x" }
+          foreach ($a in $arqs) { $f = Join-Path $m $a; New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null; Set-Content $f ("x" * 5000) }
+      - name: Montar os dois
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          & $iscc /Qp /DVersao=0.1.6 /DPartes=1 "/DPrograma=$PWD\prog" "/DModelos=$PWD\mod" "/DSaida=$PWD\saida" instalador\tf_traduz.iss
+          if ($LASTEXITCODE) { exit 1 }
+          & $iscc /Qp /DVersao=0.1.6 /DAtualizacao=1 "/DPrograma=$PWD\prog" "/DSaida=$PWD\saida" instalador\tf_traduz.iss
+          if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem saida | Select-Object Name, Length | Out-Host
+      - name: Provas
+        shell: pwsh
+        run: |
+          foreach ($p in "faltando", "instala", "atualiza", "desinstala") { ./instalador/prova.ps1 -Pasta saida -Passo $p -Saida prova }
+      - name: Mostrar
+        if: always()
+        shell: bash
+        run: |
+          echo "::notice title=falso::$(awk '{gsub(/\r/,""); gsub(/%/,"%25"); printf "%s%%0A", $0}' prova/relatorio-instalador.md)"
+          grep -i "message box\|user chose\|atualiza" prova/atualiza-sem-ter.log | head -20 || true
   robo:
     runs-on: windows-latest
     timeout-minutes: 30
@@ -29,13 +69,18 @@ jobs:
           path: ~\tf-modelos
           key: modelos-windows-completo-${{ hashFiles('tf_traduz/models.py') }}
       - uses: LABSN/sound-ci-helpers@19599c3a177e6420c061a473b5aa63d1bc73c925
-      - name: Nomes e prioridades
+      - name: Robô pelo código
         shell: pwsh
-        timeout-minutes: 5
-        run: python nomes.py "$env:USERPROFILE\tf-modelos" 2>&1 | Tee-Object nomes.txt
+        timeout-minutes: 15
+        run: |
+          New-Item -ItemType Directory -Force $env:TF_TRADUZ_HOME | Out-Null
+          cmd /c mklink /J "$env:TF_TRADUZ_HOME\modelos" "$env:USERPROFILE\tf-modelos"
+          python -m tf_traduz --robo saida-robo --robo-completo --cabo-a "VB-Audio Virtual Cable" 2> erros.txt
+          Write-Host "codigo $LASTEXITCODE"
+          $global:LASTEXITCODE = 0
       - name: Mostrar
         if: always()
         shell: bash
         run: |
-          grep -v "token limit" nomes.txt > resumo.txt || true
-          echo "::notice title=nomes::$(awk '{gsub(/\r/,""); gsub(/%/,"%25"); printf "%s%%0A", $0}' resumo.txt | head -c 30000)"
+          { cat saida-robo/relatorio-robo.md; echo; grep "prioridade\|WARNING\|ERROR" casa/logs/tf-traduz.log | cut -c12-300 | head -30; } > resumo.txt
+          echo "::notice title=robo::$(awk '{gsub(/\r/,""); gsub(/%/,"%25"); printf "%s%%0A", $0}' resumo.txt | head -c 30000)"

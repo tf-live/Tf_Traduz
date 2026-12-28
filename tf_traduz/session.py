@@ -39,6 +39,7 @@ class Session:
         self.rota = audio_io.Ramal()                 # saída do Original (para rotear)
         self.fone = audio_io.Ramal()                 # ouvir um canal só no PC
         self.ouvindo = ""                            # "" | "original" | id do canal
+        self._amostra: Optional[audio_io.Amostra] = None      # voz sendo experimentada na janela do idioma
         self._arquivo: Optional[tuple] = None        # (caminho, data, áudio) já lido, para não travar a tela
         self._tr_subindo = None                      # tradutor em teste, para poder desistir no meio
         self._tr_pref = cfg.mt_pref                  # com que ajuste o tradutor atual foi ligado
@@ -239,6 +240,7 @@ class Session:
         self.entrada.fecha()
         self.rota.fecha()
         self.fone.fecha()
+        self._cala_amostra()
 
     def shutdown(self) -> None:
         self.solta_audio()
@@ -331,10 +333,15 @@ class Session:
             self.rota.ajusta(None, "")
         self.fone.ganho = from_db(c.fone_db)
         if self.ouvindo:
-            dev = audio_io.find(c.fone_device, "output") if c.fone_device else audio_io.saida_padrao()
+            dev = self._dev_fone()
             self.fone.ajusta(dev, "LR", dev_in, c.fone_device or "saída padrão do Windows", self._fone_vazaria(dev))
         else:
             self.fone.ajusta(None, "")
+        if self._amostra is not None and self._amostra.acabou():
+            self._cala_amostra()
+
+    def _dev_fone(self):
+        return audio_io.find(self.cfg.fone_device, "output") if self.cfg.fone_device else audio_io.saida_padrao()
 
     def _fone_vazaria(self, dev) -> str:
         """Ouvir no PC é só para quem opera: não pode sair por um cabo que leva som para o público."""
@@ -348,6 +355,30 @@ class Session:
             return f"“{dev.name}” já leva o Original: o público ouviria junto. {troque}"
         if not self.cfg.fone_device and dev.is_vac:
             return f"A saída padrão do Windows é um cabo virtual (“{dev.name}”). {troque}"
+        return ""
+
+    def _cala_amostra(self) -> None:
+        a, self._amostra = self._amostra, None
+        if a is not None:
+            a.stop()
+
+    def toca_amostra(self, x48) -> str:
+        """Toca a amostra de uma voz só no PC, nunca na saída do canal: ela pode estar no ar. Devolve o motivo se não der.
+        Chamar da tarefa da tela: no Windows, uma saída aberta por outra tarefa não toca."""
+        self._cala_amostra()
+        dev = self._dev_fone()
+        if dev is None:
+            return "Não achei o fone. Escolha em “Ouvir no PC em”, no alto da tela."
+        motivo = self._fone_vazaria(dev)
+        if not motivo and not self.cfg.input_file and audio_io.mesmo_cabo(self.entrada.dev, dev):
+            motivo = audio_io.CIRCULO
+        if motivo:
+            return motivo
+        try:
+            self._amostra = audio_io.Amostra(dev, x48, from_db(self.cfg.fone_db))
+        except Exception as e:  # noqa: BLE001
+            log.warning("não consegui tocar a amostra em %s: %s", dev.label, e)
+            return f"“{dev.name}” não abriu: {e}"
         return ""
 
     def ouve(self, fonte: str) -> None:

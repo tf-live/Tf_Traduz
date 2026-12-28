@@ -5,6 +5,9 @@
 ;   ISCC /DVersao=0.1.5 /DPrograma=<pasta do executável> /DModelos=<pasta dos modelos> /DSaida=<pasta> tf_traduz.iss
 ;
 ; O resultado são três arquivos (o .exe e dois .bin), porque o GitHub não aceita arquivo de 2 GB ou mais.
+;
+; Com /DAtualizacao=1 sai o TF-Traduz-Atualizacao.exe: um arquivo só, pequeno, que troca o programa e aproveita os modelos
+; do instalador completo. Sem ele instalado, avisa e não faz nada. Não precisa de /DModelos.
 
 #ifndef Versao
   #error Falta /DVersao
@@ -16,11 +19,16 @@
   ; 2 GB menos uma folga: o limite do GitHub é 2.147.483.648 bytes por arquivo
   #define Fatia "2147000000"
 #endif
-#define Nome "TF-Traduz-Instalador"
+#ifdef Atualizacao
+  #define Nome "TF-Traduz-Atualizacao"
+#else
+  #define Nome "TF-Traduz-Instalador"
+#endif
+#define Id "994919A7-CD21-4653-BA88-F1A171CE6C92"
 
 [Setup]
 ; O AppId nunca muda: é por ele que uma versão nova reconhece a antiga e instala por cima
-AppId={{994919A7-CD21-4653-BA88-F1A171CE6C92}
+AppId={{{#Id}}
 AppName=TF Traduz
 AppVersion={#Versao}
 AppVerName=TF Traduz {#Versao}
@@ -41,8 +49,13 @@ UninstallDisplayIcon={app}\TF Traduz.exe
 UninstallDisplayName=TF Traduz
 WizardStyle=modern
 ShowLanguageDialog=no
+#ifdef Atualizacao
+; troca o programa onde ele já está
+DisableDirPage=yes
+#else
 DiskSpanning=yes
 DiskSliceSize={#Fatia}
+#endif
 Compression=lzma2/max
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
@@ -58,20 +71,27 @@ Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 [Messages]
 ptbr.ChangeDiskTitle=Falta uma parte do instalador
 ptbr.SelectDiskLabel2=Não achei o arquivo {#Nome}-%1.bin.%n%nOs arquivos baixados precisam estar juntos na mesma pasta, com os nomes originais. Coloque-o na pasta abaixo e clique em OK.
+#ifdef Atualizacao
+ptbr.FinishedLabel=O TF Traduz foi atualizado para a versão {#Versao}.%n%nSeus ajustes continuam os mesmos.
+#else
 ptbr.FinishedLabel=O TF Traduz está instalado, com tudo dentro: não precisa baixar mais nada nem ter internet.%n%nO ícone está na área de trabalho e no menu Iniciar.
+#endif
 
 [InstallDelete]
 ; bibliotecas da versão anterior
 Type: filesandordirs; Name: "{app}\_internal"
+#ifndef Atualizacao
 ; marcas de "instalado": só voltam no fim, se a cópia dos modelos chegar até o fim
 Type: files; Name: "{app}\modelos\.ok-*"
 ; modelos que a versão 0.1.4 e anteriores baixavam por fora (até 6 GB): agora vêm no instalador
 Type: filesandordirs; Name: "{localappdata}\TF Traduz\modelos"
+#endif
 
 [Files]
 Source: "{#Programa}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\docs\LICENCAS.md"; DestDir: "{app}"; DestName: "LICENCAS.txt"; Flags: ignoreversion
 Source: "AVISO-GEMMA.txt"; DestDir: "{app}"; Flags: ignoreversion
+#ifndef Atualizacao
 ; reconhecimento, voz masculina/feminina e vozes. Sem as subpastas: são só exemplos e peças que o programa não usa
 Source: "{#Modelos}\silero_vad_v5.onnx"; DestDir: "{app}\modelos"; Flags: ignoreversion
 Source: "{#Modelos}\sherpa-onnx-whisper-turbo\*"; DestDir: "{app}\modelos\sherpa-onnx-whisper-turbo"; Flags: ignoreversion
@@ -92,6 +112,7 @@ Source: "{#Modelos}\llama\win-cpu\LICENSE*"; DestDir: "{app}\modelos\llama\win-c
 Source: "{#Modelos}\tradutor\*.gguf"; DestDir: "{app}\modelos\tradutor"; Flags: ignoreversion nocompression
 ; por último, as marcas de "instalado"
 Source: "{#Modelos}\.ok-*"; DestDir: "{app}\modelos"; Flags: ignoreversion
+#endif
 
 [Icons]
 Name: "{autoprograms}\TF Traduz"; Filename: "{app}\TF Traduz.exe"
@@ -105,6 +126,21 @@ Type: filesandordirs; Name: "{app}\_internal"
 Type: filesandordirs; Name: "{app}\modelos"
 
 [Code]
+#ifdef Atualizacao
+{ A atualização só tem o programa. Sem os modelos do instalador completo, ele não faria nada: melhor avisar aqui }
+function InitializeSetup(): Boolean;
+var
+  pasta: String;
+begin
+  if not RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{{#Id}}_is1', 'Inno Setup: App Path', pasta) then
+    pasta := '';
+  Result := (pasta <> '') and FileExists(pasta + '\modelos\.ok-mt') and FileExists(pasta + '\modelos\.ok-stt');
+  if not Result then
+    SuppressibleMsgBox('Esta é só a atualização: ela troca o programa e aproveita os modelos que já estão no computador.' + #13#10#13#10 +
+      'Aqui o TF Traduz completo ainda não está instalado. Na mesma página, baixe os três arquivos do TF-Traduz-Instalador.',
+      mbError, MB_OK, IDOK);
+end;
+#else
 { O .exe baixa em segundos e as partes de 2 GB em minutos: quem abre o instalador antes da hora precisa saber disso }
 function InitializeSetup(): Boolean;
 var
@@ -121,3 +157,4 @@ begin
       'Baixe os três arquivos do TF Traduz na mesma pasta, espere os downloads terminarem e abra o instalador de novo.',
       mbError, MB_OK, IDOK);
 end;
+#endif

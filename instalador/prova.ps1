@@ -1,5 +1,5 @@
 # Prova do instalador numa máquina de teste do GitHub, um passo por vez, na ordem em que a pessoa faria.
-# Uso: prova.ps1 -Passo <faltando|instala|sem-internet|robo|cabo|desinstala> -Saida <pasta> [-Pasta <arquivos baixados>]
+# Uso: prova.ps1 -Passo <faltando|instala|sem-internet|robo|cabo|atualiza|desinstala> -Saida <pasta> [-Pasta <arquivos baixados>]
 param([string]$Pasta, [string]$Passo, [string]$Saida)
 $ErrorActionPreference = "Stop"
 $exe = if ($Pasta) { Join-Path (Resolve-Path $Pasta).Path "TF-Traduz-Instalador.exe" }
@@ -13,9 +13,9 @@ function Diz([bool]$ok, [string]$texto) {
   Add-Content -Path (Join-Path $Saida "relatorio-instalador.md") -Value $l -Encoding utf8
   if (-not $ok) { throw $texto }
 }
-function Instala([string]$log) {
+function Instala([string]$log, [string]$qual = $exe) {
   $t = Get-Date
-  $p = Start-Process $exe -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/LOG=`"$(Join-Path $Saida $log)`"" -Wait -PassThru
+  $p = Start-Process $qual -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/LOG=`"$(Join-Path $Saida $log)`"" -Wait -PassThru
   @{ codigo = $p.ExitCode; seg = [int]((Get-Date) - $t).TotalSeconds }
 }
 
@@ -25,6 +25,8 @@ switch ($Passo) {
     Rename-Item $ult.FullName "guardado.tmp"
     try { $r = Instala "falta.log" } finally { Rename-Item (Join-Path $Pasta "guardado.tmp") $ult.Name }
     Diz ($r.codigo -ne 0 -and -not (Test-Path $app)) "faltando uma parte, avisa e não instala nada (código $($r.codigo))"
+    $r = Instala "atualiza-sem-ter.log" (Join-Path $Pasta "TF-Traduz-Atualizacao.exe")
+    Diz ($r.codigo -ne 0 -and -not (Test-Path $app)) "só a atualização, sem o completo instalado: avisa e não instala nada (código $($r.codigo))"
   }
   "instala" {
     $antes = Test-Path $app
@@ -77,6 +79,25 @@ switch ($Passo) {
     & $d --dispositivos
     & $d --cabos --cabo-a $cabo --saida (Join-Path $Saida "cabo")
     Diz ($LASTEXITCODE -eq 0) "o programa instalado tocou e gravou num cabo de áudio do Windows"
+  }
+  "atualiza" {
+    # como a pessoa faria: programa aberto, baixa o arquivo pequeno e abre
+    $atual = Get-Item (Join-Path $Pasta "TF-Traduz-Atualizacao.exe")
+    $modelos = Join-Path $app "modelos"
+    $antes = Get-ChildItem $modelos -Recurse -File -Force | Measure-Object Length -Sum
+    $sobra = Join-Path $app "_internal\sobra-da-versao-velha.txt"
+    Set-Content $sobra "x"
+    $p = Start-Process (Join-Path $app "TF Traduz.exe") -PassThru
+    $null = $p.Handle
+    Start-Sleep 10
+    $aberto = -not $p.HasExited
+    $r = Instala "atualiza.log" $atual.FullName
+    $depois = Get-ChildItem $modelos -Recurse -File -Force | Measure-Object Length -Sum
+    Diz ($r.codigo -eq 0 -and $aberto -and $p.HasExited) "atualizou com o programa aberto em $($r.seg) s, com um arquivo de $([math]::Round($atual.Length / 1e6)) MB"
+    Diz (-not (Test-Path $sobra) -and $antes.Count -eq $depois.Count -and $antes.Sum -eq $depois.Sum) "trocou o programa e não mexeu nos modelos ($($depois.Count) arquivos)"
+    $png = Join-Path $Saida "tela-depois-de-atualizar.png"
+    $p = Start-Process (Join-Path $app "TF Traduz.exe") -ArgumentList "--tela-teste", "`"$png`"" -Wait -PassThru
+    Diz ($p.ExitCode -eq 0 -and (Test-Path $png)) "o programa atualizado abre"
   }
   "desinstala" {
     $p = Start-Process (Join-Path $app "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
