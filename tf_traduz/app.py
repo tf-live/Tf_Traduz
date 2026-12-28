@@ -12,6 +12,7 @@ from . import APP_NAME, __version__, config
 from .erros import Avisador, erro_em_segundo_plano
 from .paths import data_dir, logs_dir, models_dir, resource_path
 from .prioridade import som_na_frente
+from .vigia import Vigia
 
 
 def setup_logging(console: bool = True) -> None:
@@ -112,7 +113,10 @@ def run_gui(tela_teste: str = "", robo: str = "", tradutor: str = "auto", comple
     if robo and tradutor == "falso":
         from .selftest import FALSO, _Fuzzy
         falso = _Fuzzy(FALSO)
+    vigia = Vigia()
+    vigia.start()
     session = Session(cfg, models_dir(), translator=falso)
+    session.vigia = vigia
     win = MainWindow(cfg, session)
     win.show()
     if tela_teste:

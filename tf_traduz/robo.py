@@ -386,7 +386,9 @@ class Robo(QObject):
             w = z[j:j + jan]
             notas.append(float(np.dot(w, t) / (np.linalg.norm(w) * np.linalg.norm(t) + 1e-9)))
         ruins = sum(1 for v in notas if v < 0.9)
-        faltas = self.w.session.rota.ponte.faltas
+        ponte, vigia = self.w.session.rota.ponte, getattr(self.w.session, "vigia", None)
+        faltas = (f"{ponte.faltas}, saltos: {ponte.saltos}; o programa parou {len(vigia.travas)} vezes por mais de 0,1 s, a "
+                  f"pior de {vigia.pior_ms():.0f} ms" if vigia is not None else ponte.faltas)
         ok = bool(notas) and np.median(notas) > 0.95 and ruins <= 0.15 * len(notas)
         # no Linux, que só serve de teste, o som não tem prioridade: com o processador no limite, o número é só informação
         self.exige(ok if sys.platform == "win32" else bool(notas) and np.median(notas) > 0.8,
