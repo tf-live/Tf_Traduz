@@ -124,6 +124,36 @@ def test_tradutor_sobe_traduz_e_limpa_a_resposta(tmp_path):
     assert not tr.alive()
 
 
+def test_tradutor_nao_desperdica_memoria(tmp_path, monkeypatch):
+    """O servidor guarda pedidos antigos (até 8 GB) se ninguém mandar parar; no processador, o modelo não pode ficar em dobro."""
+    from tf_traduz import mt
+    visto = []
+
+    class Morto:
+        returncode = 7
+
+        def __init__(self, cmd, **kw):
+            visto.append(cmd)
+
+        def poll(self):
+            return 7
+    (tmp_path / "m.gguf").write_bytes(b"gguf")
+    monkeypatch.setattr(mt.subprocess, "Popen", Morto)
+    monkeypatch.setattr(mt, "_morre_com_o_pai", lambda p: None)
+    for placa in ("auto", "cpu"):
+        with pytest.raises(RuntimeError, match="fechou ao iniciar"):
+            LlamaTranslator(tmp_path / "m.gguf", tmp_path / "m.gguf", None, parallel=2, device=placa).start(timeout=5)
+    for cmd in visto:
+        assert cmd[cmd.index("--cache-ram") + 1] == "0" and cmd[cmd.index("-c") + 1] == "2048"
+    assert "--load-mode" not in visto[0] and visto[1][visto[1].index("--load-mode") + 1] == "none"
+
+
+def test_vigia_le_a_memoria_do_computador():
+    from tf_traduz.vigia import memoria_gb
+    livre, total = memoria_gb()
+    assert 0 < livre <= total < 5000
+
+
 def test_configuracao_padrao_e_ida_e_volta(tmp_path):
     c = config.AppConfig.padrao()
     assert [ch.lang for ch in c.channels] == ["pt", "en"]            # abre com Português e Inglês

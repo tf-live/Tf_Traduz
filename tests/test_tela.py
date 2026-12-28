@@ -459,3 +459,27 @@ def test_instalador_leva_tudo_que_qualquer_uso_no_windows_precisa(monkeypatch):
         monkeypatch.setattr(models, "has_nvidia", lambda n=nvidia: n)
         for pref in ("auto", "cpu", "vulkan"):
             assert {a.id for a in models.needed(list(ORDEM), pref)} <= pacote
+
+
+def test_avisa_quando_a_memoria_do_computador_esta_no_fim(app, sem_erros, tmp_path, monkeypatch):
+    """Com a memória cheia o Windows para tudo por instantes, inclusive o som. Quem opera precisa saber antes."""
+    s, _, _ = _sessao(tmp_path, monkeypatch)
+    livre = [6.0]
+    monkeypatch.setattr(main_window, "memoria_gb", lambda: (livre[0], 16.0))
+    w = main_window.MainWindow(s.cfg, s)
+    try:
+        w.show()
+        assert roda(app, 1.5) is False and not w.sb_mem.isVisible()
+        livre[0] = 0.4
+        assert roda(app, 3, w.sb_mem.isVisible) and "0,4 GB" in w.sb_mem.text()
+        livre[0] = 0.9                                                  # voltou um pouco: ainda não basta para apagar
+        roda(app, 1.5)
+        assert w.sb_mem.isVisible() and "0,9 GB" in w.sb_mem.text()
+        livre[0] = 3.0
+        assert roda(app, 3, lambda: not w.sb_mem.isVisible())
+        livre[0] = 0.0                                                  # não deu para ler: não assusta ninguém
+        monkeypatch.setattr(main_window, "memoria_gb", lambda: (0.0, 0.0))
+        roda(app, 1.5)
+        assert not w.sb_mem.isVisible()
+    finally:
+        w.close()

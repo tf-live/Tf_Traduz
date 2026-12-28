@@ -18,6 +18,7 @@ from ..erros import texto_erro
 from ..langs import LANGS
 from ..paths import logs_dir
 from ..session import Session
+from ..vigia import BASTA_GB, POUCA_GB, memoria_gb
 from .cards import AddCard, ChannelCard, OriginalCard, _combo_devices
 from .dialogs import ChannelDialog, DownloadDialog, SettingsDialog, abrir_pasta
 
@@ -138,6 +139,12 @@ class MainWindow(QMainWindow):
         self.sb_msg = QLabel("")
         self.avisa.connect(self.sb_msg.setText)
         sb.addWidget(self.sb_msg, 1)
+        self.sb_mem = QLabel("")
+        self.sb_mem.setObjectName("mem")
+        self.sb_mem.setToolTip("Com a memória cheia, o Windows usa o disco no lugar dela e o som pode falhar em qualquer "
+                               "programa. Feche o que não estiver usando.")
+        self.sb_mem.hide()
+        sb.addPermanentWidget(self.sb_mem)
         self.sb_mt = QLabel("")
         sb.addPermanentWidget(self.sb_mt)
         self.sb_perf = QLabel("")
@@ -457,6 +464,7 @@ class MainWindow(QMainWindow):
         self._n_tick += 1
         if self._n_tick % 20 == 0:
             self.session.escuta()             # reabre sozinho se um cabo sumiu e voltou
+            self._confere_a_memoria()
         try:
             snap = self.session.snapshot()
         except Exception:  # noqa: BLE001
@@ -496,6 +504,13 @@ class MainWindow(QMainWindow):
                 self.session.stop()
                 self._set_running_ui(False)
                 self.sb_msg.setText("O arquivo de teste terminou.")
+
+    def _confere_a_memoria(self) -> None:
+        livre, total = memoria_gb()
+        pouca = total > 0 and livre < (BASTA_GB if self.sb_mem.isVisibleTo(self) else POUCA_GB)
+        if pouca:
+            self.sb_mem.setText(f"Memória quase cheia: sobram {livre:.1f} GB. Feche outros programas.".replace(".", ",", 1))
+        self.sb_mem.setVisible(pouca)
 
     def closeEvent(self, ev: QCloseEvent) -> None:
         if self.pergunta_ao_fechar and (self.session.running or self.session.rota.ativo()):
