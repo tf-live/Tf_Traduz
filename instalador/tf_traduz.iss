@@ -6,6 +6,9 @@
 ;
 ; O resultado são três arquivos (o .exe e dois .bin), porque o GitHub não aceita arquivo de 2 GB ou mais.
 ;
+; Com /DArquivoUnico=1 sai o TF-Traduz-Completo.exe: os mesmos arquivos num .exe só, de 4 GB (o limite do Windows é 4,2 GB).
+; Não cabe na página de Releases: quem monta e entrega é o .github/workflows/arquivo-unico.yml.
+;
 ; Com /DAtualizacao=1 sai o TF-Traduz-Atualizacao.exe: um arquivo só, pequeno, que troca o programa e aproveita os modelos
 ; do instalador completo. Sem ele instalado, avisa e não faz nada. Não precisa de /DModelos.
 
@@ -19,10 +22,12 @@
   ; 2 GB menos uma folga: o limite do GitHub é 2.147.483.648 bytes por arquivo
   #define Fatia "2147000000"
 #endif
+#define Nome "TF-Traduz-Instalador"
+#ifdef ArquivoUnico
+  #define Nome "TF-Traduz-Completo"
+#endif
 #ifdef Atualizacao
   #define Nome "TF-Traduz-Atualizacao"
-#else
-  #define Nome "TF-Traduz-Instalador"
 #endif
 #define Id "994919A7-CD21-4653-BA88-F1A171CE6C92"
 
@@ -53,10 +58,16 @@ ShowLanguageDialog=no
 ; troca o programa onde ele já está
 DisableDirPage=yes
 #else
+#ifndef ArquivoUnico
 DiskSpanning=yes
 DiskSliceSize={#Fatia}
 #endif
+#endif
+#ifdef ArquivoUnico
+Compression=lzma2/normal
+#else
 Compression=lzma2/max
+#endif
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
 LZMANumBlockThreads=4
@@ -141,6 +152,7 @@ begin
       mbError, MB_OK, IDOK);
 end;
 #else
+#ifndef ArquivoUnico
 { O .exe baixa em segundos e as partes de 2 GB em minutos: quem abre o instalador antes da hora precisa saber disso }
 function InitializeSetup(): Boolean;
 var
@@ -157,4 +169,5 @@ begin
       'Baixe os três arquivos do TF Traduz na mesma pasta, espere os downloads terminarem e abra o instalador de novo.',
       mbError, MB_OK, IDOK);
 end;
+#endif
 #endif

@@ -1,0 +1,129 @@
+name: Instalador em arquivo único
+
+# A página de Releases não aceita arquivo de 2 GB ou mais, então lá o instalador completo fica em três partes.
+# Aqui a versão que está como Latest (já aprovada pelo robô) vira um .exe só, de 4 GB, com os mesmos arquivos.
+# Ele fica guardado por 2 dias na página desta execução. Para gerar de novo: Actions → este item → Run workflow.
+# Dois dias, e não mais, porque o espaço gratuito da conta é contado por hora: 4 GB por 2 dias gastam metade do mês.
+on:
+  workflow_dispatch:
+  push:
+    branches: [arquivo-unico]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arquivo-unico
+  cancel-in-progress: true
+
+jobs:
+  montar:
+    name: Montar o arquivo único
+    runs-on: windows-latest
+    timeout-minutes: 70
+    outputs:
+      link: ${{ steps.sobe.outputs.artifact-url }}
+      versao: ${{ steps.separa.outputs.versao }}
+      tamanho: ${{ steps.monta.outputs.tamanho }}
+      sha: ${{ steps.monta.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar a versão aprovada
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --pattern "TF-Traduz-Instalador*" --dir baixados
+          if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem baixados | Select-Object Name, Length | Out-Host
+      - name: Instalar para pegar exatamente os arquivos que passaram nos testes
+        id: separa
+        shell: pwsh
+        run: |
+          $app = Join-Path $env:LOCALAPPDATA "Programs\TF Traduz"
+          $p = Start-Process "$PWD\baixados\TF-Traduz-Instalador.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          if ($p.ExitCode) { throw "o instalador de três partes saiu com $($p.ExitCode)" }
+          Remove-Item baixados -Recurse
+          ./instalador/lista.ps1 -Pasta $app -Saida lista.csv
+          "versao=$(& (Join-Path $app 'tf-traduz-diag.exe') --version)" | Out-File $env:GITHUB_OUTPUT -Append
+          Move-Item (Join-Path $app "modelos") C:\modelos
+          Remove-Item (Join-Path $app "unins*"), (Join-Path $app "LICENCAS.txt"), (Join-Path $app "AVISO-GEMMA.txt")
+          Get-PSDrive C, D | Select-Object Name, Free | Out-Host
+      - name: Montar
+        id: monta
+        shell: pwsh
+        run: |
+          $app = Join-Path $env:LOCALAPPDATA "Programs\TF Traduz"
+          $t = Get-Date
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Qp "/DVersao=${{ steps.separa.outputs.versao }}" "/DArquivoUnico=1" `
+            "/DPrograma=$app" "/DModelos=C:\modelos" "/DSaida=$PWD\saida" instalador\tf_traduz.iss
+          if ($LASTEXITCODE) { exit 1 }
+          $f = Get-Item saida\TF-Traduz-Completo.exe
+          Write-Host "montado em $([int]((Get-Date) - $t).TotalMinutes) min: $($f.Length) bytes"
+          if (@(Get-ChildItem saida).Count -ne 1) { Write-Host "::error::saiu mais de um arquivo"; exit 1 }
+          "tamanho=$([math]::Round($f.Length / 1e9, 2))" | Out-File $env:GITHUB_OUTPUT -Append
+          "sha=$((Get-FileHash $f.FullName).Hash.ToLower())" | Out-File $env:GITHUB_OUTPUT -Append
+      - name: Guardar o arquivo único por 2 dias
+        id: sobe
+        uses: actions/upload-artifact@v7
+        with:
+          path: saida/TF-Traduz-Completo.exe
+          archive: false                 # sem zip: a pessoa baixa o .exe direto
+          retention-days: 2
+          if-no-files-found: error
+      - name: Lista de arquivos, para a conferência
+        uses: actions/upload-artifact@v7
+        with:
+          name: lista
+          path: lista.csv
+          retention-days: 1
+
+  provar:
+    name: Instalar do zero com o arquivo único
+    needs: montar
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar o arquivo único
+        uses: actions/download-artifact@v8
+        with:
+          name: TF-Traduz-Completo.exe
+          path: baixado
+      - uses: actions/download-artifact@v8
+        with:
+          name: lista
+          path: .
+      - name: Instalar, conferir, abrir e desinstalar
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem baixado -Recurse -Filter TF-Traduz-Completo.exe | Select-Object -First 1
+          $app = Join-Path $env:LOCALAPPDATA "Programs\TF Traduz"
+          if ((Get-FileHash $exe.FullName).Hash.ToLower() -ne "${{ needs.montar.outputs.sha }}") { throw "o arquivo baixado não é igual ao montado" }
+          $t = Get-Date
+          $p = Start-Process $exe.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          if ($p.ExitCode) { throw "o instalador saiu com $($p.ExitCode)" }
+          Write-Host "instalou em $([int]((Get-Date) - $t).TotalSeconds) s"
+          ./instalador/lista.ps1 -Pasta $app -Saida agora.csv
+          $dif = Compare-Object (Get-Content lista.csv) (Get-Content agora.csv)
+          if ($dif) { $dif | Select-Object -First 20 | Out-Host; throw "os arquivos instalados não são os mesmos da versão aprovada" }
+          Write-Host "$((Get-Content agora.csv).Count) arquivos, todos iguais aos da versão aprovada"
+          $png = Join-Path $PWD "tela.png"
+          $p = Start-Process (Join-Path $app "TF Traduz.exe") -ArgumentList "--tela-teste", "`"$png`"" -Wait -PassThru
+          if ($p.ExitCode -or -not (Test-Path $png)) { throw "o programa não abriu" }
+          $p = Start-Process (Join-Path $app "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          for ($i = 0; $i -lt 60 -and (Test-Path $app); $i++) { Start-Sleep 1 }
+          if (Test-Path $app) { throw "a desinstalação deixou arquivos" }
+      - name: Link
+        shell: bash
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          # Baixar o TF Traduz ${{ needs.montar.outputs.versao }} completo
+
+          ## [TF-Traduz-Completo.exe](${{ needs.montar.outputs.link }})
+
+          Um arquivo só (${{ needs.montar.outputs.tamanho }} GB), com tudo dentro. Baixe, abra e pronto: não baixa mais nada depois.
+
+          O link vale por 2 dias. Instalado do zero num Windows limpo, com todos os arquivos iguais aos da versão aprovada.
+          EOF
+          echo "::notice title=link::${{ needs.montar.outputs.link }} · ${{ needs.montar.outputs.tamanho }} GB · ${{ needs.montar.outputs.sha }}"

@@ -37,7 +37,8 @@ Baixe **só o `TF-Traduz-Atualizacao.exe`** (daqui de baixo, em *Assets*) e abra
 3. Abra o `TF-Traduz-Instalador.exe`.
 
 O programa ocupa cerca de 6 GB. Depois de instalar, pode apagar os três arquivos. Para levar a outro computador, copie os
-três num pendrive.
+três num pendrive. São três porque esta página não aceita arquivo de 2 GB ou mais; para ter tudo num arquivo só, veja o
+[README](https://github.com/tf-live/Tf_Traduz#um-arquivo-só).
 
 Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e depois em **Executar assim mesmo**.
 

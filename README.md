@@ -34,6 +34,13 @@ ser apagados depois. Não pede senha de administrador. Para outro computador, le
 De memória, ele usa uns 2 GB, mais uns 3 GB se a tradução ficar no processador. Se a memória do computador estiver
 acabando, o rodapé avisa: feche outros programas, porque com ela cheia o som pode falhar.
 
+### Um arquivo só
+
+A página de Releases não aceita arquivo de 2 GB ou mais, por isso o completo fica lá em três partes. Para ter tudo num
+`.exe` só, de 4 GB: aba **Actions** → **Instalador em arquivo único** → **Run workflow**. Em uns 30 minutos o link aparece no
+alto da página daquela execução e vale por 2 dias. Baixado uma vez, o arquivo serve para qualquer computador: guarde num HD
+ou pendrive.
+
 ### Atualizar
 
 Quem já tem a 0.1.5 ou mais nova instalada baixa **só o `TF-Traduz-Atualizacao.exe`**, na mesma página, e abre. Ele troca o
