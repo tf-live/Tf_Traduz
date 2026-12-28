@@ -331,6 +331,10 @@ class Entrada:
         key = (device, ch) if device else None
         agora = time.monotonic()
         if key == self._key:
+            if self.ativo() and not precisa and self.dev is not None and self.dev.api == "ASIO":
+                st, self._in = self._in, None                      # PARAR solta a placa ASIO para os outros programas
+                st.stop()
+                return
             if key is None or self.ativo():
                 return
             guardada = self._in is None and not self.erro          # ASIO que não abriu porque ninguém precisava

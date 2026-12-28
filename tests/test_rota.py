@@ -304,3 +304,18 @@ def test_fechar_parado_nao_pergunta(app, saidas, tmp_path, monkeypatch, sem_erro
     monkeypatch.setattr(mw.QMessageBox, "question", lambda *a: pytest.fail("perguntou à toa"))
     w.close()
     assert not w.isVisible()
+
+
+def test_asio_so_fica_aberto_enquanto_alguem_precisa(cabo, monkeypatch):  # noqa: F811
+    mesa = Dev(21, "X18/XR18 ASIO", "ASIO", 18, 18, 48000)
+    monkeypatch.setattr(audio_io, "list_devices", lambda kind: [mesa])
+    e = Entrada()
+    e.ajusta(mesa.label, "3")
+    assert not e.ativo() and not e.erro and EntradaFalsa.abertas == []      # parado: a placa fica livre para outro programa
+    e.ajusta(mesa.label, "3", precisa=True)
+    assert e.ativo()                                                        # INICIAR (ou rotear, ou ouvir) abre na hora
+    e.ajusta(mesa.label, "3", precisa=True)
+    assert len(EntradaFalsa.abertas) == 1
+    e.ajusta(mesa.label, "3")
+    assert not e.ativo() and EntradaFalsa.abertas == []                     # PARAR solta
+    e.fecha()
