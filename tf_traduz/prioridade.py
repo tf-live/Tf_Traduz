@@ -78,27 +78,46 @@ def _tarefas() -> set[int]:
     return out
 
 
+def _nome(k, h) -> str:
+    """O nome que a tarefa recebeu de quem a criou (Windows 10 em diante)."""
+    import ctypes
+    try:
+        f = k.GetThreadDescription
+    except AttributeError:
+        return ""
+    f.restype, f.argtypes = ctypes.c_long, [ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p)]
+    k.LocalFree.argtypes = [ctypes.c_void_p]
+    p = ctypes.c_void_p()
+    if f(h, ctypes.byref(p)) < 0 or not p.value:
+        return ""
+    try:
+        return ctypes.wstring_at(p.value)
+    finally:
+        k.LocalFree(p)
+
+
+def _e_nucleo(nome: str) -> bool:
+    """É uma tarefa do ONNX Runtime, que faz as contas do reconhecimento e das vozes? ("session-3-intra-op-1")"""
+    return any(x in nome for x in ("intra-op", "inter-op", "onnxruntime"))
+
+
 @contextlib.contextmanager
 def trabalho_pesado(o_que: str = ""):
-    """As tarefas criadas aqui dentro (os núcleos que reconhecem e geram voz) ficam com a prioridade comum."""
-    if sys.platform != "win32":
-        yield
-        return
-    try:
-        antes = _tarefas()
-    except Exception:  # noqa: BLE001
-        log.debug("não listei as tarefas", exc_info=True)
-        antes = None
+    """Os núcleos criados aqui dentro (reconhecimento e vozes) ficam com a prioridade comum.
+
+    Escolhe pelo nome, e não por "o que nasceu agora": uma saída de som pode ser aberta bem na hora em que uma voz está
+    carregando (idioma adicionado no ar), e rebaixar a tarefa dela faria justamente o som picotar."""
     yield
-    if antes is None:
+    if sys.platform != "win32":
         return
     try:
         k, n = _k32(), 0
-        for t in _tarefas() - antes:
-            h = k.OpenThread(0x0020 | 0x0400, False, t)         # THREAD_SET_INFORMATION | SET_LIMITED_INFORMATION
+        for t in _tarefas():
+            h = k.OpenThread(0x0020 | 0x0400 | 0x0800, False, t)      # mudar a prioridade e ler o nome
             if h:
-                n += 1 if k.SetThreadPriority(h, MAIS_BAIXA) else 0
+                if _e_nucleo(_nome(k, h)):
+                    n += 1 if k.SetThreadPriority(h, MAIS_BAIXA) else 0
                 k.CloseHandle(h)
-        log.info("%s: %d tarefas com prioridade comum", o_que or "trabalho pesado", n)
+        log.info("%s: %d núcleos com prioridade comum", o_que or "trabalho pesado", n)
     except Exception:  # noqa: BLE001
-        log.debug("não baixei a prioridade das tarefas", exc_info=True)
+        log.debug("não baixei a prioridade dos núcleos", exc_info=True)

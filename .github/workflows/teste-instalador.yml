@@ -12,27 +12,9 @@ env:
   PYTHONIOENCODING: "utf-8"
 
 jobs:
-  memoria:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - run: pip install -q -r requirements.txt
-      - uses: actions/cache/restore@v4
-        with:
-          path: ~/tf-modelos
-          key: modelos-linux-${{ hashFiles('tf_traduz/models.py') }}
-      - run: |
-          free -m
-          for v in antes agora; do python mede_memoria.py $v 2>&1 | tee memoria-$v.txt; done
-          for v in antes agora; do echo "::notice title=memoria $v::$(awk '{gsub(/%/,"%25"); printf "%s%%0A", $0}' memoria-$v.txt)"; done
   robo:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     env:
       TF_TRADUZ_HOME: ${{ github.workspace }}\casa
     steps:
@@ -47,41 +29,12 @@ jobs:
           path: ~\tf-modelos
           key: modelos-windows-completo-${{ hashFiles('tf_traduz/models.py') }}
       - uses: LABSN/sound-ci-helpers@19599c3a177e6420c061a473b5aa63d1bc73c925
-      - run: pip install -q psutil
-      - name: Robô com alguém olhando de fora
+      - name: Nomes e prioridades
         shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force $env:TF_TRADUZ_HOME | Out-Null
-          cmd /c mklink /J "$env:TF_TRADUZ_HOME\modelos" "$env:USERPROFILE\tf-modelos"
-          foreach ($v in "B1", "C1", "B2", "C2") {
-            $env:TF_PRIO = $v.Substring(0, 1)
-            New-Item -ItemType Directory -Force saida-$v | Out-Null
-            $o = Start-Process python -ArgumentList "olho.py", "saida-$v\olho.tsv" -PassThru -NoNewWindow
-            python -m tf_traduz --robo saida-$v --robo-completo --cabo-a "VB-Audio Virtual Cable" 2> erros-$v.txt
-            Write-Host "== $v codigo $LASTEXITCODE"
-            Stop-Process -Id $o.Id
-            Get-Content saida-$v\relatorio-robo.md -Encoding utf8 | Select-Object -Last 14 | Out-Host
-            Move-Item "$env:TF_TRADUZ_HOME\logs" "saida-$v\logs"
-          }
-          $global:LASTEXITCODE = 0
-      - uses: actions/upload-artifact@v4
+        run: python nomes.py "$env:USERPROFILE\tf-modelos" 2>&1 | Tee-Object nomes.txt
+      - name: Mostrar
         if: always()
-        with:
-          name: prova
-          path: saida-*
-          retention-days: 2
-  relatorio:
-    needs: robo
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: prova
-          path: prova
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash packaging/ci_publica.sh prova instalador
+        shell: bash
+        run: |
+          grep -v "token limit" nomes.txt > resumo.txt || true
+          echo "::notice title=nomes::$(awk '{gsub(/\r/,""); gsub(/%/,"%25"); printf "%s%%0A", $0}' resumo.txt | head -c 30000)"

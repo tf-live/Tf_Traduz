@@ -44,6 +44,7 @@ class Session:
         self._tr_pref = cfg.mt_pref                  # com que ajuste o tradutor atual foi ligado
         self._desistiu = False
         self._file_t = 0.0
+        self._file_feito = None
 
     # ------------------------------------------------------------------ modelos
     def needed_assets(self) -> list[models.Asset]:
@@ -208,10 +209,16 @@ class Session:
         self.file_done = True
 
     def arquivo_acabou(self) -> bool:
-        """O arquivo de teste terminou e a última tradução já tocou (ou passou um minuto e ela não saiu)."""
+        """O arquivo de teste terminou e a última tradução já tocou (ou nada anda há um minuto e meio)."""
         if not (self.running and self.file_done and self.cfg.input_file):
             return False
-        return self.engine is None or self.engine.ocioso() or time.monotonic() - self._file_t > 60.0
+        eng = self.engine
+        if eng is None or eng.ocioso():
+            return True
+        feito = [eng.stats["segs"]] + [ch.n_tts + ch.n_pass + ch.n_fallback + ch.n_timeout for ch in eng.channels]
+        if feito != self._file_feito:                # computador lento: enquanto as frases andam, espera
+            self._file_feito, self._file_t = feito, time.monotonic()
+        return time.monotonic() - self._file_t > 90.0
 
     def stop(self) -> None:
         with self._lock:
