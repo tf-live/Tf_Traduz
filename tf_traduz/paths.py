@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import sys
 from pathlib import Path
+from typing import Optional
 
 
 def data_dir() -> Path:
@@ -20,7 +21,21 @@ def data_dir() -> Path:
     return p
 
 
+def modelos_do_instalador() -> Optional[Path]:
+    """Pasta "modelos" ao lado do executável: é onde o instalador completo põe tudo."""
+    if not getattr(sys, "frozen", False):
+        return None
+    p = Path(sys.executable).resolve().parent / "modelos"
+    try:
+        return p if any(p.glob(".ok-*")) else None
+    except OSError:
+        return None
+
+
 def models_dir() -> Path:
+    junto = modelos_do_instalador()
+    if junto is not None:
+        return junto
     p = data_dir() / "modelos"
     p.mkdir(parents=True, exist_ok=True)
     return p

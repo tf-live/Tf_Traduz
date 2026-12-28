@@ -9,6 +9,7 @@ import hashlib
 import logging
 import platform
 import shutil
+import ssl
 import sys
 import tarfile
 import threading
@@ -127,6 +128,12 @@ def needed(langs: list[str], mt_pref: str = "auto") -> list[Asset]:
     return [ASSETS[i] for i in ids]
 
 
+def tudo_para_windows() -> list[Asset]:
+    """O que vai dentro do instalador completo: serve para qualquer idioma e qualquer placa de vídeo."""
+    return [ASSETS[i] for i in ("vad", "stt", "tagger", "voz", "voz_zh", "llama-win-cuda", "cudart",
+                                "llama-win-vulkan", "llama-win-cpu", "mt")]
+
+
 def _marker(models_dir: Path, a: Asset) -> Path:
     return Path(models_dir) / f".ok-{a.id}"
 
@@ -141,6 +148,39 @@ def missing(assets: list[Asset], models_dir: Path) -> list[Asset]:
 
 class Cancelled(Exception):
     pass
+
+
+# Um download por vez: se a pessoa cancela e clica de novo, o segundo espera o primeiro soltar o arquivo.
+_VEZ = threading.Lock()
+
+
+def _contexto_ssl() -> ssl.SSLContext:
+    """Certificados do Windows mais os que viajam com o programa: num Windows recém-instalado a lista do sistema
+    pode estar incompleta, e aí o download falharia por "certificado"."""
+    ctx = ssl.create_default_context()
+    try:
+        import certifi
+        ctx.load_verify_locations(certifi.where())
+    except Exception:  # noqa: BLE001
+        log.debug("sem os certificados extras", exc_info=True)
+    return ctx
+
+
+def espaco_preciso(assets: list[Asset]) -> int:
+    """Espaço em disco para baixar e descompactar (os pacotes crescem até umas 2 vezes; medido)."""
+    pacotes = [a.size for a in assets if a.kind != "file"]
+    return int(sum(a.size for a in assets if a.kind == "file") + 2.0 * sum(pacotes) + max(pacotes, default=0))
+
+
+def confere_espaco(assets: list[Asset], models_dir: Path) -> None:
+    try:
+        livre = shutil.disk_usage(models_dir).free
+    except OSError:
+        return
+    preciso = espaco_preciso(assets)
+    if livre < preciso:
+        raise RuntimeError(f"Falta espaço em disco: são precisos cerca de {preciso / 1e9:.1f} GB livres".replace(".", ",")
+                           + f" e há {livre / 1e9:.1f} GB".replace(".", ",") + f" em {Path(models_dir).anchor or models_dir}")
 
 
 def _sha256(path: Path, cancel: Optional[threading.Event] = None) -> str:
@@ -164,7 +204,7 @@ def _download(url: str, part: Path, size_hint: int, progress: Callable[[int, int
         have = part.stat().st_size if part.exists() else 0
         req = urllib.request.Request(url, headers=dict(_UA, **({"Range": f"bytes={have}-"} if have else {})))
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=60, context=_contexto_ssl()) as r:
                 if have and r.status != 206:      # servidor ignorou a retomada: recomeça
                     have = 0
                     part.unlink(missing_ok=True)
@@ -176,6 +216,8 @@ def _download(url: str, part: Path, size_hint: int, progress: Callable[[int, int
                         if cancel is not None and cancel.is_set():
                             raise Cancelled()
                         b = r.read(1 << 18)
+                        if cancel is not None and cancel.is_set():
+                            raise Cancelled()
                         if not b:
                             break
                         f.write(b)
@@ -271,16 +313,27 @@ def install_all(assets: list[Asset], models_dir: Path,
                 progress: Optional[Callable[[Asset, str, int, int, int, int], None]] = None,
                 cancel: Optional[threading.Event] = None) -> None:
     """Instala a lista. progress(item, etapa, feito, total, feito_geral, total_geral)."""
-    todo = missing(assets, models_dir)
-    total_all = sum(a.size for a in todo)
-    base = 0
-    for a in todo:
-        def cb(etapa, done, total, a=a, base=base):
-            if progress:
-                feito = base + (min(done, a.size) if etapa == "baixando" else a.size)
-                progress(a, etapa, done, total, feito, total_all)
-        install(a, models_dir, cb, cancel)
-        base += a.size
+    while not _VEZ.acquire(timeout=0.2):
+        if cancel is not None and cancel.is_set():
+            raise Cancelled()
+    try:
+        todo = missing(assets, models_dir)
+        Path(models_dir).mkdir(parents=True, exist_ok=True)
+        confere_espaco(todo, models_dir)
+        total_all = sum(a.size for a in todo)
+        base = 0
+        for a in todo:
+            def cb(etapa, done, total, a=a, base=base):
+                if progress:
+                    feito = base + (min(done, a.size) if etapa == "baixando" else a.size)
+                    try:
+                        progress(a, etapa, done, total, feito, total_all)
+                    except Exception:  # noqa: BLE001  (um defeito na tela não pode derrubar o download)
+                        log.exception("erro ao mostrar o progresso")
+            install(a, models_dir, cb, cancel)
+            base += a.size
+    finally:
+        _VEZ.release()
 
 
 def total_size(assets: list[Asset]) -> int:

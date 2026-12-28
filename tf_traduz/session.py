@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import threading
 import time
 from pathlib import Path
@@ -33,10 +34,19 @@ class Session:
         self.mt_note = ""
         self._lock = threading.RLock()
         self.file_done = False
+        self.monitor = audio_io.Monitor()            # escuta a entrada com o programa parado
+        self._arquivo: Optional[tuple] = None        # (caminho, data, áudio) já lido, para não travar a tela
+        self._tr_subindo = None                      # tradutor em teste, para poder desistir no meio
+        self._tr_pref = cfg.mt_pref                  # com que ajuste o tradutor atual foi ligado
+        self._desistiu = False
+        self._file_t = 0.0
 
     # ------------------------------------------------------------------ modelos
     def needed_assets(self) -> list[models.Asset]:
-        return models.needed(self.cfg.langs(), self.cfg.mt_pref)
+        lista = models.needed(self.cfg.langs(), self.cfg.mt_pref)
+        if not self._own_translator:                 # o tradutor veio de fora (testes): não precisa do motor
+            lista = [a for a in lista if a.id not in ("mt", "cudart") and not a.id.startswith("llama-")]
+        return lista
 
     def missing_assets(self) -> list[models.Asset]:
         return models.missing(self.needed_assets(), self.models_dir)
@@ -45,8 +55,15 @@ class Session:
     def prepare(self, progress: Optional[Callable[[str], None]] = None) -> None:
         say = progress or (lambda s: None)
         with self._lock:
+            if self.cfg.input_file:
+                say("Lendo o arquivo de teste…")
+                self._le_arquivo()
+            if self.translator is not None and self._own_translator and self._tr_pref != self.cfg.mt_pref:
+                self.translator.stop()               # trocou o motor de tradução nos Ajustes
+                self.translator = None
             if self.translator is None:
                 say("Ligando o tradutor… (na primeira vez a placa de vídeo pode levar alguns minutos)")
+                self._tr_pref = self.cfg.mt_pref
                 self.translator = self._start_translator()
             elif hasattr(self.translator, "alive") and not self.translator.alive():
                 say("Religando o tradutor…")
@@ -57,7 +74,29 @@ class Session:
                 self.engine.load(say)
             else:
                 self.engine.translator = self.translator
+                self.engine.set_channels(self.cfg.channels)
+                self.engine.load_voices()            # idioma adicionado com o programa parado
             say("Pronto")
+
+    def _le_arquivo(self):
+        f = self.cfg.input_file
+        try:
+            chave = (f, os.path.getmtime(f))
+        except OSError:
+            chave = (f, None)
+        if self._arquivo is None or self._arquivo[0] != chave:
+            self._arquivo = (chave, audio_io.load_audio_file(f))
+        return self._arquivo[1]
+
+    def desiste(self) -> None:
+        """Fechar o programa no meio do preparo: derruba o tradutor que estiver subindo, sem esperar a vez."""
+        self._desistiu = True
+        for tr in (self._tr_subindo, self.translator if self._own_translator else None):
+            if tr is not None:
+                try:
+                    tr.stop()
+                except Exception:  # noqa: BLE001
+                    log.debug("ao desistir do tradutor", exc_info=True)
 
     def _start_translator(self):
         """Liga o tradutor tentando, em ordem: placa NVIDIA (CUDA), placa de vídeo (Vulkan), processador.
@@ -68,6 +107,8 @@ class Session:
         logf = logs_dir() / "tradutor.log"
         falhas: list[tuple[str, str]] = []
         for variant, device in models.translator_chain(self.cfg.mt_pref):
+            if self._desistiu:
+                raise RuntimeError("cancelado")
             exe = find_server(models.llama_dir(self.models_dir, variant))
             if exe is None:
                 falhas.append((variant, "o motor de tradução não está instalado"))
@@ -83,6 +124,7 @@ class Session:
             # A primeira vez pode demorar: no processador pela lentidão; numa placa mais nova que este motor
             # (série RTX 50), porque o driver da NVIDIA traduz o motor para a placa e guarda o resultado.
             espera = 300.0
+            self._tr_subindo = tr
             try:
                 tr.start(timeout=900.0 if variant == "win-cuda" else 300.0)
                 tr.translate("Good morning everyone.", "en", "pt", timeout=espera)
@@ -121,6 +163,7 @@ class Session:
                 return
             if self.engine is None:
                 raise RuntimeError("Sessão não preparada")
+            self.monitor.fecha()                     # a escuta de parado dá lugar à entrada de verdade
             eng = self.engine
             ecfg = self.cfg.engine_cfg()
             eng.cfg.delay_s, eng.cfg.extra_langs, eng.cfg.match_level = ecfg.delay_s, ecfg.extra_langs, ecfg.match_level
@@ -132,7 +175,7 @@ class Session:
             self._sync_outputs()
             try:
                 if self.cfg.input_file:
-                    x = audio_io.load_audio_file(self.cfg.input_file)
+                    x = self._le_arquivo()
                     self.inp = audio_io.FileSource(x, eng.push, on_done=self._file_done)
                     self.inp.start()
                 else:
@@ -150,7 +193,14 @@ class Session:
             self.running = True
 
     def _file_done(self) -> None:
+        self._file_t = time.monotonic()
         self.file_done = True
+
+    def arquivo_acabou(self) -> bool:
+        """O arquivo de teste terminou e a última tradução já tocou (ou passou um minuto e ela não saiu)."""
+        if not (self.running and self.file_done and self.cfg.input_file):
+            return False
+        return self.engine is None or self.engine.ocioso() or time.monotonic() - self._file_t > 60.0
 
     def stop(self) -> None:
         with self._lock:
@@ -166,6 +216,7 @@ class Session:
             self.running = False
 
     def shutdown(self) -> None:
+        self.monitor.fecha()
         self.stop()
         if self.translator is not None and self._own_translator:
             try:
@@ -221,13 +272,25 @@ class Session:
             self._out_key[c.id] = key
 
     def apply_channels(self) -> None:
-        """Depois de editar canais (volume, saída, idioma, novo canal...)."""
-        with self._lock:
+        """Depois de editar canais (volume, saída, idioma, novo canal...). Chamado pela tela: não pode esperar.
+        Durante o preparo (que pode levar minutos na primeira vez) não faz nada: a partida aplica tudo."""
+        if not self._lock.acquire(blocking=self.running):
+            return
+        try:
             if self.engine is None:
                 return
             self.engine.set_channels(self.cfg.channels)
             if self.running:
                 self._sync_outputs()
+        finally:
+            self._lock.release()
+
+    # ------------------------------------------------------------------ escuta com o programa parado
+    def escuta(self) -> None:
+        """Mantém a entrada escolhida aberta enquanto o programa está parado. A tela chama de tempos em tempos."""
+        if self.running:
+            return
+        self.monitor.ajusta("" if self.cfg.input_file else self.cfg.input_device, self.cfg.input_ch)
 
     # ------------------------------------------------------------------ tela
     def snapshot(self) -> dict:
@@ -238,11 +301,15 @@ class Session:
                                                        "candidates": []}
         snap["running"] = self.running
         snap["in_err"] = self.in_err
+        if not self.running:
+            snap["in_level"] = self.monitor.nivel()
+            snap["in_err"] = self.monitor.erro or self.in_err
+        snap["silencio_s"] = self._silencio_s(snap)
         snap["out_err"] = dict(self.out_err)
         snap["mt_backend"] = getattr(self.translator, "backend", "") if self.translator is not None else ""
         snap["mt_gpu"] = getattr(self.translator, "gpu_name", "") if self.translator is not None else ""
         snap["mt_note"] = self.mt_note
-        snap["file_done"] = self.file_done
+        snap["file_done"] = self.arquivo_acabou()
         if self.inp is not None and hasattr(self.inp, "overflows"):
             snap["in_overflows"] = self.inp.overflows
         if self.running:
@@ -253,3 +320,15 @@ class Session:
                 if not o.active() and cid not in snap["out_err"]:
                     snap["out_err"][cid] = "A saída parou. O dispositivo foi desconectado?"
         return snap
+
+    def _silencio_s(self, snap: dict) -> float:
+        """Há quanto tempo a entrada está aberta e só entrega silêncio absoluto (parado ou no ar)."""
+        if not self.running:
+            self._som_t = None
+            return self.monitor.silencio_s()
+        if self.cfg.input_file:
+            return 0.0
+        agora = time.monotonic()
+        if getattr(self, "_som_t", None) is None or snap.get("in_level", 0.0) > 1e-5:
+            self._som_t = agora
+        return agora - self._som_t

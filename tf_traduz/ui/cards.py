@@ -63,6 +63,12 @@ def _fill(combo: QComboBox, ops: list[tuple[str, str]], atual: str) -> None:
     combo.blockSignals(False)
 
 
+AVISO_CABO = ("Nada tocando neste cabo. No vMix: Settings → Audio Outputs → escolha este cabo no bus do original.")
+AVISO_ENTRADA = ("Nada chegando nesta entrada. Confira o cabo e, no Windows, Privacidade → Microfone.")
+TIPOS_TESTE = ("Áudio ou vídeo (*.wav *.mp3 *.m4a *.aac *.flac *.ogg *.wma *.mp4 *.mov *.mkv *.avi *.webm *.mts *.mpg);;"
+               "Todos (*.*)")
+
+
 class OriginalCard(QFrame):
     changed = Signal()
 
@@ -122,7 +128,8 @@ class OriginalCard(QFrame):
         lay.addWidget(self.file_lbl)
         row = QHBoxLayout()
         self.file_btn = QPushButton("Testar com arquivo…")
-        self.file_btn.setToolTip("Toca um áudio gravado (WAV, MP3, FLAC) como se fosse a entrada, para ouvir o resultado.")
+        self.file_btn.setToolTip("Toca uma gravação (áudio ou vídeo) como se fosse a entrada, para ouvir o resultado.\n"
+                                 "Usa no máximo os primeiros 20 minutos.")
         self.file_btn.clicked.connect(self._pick_file)
         row.addWidget(self.file_btn, 1)
         self.file_clear = QPushButton("✕")
@@ -131,6 +138,11 @@ class OriginalCard(QFrame):
         self.file_clear.clicked.connect(self._clear_file)
         row.addWidget(self.file_clear)
         lay.addLayout(row)
+        self.aviso = QLabel("")
+        self.aviso.setObjectName("aviso")
+        self.aviso.setWordWrap(True)
+        self.aviso.setVisible(False)
+        lay.addWidget(self.aviso)
         self.err = QLabel("")
         self.err.setObjectName("error")
         self.err.setWordWrap(True)
@@ -163,7 +175,7 @@ class OriginalCard(QFrame):
         self.changed.emit()
 
     def _pick_file(self) -> None:
-        f, _ = QFileDialog.getOpenFileName(self, "Áudio para teste", "", "Áudio (*.wav *.mp3 *.flac *.ogg);;Todos (*.*)")
+        f, _ = QFileDialog.getOpenFileName(self, "Gravação para teste", "", TIPOS_TESTE)
         if f:
             self.cfg.input_file = f
             self._sync_file()
@@ -190,12 +202,17 @@ class OriginalCard(QFrame):
         self.file_clear.setEnabled(not locked)
 
     def tick(self, snap: dict, dt: float) -> None:
-        lvl = snap.get("in_level", 0.0) if snap.get("running") else 0.0
+        lvl = snap.get("in_level", 0.0)       # vale também com o programa parado: ele escuta desde que abre
         self.meter.feed(lvl, dt)
         if lvl > 0.003:                       # a luz segura 1,2 s para não piscar nas pausas entre palavras
             self._sinal_ate = time.monotonic() + 1.2
-        tem_sinal = bool(snap.get("running")) and time.monotonic() < getattr(self, "_sinal_ate", 0.0)
+        tem_sinal = time.monotonic() < getattr(self, "_sinal_ate", 0.0)
         self.sinal.set_on(tem_sinal, "com sinal" if tem_sinal else "sem sinal")
+        mudo = snap.get("silencio_s", 0.0) > 5.0
+        if mudo != self.aviso.isVisibleTo(self):
+            d = getattr(self, "_devs", {}).get(self.cfg.input_device)
+            self.aviso.setText(AVISO_CABO if d is not None and d.is_vac else AVISO_ENTRADA)
+            self.aviso.setVisible(mudo)
         lang = snap.get("lang")
         self.lang.setText(nome(lang).upper() if lang else "—")
         self.lang.setStyleSheet(f"color: {style.GREEN if lang else style.MUTED};")
@@ -394,11 +411,11 @@ class ChannelCard(QFrame):
 
     def tick(self, snap: dict, ch: dict | None, dt: float) -> None:
         running = bool(snap.get("running"))
-        in_lvl = snap.get("in_level", 0.0) if running else 0.0
+        in_lvl = snap.get("in_level", 0.0)    # o Original já chega aqui antes do INICIAR
         self.feed_meter.feed(in_lvl, dt)
         if in_lvl > 0.003:
             self._sinal_ate = time.monotonic() + 1.2
-        self.feed.set_on(running and time.monotonic() < getattr(self, "_sinal_ate", 0.0))
+        self.feed.set_on(time.monotonic() < getattr(self, "_sinal_ate", 0.0))
         spoken = bool(running and ch and ch.get("spoken"))
         self.spoken.set_on(spoken)
         if spoken != self._spoken:

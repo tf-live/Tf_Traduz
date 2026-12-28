@@ -29,6 +29,7 @@ class Tts:
         self._kk = None
         self._lock_st = threading.Lock()
         self._lock_kk = threading.Lock()
+        self._carga = threading.Lock()       # duas tarefas podem pedir a mesma voz: a segunda espera a primeira
 
     # ------------------------------------------------------------------ carga
     def has_supertonic(self) -> bool:
@@ -38,8 +39,17 @@ class Tts:
         return (self.models_dir / KOKORO_DIR / "model.onnx").exists()
 
     def load_supertonic(self) -> None:
-        if self._st is not None:
-            return
+        with self._carga:
+            if self._st is None:
+                self._st = self._abre_supertonic()
+
+    def load_kokoro(self) -> None:
+        """Voz do mandarim (leva alguns segundos). Se já estiver carregando em outra tarefa, só espera."""
+        with self._carga:
+            if self._kk is None:
+                self._kk = self._abre_kokoro()
+
+    def _abre_supertonic(self):
         import sherpa_onnx
         d = self.models_dir / SUPERTONIC_DIR
         cfg = sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(
@@ -54,23 +64,21 @@ class Tts:
             num_threads=self.num_threads))
         if not cfg.validate():
             raise RuntimeError("Modelo de voz Supertonic incompleto")
-        self._st = sherpa_onnx.OfflineTts(cfg)
+        return sherpa_onnx.OfflineTts(cfg)
 
-    def load_kokoro(self) -> None:
-        if self._kk is not None:
-            return
+    def _abre_kokoro(self):
         import sherpa_onnx
         d = self.models_dir / KOKORO_DIR
         cfg = sherpa_onnx.OfflineTtsConfig(
             model=sherpa_onnx.OfflineTtsModelConfig(
                 kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
                     model=str(d / "model.onnx"), voices=str(d / "voices.bin"), tokens=str(d / "tokens.txt"),
-                    lexicon=f"{d / 'lexicon-us-en.txt'},{d / 'lexicon-zh.txt'}", dict_dir=str(d / "dict")),
+                    lexicon=f"{d / 'lexicon-us-en.txt'},{d / 'lexicon-zh.txt'}"),
                 num_threads=self.num_threads),
             rule_fsts=f"{d / 'date-zh.fst'},{d / 'phone-zh.fst'},{d / 'number-zh.fst'}")
         if not cfg.validate():
             raise RuntimeError("Modelo de voz Kokoro incompleto")
-        self._kk = sherpa_onnx.OfflineTts(cfg)
+        return sherpa_onnx.OfflineTts(cfg)
 
     def ready_for(self, lang_code: str) -> bool:
         lang = LANGS.get(lang_code)

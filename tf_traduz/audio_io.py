@@ -240,15 +240,127 @@ class NullOutput(threading.Thread):
         return self.is_alive()
 
 
-def load_audio_file(path: str) -> np.ndarray:
-    """Lê WAV/FLAC/OGG/MP3 e devolve mono 48 kHz."""
-    import soundfile as sf
-    x, sr = sf.read(path, dtype="float32", always_2d=True)
-    return resample(np.ascontiguousarray(x.mean(axis=1)), int(sr), SR)
+class Monitor:
+    """Escuta a entrada escolhida enquanto o programa está parado, só para o medidor mexer.
+
+    Não guarda nem processa nada: mede o pico e há quanto tempo só chega silêncio absoluto (sinal de que nada está
+    tocando naquele cabo)."""
+
+    def __init__(self):
+        self._in: Optional[InputStream] = None
+        self._key: Optional[tuple] = None
+        self._pico = 0.0
+        self._som_t = 0.0                  # última vez que chegou alguma coisa diferente de zero
+        self._abriu_t = 0.0
+        self._tentou_t = 0.0
+        self.erro = ""
+
+    def _bloco(self, x: np.ndarray) -> None:
+        if not len(x):
+            return
+        p = float(np.max(np.abs(x)))
+        self._pico = max(p, self._pico * 0.8)
+        if p > 1e-5:
+            self._som_t = time.monotonic()
+
+    def ajusta(self, device: str, ch: str) -> None:
+        """Deixa aberta a entrada pedida ('' = nenhuma). Barato quando nada mudou: pode ser chamado sempre."""
+        key = (device, ch) if device else None
+        agora = time.monotonic()
+        if key == self._key:
+            if key is None or (self._in is not None and self._in.active()) or agora - self._tentou_t < 5.0:
+                return                      # nada a fazer, ou falhou há pouco: tenta de novo a cada 5 s
+        self.fecha()
+        self._key, self._tentou_t = key, agora
+        if key is None:
+            return
+        dev = find(device, "input")
+        if dev is None:
+            self.erro = "Entrada não encontrada"
+            return
+        if dev.api == "ASIO":               # o ASIO costuma ser de um programa só: não segura a placa à toa
+            return
+        try:
+            self._in = InputStream(dev, ch, self._bloco)
+            self._in.start()
+            self._abriu_t = self._som_t = agora
+        except Exception as e:  # noqa: BLE001
+            log.warning("não consegui escutar %s: %s", device, e)
+            self._in = None
+            self.erro = f"Não abriu: {e}"
+
+    def fecha(self) -> None:
+        st, self._in = self._in, None
+        self._key = None
+        self.erro = ""
+        self._pico = 0.0
+        if st is not None:
+            st.stop()
+
+    def ativo(self) -> bool:
+        return self._in is not None and self._in.active()
+
+    def nivel(self) -> float:
+        p = self._pico
+        self._pico *= 0.6                   # a tela lê 20 vezes por segundo: o medidor cai suave
+        return p if self.ativo() else 0.0
+
+    def silencio_s(self) -> float:
+        """Há quantos segundos a entrada está aberta e só chega silêncio absoluto."""
+        return time.monotonic() - self._som_t if self.ativo() else 0.0
+
+
+TESTE_MAX_S = 20 * 60                       # teste com arquivo: usa no máximo os primeiros 20 minutos
+
+
+def load_audio_file(path: str, max_s: float = TESTE_MAX_S) -> np.ndarray:
+    """Lê áudio (WAV, MP3, FLAC, OGG...) ou o áudio de um vídeo (MP4, MOV, MKV, AVI...). Devolve mono 48 kHz."""
+    nome = os.path.basename(path)
+    if not os.path.isfile(path):
+        raise RuntimeError(f"O arquivo de teste não está mais lá: {nome}")
+    try:
+        import soundfile as sf
+        with sf.SoundFile(path) as f:
+            sr = int(f.samplerate)
+            x = f.read(int(max_s * sr), dtype="float32", always_2d=True)
+        return resample(np.ascontiguousarray(x.mean(axis=1)), sr, SR)
+    except Exception as e:  # noqa: BLE001
+        log.info("%s não é um áudio simples (%s); tentando como vídeo", nome, e)
+    try:
+        import av
+        with av.open(path) as c:
+            if not c.streams.audio:
+                raise RuntimeError(f"O arquivo {nome} não tem áudio.")
+            # dois lados e média, igual ao WAV: pedindo mono direto, a conversão soma com 3 dB a mais
+            rs = None
+            partes: list[np.ndarray] = []
+            n = 0
+            for quadro in c.decode(c.streams.audio[0]):
+                if rs is None:
+                    lados = "mono" if quadro.layout.nb_channels == 1 else "stereo"
+                    rs = av.AudioResampler(format="fltp", layout=lados, rate=SR)
+                for r in rs.resample(quadro):
+                    partes.append(r.to_ndarray().astype(np.float32).mean(axis=0))
+                    n += len(partes[-1])
+                if n >= max_s * SR:
+                    break
+            else:
+                for r in rs.resample(None) if rs is not None else ():
+                    partes.append(r.to_ndarray().astype(np.float32).mean(axis=0))
+        if not partes:
+            raise RuntimeError(f"O arquivo {nome} não tem áudio.")
+        return np.concatenate(partes)[: int(max_s * SR)]
+    except RuntimeError:
+        raise
+    except Exception as e:  # noqa: BLE001
+        raise RuntimeError(f"Não consegui ler o arquivo {nome}. Use WAV, MP3 ou MP4. ({e})") from e
 
 
 class FileSource(threading.Thread):
-    """Modo teste: toca um arquivo como se fosse a entrada do Original, no ritmo do relógio."""
+    """Modo teste: toca um arquivo como se fosse a entrada do Original, no ritmo do relógio.
+
+    Avisa (on_done) 4 s depois do fim e segue mandando silêncio até alguém parar: assim a última tradução termina de
+    tocar mesmo num computador lento."""
 
     def __init__(self, x48: np.ndarray, on_block: Callable[[np.ndarray], None], loop: bool = False,
                  on_done: Optional[Callable[[], None]] = None):
@@ -264,13 +376,16 @@ class FileSource(threading.Thread):
         t0 = time.perf_counter()
         sent = 0
         blk = 960
-        tail = int(8 * SR)             # depois do arquivo, 8 s de silêncio para a tradução terminar
-        total = len(self.x) + tail
+        total = len(self.x) + int(4 * SR)
+        avisou = False
         while not self._halt.is_set():
             if self.pos >= total:
-                if not self.loop:
-                    break
-                self.pos = 0
+                if self.loop:
+                    self.pos = 0
+                elif not avisou:
+                    avisou = True
+                    if self.on_done:
+                        self.on_done()
             b = self.x[self.pos:self.pos + blk]
             if len(b) < blk:
                 b = np.concatenate([b, np.zeros(blk - len(b), np.float32)])
@@ -280,8 +395,6 @@ class FileSource(threading.Thread):
             wait = t0 + sent / SR - time.perf_counter()
             if wait > 0:
                 self._halt.wait(wait)
-        if self.on_done and not self._halt.is_set():
-            self.on_done()
 
     def stop(self) -> None:
         self._halt.set()

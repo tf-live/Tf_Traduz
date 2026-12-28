@@ -115,6 +115,9 @@ class LedLabel(QWidget):
         self.led.set_on(on)
         self.label.setStyleSheet(f"color: {style.TEXT if on else style.MUTED}; font-weight: {700 if on else 500};")
 
+    def isOn(self) -> bool:
+        return bool(self._on)
+
 
 BADGES = {
     "original": ("ORIGINAL", style.GREEN, "#052e13"),

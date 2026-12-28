@@ -16,6 +16,9 @@ def main(argv=None) -> int:
     p.add_argument("--version", action="store_true", help="mostra a versão")
     p.add_argument("--dispositivos", action="store_true", help="lista os dispositivos de áudio")
     p.add_argument("--baixar", action="store_true", help="baixa os modelos que faltam e sai")
+    p.add_argument("--tudo", action="store_true", help="com --baixar: baixa tudo o que vai no instalador completo")
+    p.add_argument("--robo", default="", help="abre a tela, clica nos botões sozinho e grava o resultado nesta pasta")
+    p.add_argument("--robo-completo", action="store_true", help="com --robo: falha se faltar baixar alguma coisa")
     p.add_argument("--selftest", action="store_true", help="confere a instalação inteira, sem tela")
     p.add_argument("--e2e", action="store_true", help="teste completo com uma conversa de teste em vários idiomas")
     p.add_argument("--arquivo", help="passa um áudio pelo programa e grava um WAV por idioma")
@@ -37,11 +40,11 @@ def main(argv=None) -> int:
         from . import __version__
         print(__version__)
         return 0
-    if a.dispositivos or a.baixar or a.selftest or a.e2e or a.arquivo or a.cabos:
+    if (a.dispositivos or a.baixar or a.selftest or a.e2e or a.arquivo or a.cabos) and not a.robo:
         from . import selftest
         return selftest.run(a)
     from .app import run_gui
-    return run_gui(a.tela_teste)
+    return run_gui(a.tela_teste, a.robo, a.tradutor, a.robo_completo, a.cabo_a)
 
 
 if __name__ == "__main__":

@@ -30,6 +30,7 @@ QLabel#muted, QLabel#small {{ color: {MUTED}; font-size: 12px; }}
 QLabel#big {{ font-size: 22px; font-weight: 800; }}
 QLabel#text {{ color: #c9ced8; font-size: 12px; }}
 QLabel#error {{ color: {RED}; font-size: 12px; }}
+QLabel#aviso {{ color: {AMBER}; font-size: 12px; }}
 QLabel#badge {{ border-radius: 6px; padding: 4px 8px; font-weight: 800; font-size: 12px; }}
 QComboBox, QLineEdit, QSpinBox, QDoubleSpinBox {{ background: #12151a; border: 1px solid {BORDER}; border-radius: 6px; padding: 5px 8px; min-height: 20px; }}
 QComboBox:hover, QLineEdit:hover {{ border-color: #3c4350; }}

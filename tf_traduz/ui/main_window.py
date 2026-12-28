@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QMainWindow
 from .. import __version__, audio_io, config
 from ..config import AppConfig
 from ..dsp import SR, finish_tts, resample
+from ..erros import texto_erro
 from ..langs import LANGS
 from ..paths import logs_dir
 from ..session import Session
@@ -39,12 +40,17 @@ class _Task(QObject):
 
 
 class MainWindow(QMainWindow):
+    avisa = Signal(str)          # aviso no rodapé vindo de uma tarefa de fundo (só a linha da tela mexe na tela)
+
     def __init__(self, cfg: AppConfig, session: Session):
         super().__init__()
         self.cfg = cfg
         self.session = session
         self.cards: dict[str, ChannelCard] = {}
-        self._busy = False
+        self._busy = False                    # preparando para entrar no ar (a pessoa clicou em INICIAR)
+        self._aquecendo = False               # preparando em segundo plano, sem ninguém ter clicado
+        self._pronto = False                  # já preparou uma vez: INICIAR entra no ar na hora
+        self.preparo_abandonado = False       # fechou a janela no meio do preparo
         self._task: _Task | None = None
         self._last_tick = time.time()
         self._out_devs: list = []
@@ -103,13 +109,14 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
 
         self.original = OriginalCard(cfg)
-        self.original.changed.connect(self._save)
+        self.original.changed.connect(self._entrada_mudou)
         self.add_card = AddCard()
         self.add_card.clicked.connect(self._add_channel)
         self._rebuild()
 
         sb = self.statusBar()
         self.sb_msg = QLabel("")
+        self.avisa.connect(self.sb_msg.setText)
         sb.addWidget(self.sb_msg, 1)
         self.sb_mt = QLabel("")
         sb.addPermanentWidget(self.sb_mt)
@@ -126,6 +133,9 @@ class MainWindow(QMainWindow):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._tick)
         self.timer.start(50)
+        self._n_tick = 0
+        self.session.escuta()                 # já abre escutando a entrada escolhida, sem INICIAR
+        QTimer.singleShot(800, self._auto_inicia if cfg.auto_iniciar else self._aquece)
 
     # ------------------------------------------------------------------ cartões
     def _rebuild(self) -> None:
@@ -159,11 +169,47 @@ class MainWindow(QMainWindow):
         if self.session.running:
             QMessageBox.information(self, "Dispositivos", "Pare o programa antes de procurar dispositivos de novo.")
             return
+        self.session.monitor.fecha()          # nada pode estar aberto enquanto os dispositivos são relidos
         audio_io.refresh()
         self._refresh_devices()
+        self.session.escuta()
         n_vac = sum(1 for d in self._out_devs if d.is_vac)
         self.sb_msg.setText(f"{len(self._in_devs)} entradas e {len(self._out_devs)} saídas encontradas"
                             + (f" ({n_vac} cabos virtuais)" if n_vac else ""))
+
+    def _entrada_mudou(self) -> None:
+        self._save()
+        self.session.escuta()                 # escolheu a entrada: o medidor já mexe
+
+    def _auto_inicia(self) -> None:
+        """Ajuste "começar sozinho ao abrir": só quando está tudo no lugar, para não abrir aviso sem ninguém pedir."""
+        if self.session.running or self._busy or self.cfg.input_file or not self.cfg.channels:
+            return
+        if audio_io.find(self.cfg.input_device, "input") is None or self.session.missing_assets():
+            self.sb_msg.setText("Não comecei sozinho: confira a entrada do Original e clique em INICIAR.")
+            self._aquece()
+            return
+        self._start_stop()
+
+    def _aquece(self) -> None:
+        """Liga o tradutor e carrega as vozes em segundo plano assim que o programa abre. A primeira partida numa
+        placa de vídeo nova pode levar minutos: melhor que passe enquanto a pessoa ainda está escolhendo os cabos."""
+        if self.session.running or self._busy or self._aquecendo or not self.cfg.channels or self.session.missing_assets():
+            return
+        self._aquecendo = True
+        self._pronto = False
+        self._roda_preparo()
+
+    def _roda_preparo(self) -> None:
+        self._task = _Task()
+        self._task.progress.connect(self._andamento)
+        self._task.done.connect(self._prepared)
+        self._task.run(self.session.prepare)
+
+    def _andamento(self, texto: str) -> None:
+        if self._busy:
+            self.status.setText(texto)
+        self.sb_msg.setText(texto if self._busy else f"Preparando em segundo plano: {texto}")
 
     # ------------------------------------------------------------------ canais
     def _save(self) -> None:
@@ -192,7 +238,7 @@ class MainWindow(QMainWindow):
                         if LANGS[lang].tts == "kokoro" and eng.tts.has_kokoro():
                             eng.tts.load_kokoro()
                         else:
-                            self.sb_msg.setText("A voz deste idioma ainda não foi baixada.")
+                            self.avisa.emit("A voz deste idioma ainda não foi baixada.")
                             return
                     x, sr = eng.tts.synth(texto, lang, sid)
                     a = finish_tts(x, sr, 0.1)
@@ -207,7 +253,7 @@ class MainWindow(QMainWindow):
                         s.play(a, SR)
                 except Exception as e:  # noqa: BLE001
                     log.exception("não tocou a amostra")
-                    self.sb_msg.setText(f"Não consegui tocar a amostra: {e}")
+                    self.avisa.emit(f"Não consegui tocar a amostra: {texto_erro(e)}")
             threading.Thread(target=work, daemon=True).start()
         return play
 
@@ -253,6 +299,8 @@ class MainWindow(QMainWindow):
         self._rebuild()
         if self.session.running and self.session.missing_assets():
             self.sb_msg.setText("O idioma novo precisa de um download: pare e inicie de novo para baixar.")
+        elif not self.session.running and self._pronto:
+            self._aquece()                    # idioma novo com o programa parado: já deixa a voz dele pronta
         try:
             self.session.apply_channels()
         except Exception as e:  # noqa: BLE001
@@ -260,15 +308,21 @@ class MainWindow(QMainWindow):
             self.sb_msg.setText(f"Erro ao aplicar: {e}")
 
     def _settings(self) -> None:
+        motor = self.cfg.mt_pref
         d = SettingsDialog(self, self.cfg)
         if d.exec() == QDialog.Accepted:
             self._save()
             eng = self.session.engine
-            if eng is not None:
+            if eng is not None and self.session.running:      # parado ou preparando: a partida aplica tudo
                 ecfg = self.cfg.engine_cfg()
                 eng.cfg.delay_s, eng.cfg.extra_langs, eng.cfg.match_level = ecfg.delay_s, ecfg.extra_langs, ecfg.match_level
                 eng.segmenter.cfg.min_silence = ecfg.seg.min_silence
                 self.session.apply_channels()
+            if self.cfg.mt_pref != motor:
+                if self.session.running:
+                    self.sb_msg.setText("O motor de tradução novo vale a partir da próxima partida.")
+                else:
+                    self._aquece()
 
     # ------------------------------------------------------------------ iniciar / parar
     def _set_running_ui(self, running: bool) -> None:
@@ -278,6 +332,8 @@ class MainWindow(QMainWindow):
         self.b_start.style().polish(self.b_start)
         self.original.set_locked(running)
         self.status.setText("No ar" if running else "Parado")
+        if not running:
+            self.session.escuta()
 
     def _start_stop(self) -> None:
         if self._busy:
@@ -301,12 +357,22 @@ class MainWindow(QMainWindow):
         self._busy = True
         self.b_start.setEnabled(False)
         self.b_start.setText("PREPARANDO…")
-        self._task = _Task()
-        self._task.progress.connect(lambda s: (self.status.setText(s), self.sb_msg.setText(s)))
-        self._task.done.connect(self._prepared)
-        self._task.run(self.session.prepare)
+        self.status.setText("Preparando…")
+        if not self._aquecendo:               # se já estava preparando em segundo plano, é só esperar terminar
+            self._roda_preparo()
 
     def _prepared(self, err) -> None:
+        aquecia, self._aquecendo = self._aquecendo, False
+        self._pronto = err is None
+        if aquecia and not self._busy:
+            if err is None:
+                self.sb_msg.setText(self.session.mt_note or "Tudo pronto: INICIAR entra no ar na hora.")
+            else:
+                self.sb_msg.setText(f"O preparo não terminou ({texto_erro(err)}). Vou tentar de novo no INICIAR.")
+            return
+        if aquecia:
+            self._roda_preparo()              # clicou no meio do preparo: confere o que mudou (rápido) e entra no ar
+            return
         self._busy = False
         self.b_start.setEnabled(True)
         if err is None:
@@ -318,8 +384,9 @@ class MainWindow(QMainWindow):
         if err is not None:
             self._set_running_ui(False)
             QMessageBox.critical(self, "Não consegui iniciar",
-                                 f"{err}\n\nSe precisar de ajuda, mande o arquivo da pasta de logs (botão “logs” no rodapé).")
-            self.sb_msg.setText(str(err))
+                                 f"{texto_erro(err)}\n\nSe precisar de ajuda, mande uma foto desta janela ou o arquivo da "
+                                 "pasta de logs (botão “logs” no rodapé).")
+            self.sb_msg.setText(texto_erro(err))
             return
         self._set_running_ui(True)
         self.sb_msg.setText(self.session.mt_note or "No ar.")
@@ -329,12 +396,19 @@ class MainWindow(QMainWindow):
         now = time.time()
         dt = min(0.5, now - self._last_tick)
         self._last_tick = now
+        self._n_tick += 1
+        if self._n_tick % 20 == 0 and not self.session.running:
+            self.session.escuta()             # reabre sozinho se o cabo sumiu e voltou
         try:
             snap = self.session.snapshot()
         except Exception:  # noqa: BLE001
             log.exception("erro ao ler o estado")
             return
         por_id = {c["id"]: c for c in snap.get("channels", [])}
+        if not snap.get("running") and not self._busy:
+            self.status.setText("Escutando · INICIAR liga a tradução" if self.session.monitor.ativo() else
+                                "Escolha a entrada do Original" if not (self.cfg.input_device or self.cfg.input_file)
+                                else "Parado")
         self.original.tick(snap, dt)
         for cid, card in self.cards.items():
             card.tick(snap, por_id.get(cid), dt)
@@ -354,7 +428,7 @@ class MainWindow(QMainWindow):
             elif getattr(self, "_msg_erro", False):      # o aviso já passou: volta ao normal
                 self._msg_erro = False
                 self.sb_msg.setText(self.session.mt_note or "No ar.")
-            if snap.get("file_done") and self.cfg.input_file:
+            if snap.get("file_done"):
                 self.session.stop()
                 self._set_running_ui(False)
                 self.sb_msg.setText("O arquivo de teste terminou.")
@@ -363,6 +437,15 @@ class MainWindow(QMainWindow):
         self.cfg.window = {"w": self.width(), "h": self.height()}
         self._save()
         self.timer.stop()
+        if self._busy or self._aquecendo:
+            # fechou no meio do preparo: ele segura a sessão e pode levar minutos. Não espera: derruba o tradutor que
+            # estiver subindo, e quem abriu a tela (app.py) encerra o processo em seguida
+            log.info("fechado durante o preparo")
+            self.preparo_abandonado = True
+            self.session.monitor.fecha()
+            self.session.desiste()
+            ev.accept()
+            return
         try:
             self.session.shutdown()
         except Exception:  # noqa: BLE001

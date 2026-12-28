@@ -465,6 +465,12 @@ def run(a) -> int:
                 for d in audio_io.list_devices(kind):
                     print(f"  {d.label} · {d.n_in if kind == 'input' else d.n_out} canais · {d.sr} Hz" + (" · cabo virtual" if d.is_vac else ""))
             return 0
+        if a.baixar and a.tudo:
+            t0 = time.time()
+            models.install_all(models.tudo_para_windows(), md,
+                               lambda at, etapa, d, t, fg, tg: etapa == "pronto" and print(f"  {at.nome}: pronto", flush=True))
+            print(f"Tudo o que vai no instalador está em {md} ({time.time() - t0:.0f} s)")
+            return 0
         if a.baixar:
             _ensure(md, langs, a.tradutor)
             print("Modelos prontos em", md)

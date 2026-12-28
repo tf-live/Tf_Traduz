@@ -160,17 +160,27 @@ class Engine:
             vad = str(md / VAD_FILE) if md else ""
             self.segmenter = Segmenter(vad, self.cfg.seg, on_start=self._on_start, on_end=self._on_end,
                                        frame_fn=self._frame_fn)
-        self._load_voices_for_channels()
+        self.load_voices()
 
-    def _load_voices_for_channels(self) -> None:
-        if self.tts is None or not hasattr(self.tts, "load_kokoro"):
+    def load_voices(self, espera: bool = True) -> None:
+        """Carrega a voz do mandarim se algum canal usa. Leva alguns segundos: com espera=False vai em segundo plano,
+        para adicionar o idioma com o programa no ar sem travar a tela."""
+        if self.tts is None or not hasattr(self.tts, "load_kokoro") or self.tts.ready_for("zh"):
             return
-        if any(LANGS[c.lang].tts == "kokoro" for c in self.ch_cfg.values() if c.lang in LANGS):
-            if self.tts.has_kokoro():
-                try:
-                    self.tts.load_kokoro()
-                except Exception as e:  # noqa: BLE001
-                    self._error(f"Voz do mandarim não carregou: {e}")
+        if not any(LANGS[c.lang].tts == "kokoro" for c in self.ch_cfg.values() if c.lang in LANGS):
+            return
+        if not self.tts.has_kokoro():
+            return
+
+        def carrega():
+            try:
+                self.tts.load_kokoro()
+            except Exception as e:  # noqa: BLE001
+                self._error(f"Voz do mandarim não carregou: {e}")
+        if espera:
+            carrega()
+        else:
+            threading.Thread(target=carrega, name="voz-mandarim", daemon=True).start()
 
     # ------------------------------------------------------------------ canais
     def set_channels(self, cfgs: list[ChannelCfg]) -> None:
@@ -198,7 +208,7 @@ class Engine:
                 # um idioma só não deixa escolha: sem saber o que pode ser falado, considera todos
                 langs = list(ORDEM)
             self.candidates = langs
-        self._load_voices_for_channels()
+        self.load_voices(espera=False)
 
     def channel(self, cid: str) -> Optional[ChannelOut]:
         for ch in self.channels:
@@ -212,6 +222,8 @@ class Engine:
             return
         if self.segmenter is None:
             raise RuntimeError("Modelos não carregados (chame load antes)")
+        if self._stt_thread is not None and self._stt_thread.is_alive():
+            self._stt_thread.join(timeout=30)     # ainda terminando a última transcrição da partida anterior
         self.segmenter.reset()
         self._segs.clear()
         # memória e posições começam do zero a cada partida (o detector também recomeça em zero)
@@ -252,7 +264,7 @@ class Engine:
         if self._pump_thread:
             self._pump_thread.join(timeout=3)
         if self._stt_thread:
-            self._stt_thread.join(timeout=30)
+            self._stt_thread.join(timeout=0.3)    # se estiver no meio de uma transcrição, ela acaba sozinha
         if self._pool:
             self._pool.shutdown(wait=False, cancel_futures=True)
         self._pool = None
@@ -367,6 +379,11 @@ class Engine:
         with self._jobs_cv:
             self._jobs = max(0, self._jobs - 1)
             self._jobs_cv.notify_all()
+
+    def ocioso(self) -> bool:
+        """Nada na fila: ninguém falando, nenhuma tradução em preparo e todos os canais já tocaram tudo."""
+        return (self._jobs == 0 and (self.segmenter is None or self.segmenter.open_id is None)
+                and not any(ch.items for ch in self.channels))
 
     def wait_idle(self, timeout: float = 120.0) -> bool:
         """Espera todos os trabalhos em andamento terminarem (para testes e modo arquivo)."""
@@ -546,6 +563,8 @@ class Engine:
             groups = vivos
             if not groups:
                 return
+            if self.tts and LANGS[tgt].tts == "kokoro" and not self.tts.ready_for(tgt) and self.tts.has_kokoro():
+                self.tts.load_kokoro()               # idioma recém-adicionado: espera a voz terminar de carregar
             if self.translator is None or not self.tts or not self.tts.ready_for(tgt):
                 raise RuntimeError(f"sem tradutor ou sem voz para {tgt}")
             t0 = time.time()

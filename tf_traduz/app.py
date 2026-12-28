@@ -5,9 +5,10 @@ import logging
 import logging.handlers
 import os
 import sys
-import traceback
+import threading
 
 from . import APP_NAME, __version__, config
+from .erros import Avisador, erro_em_segundo_plano
 from .paths import logs_dir, models_dir, resource_path
 
 
@@ -30,11 +31,11 @@ def setup_logging(console: bool = True) -> None:
         root.addHandler(sh)
 
 
-def run_gui(tela_teste: str = "") -> int:
+def run_gui(tela_teste: str = "", robo: str = "", tradutor: str = "auto", completo: bool = False, cabo: str = "") -> int:
     setup_logging()
     log = logging.getLogger("tf_traduz")
     log.info("%s %s iniciando", APP_NAME, __version__)
-    cfg = config.load()
+    cfg = config.AppConfig.padrao() if robo else config.load()      # o robô parte sempre do programa recém-instalado
     if cfg.asio:
         os.environ["SD_ENABLE_ASIO"] = "1"
     from PySide6.QtGui import QIcon
@@ -51,15 +52,21 @@ def run_gui(tela_teste: str = "") -> int:
     if ico.exists():
         app.setWindowIcon(QIcon(str(ico)))
 
-    def hook(tp, val, tb):
-        log.error("erro não tratado:\n%s", "".join(traceback.format_exception(tp, val, tb)))
-        try:
-            QMessageBox.critical(None, APP_NAME, f"Erro inesperado: {val}\n\nO detalhe ficou na pasta de logs.")
-        except Exception:  # noqa: BLE001
-            pass
+    def mostra(resumo: str, detalhe: str) -> None:
+        box = QMessageBox(QMessageBox.Critical, APP_NAME, f"Erro inesperado:\n{resumo}")
+        box.setInformativeText("O programa continua aberto. Uma foto desta janela já ajuda a achar a causa; "
+                               "o detalhe também ficou na pasta de logs.")
+        box.setDetailedText(detalhe)
+        box.exec()
 
-    sys.excepthook = hook
-    session = Session(cfg, models_dir())
+    robot = None
+    sys.excepthook = Avisador(lambda r, d: robot.erro_inesperado(r, d) if robot is not None else mostra(r, d))
+    threading.excepthook = erro_em_segundo_plano
+    falso = None
+    if robo and tradutor == "falso":
+        from .selftest import FALSO, _Fuzzy
+        falso = _Fuzzy(FALSO)
+    session = Session(cfg, models_dir(), translator=falso)
     win = MainWindow(cfg, session)
     win.show()
     if tela_teste:
@@ -72,6 +79,14 @@ def run_gui(tela_teste: str = "") -> int:
             app.exit(0 if ok else 3)
 
         QTimer.singleShot(2500, foto)
+    if robo:
+        from pathlib import Path
+
+        from .robo import Robo
+        robot = Robo(win, Path(robo), app, completo, cabo)
     rc = app.exec()
+    if win.preparo_abandonado:                 # o preparo ainda está rodando em outra tarefa: não há o que esperar
+        logging.shutdown()
+        os._exit(int(rc))
     session.shutdown()
     return int(rc)

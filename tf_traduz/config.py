@@ -32,6 +32,7 @@ class AppConfig:
     mt_pref: str = "auto"            # auto | cpu | vulkan
     match_level: bool = True
     asio: bool = False               # mostrar dispositivos ASIO (precisa reiniciar o programa)
+    auto_iniciar: bool = False       # ligar a tradução sozinho ao abrir o programa
     window: dict = field(default_factory=dict)
 
     @staticmethod

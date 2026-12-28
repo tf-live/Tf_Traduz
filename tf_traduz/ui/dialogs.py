@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import copy
+import logging
 import os
 import subprocess
 import sys
 import threading
+import time
 
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGridLayout, QHBoxLayout,
@@ -14,9 +16,12 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 from .. import models
 from ..config import AppConfig, novo_id
 from ..engine import ChannelCfg
+from ..erros import texto_erro
 from ..langs import LANGS, ORDEM, vozes, voz_padrao
-from ..paths import data_dir, logs_dir
+from ..paths import data_dir, logs_dir, models_dir
 from .cards import _combo_devices, _fill, out_channel_options
+
+log = logging.getLogger("tf_traduz.ui")
 
 AMOSTRA = {
     "pt": "Olá. Esta é a voz que vai falar a tradução neste canal.",
@@ -143,7 +148,7 @@ class ChannelDialog(QDialog):
     def _avisa(self) -> None:
         l = LANGS[self.lang.currentData()]
         notas = []
-        if l.tts == "kokoro":
+        if l.tts == "kokoro" and not models.installed(models.ASSETS["voz_zh"], models_dir()):
             notas.append("O mandarim usa um pacote de vozes à parte (350 MB), baixado na próxima partida.")
         if not l.testado:
             notas.append("A voz deste idioma ainda não passou pela conferência automática: ouça antes de usar em evento.")
@@ -241,6 +246,9 @@ class SettingsDialog(QDialog):
         self.match = QCheckBox("Igualar o volume da tradução ao da fala original")
         self.match.setChecked(cfg.match_level)
         form.addRow("", self.match)
+        self.auto = QCheckBox("Começar a traduzir sozinho ao abrir o programa")
+        self.auto.setChecked(cfg.auto_iniciar)
+        form.addRow("", self.auto)
         self.asio = QCheckBox("Mostrar dispositivos ASIO (reabra o programa)")
         self.asio.setChecked(cfg.asio)
         form.addRow("", self.asio)
@@ -285,13 +293,48 @@ class SettingsDialog(QDialog):
         c.extra_langs = [code for code, cb in self.extra.items() if cb.isEnabled() and cb.isChecked()]
         c.mt_pref = self.mt.currentData()
         c.match_level = self.match.isChecked()
+        c.auto_iniciar = self.auto.isChecked()
         c.asio = self.asio.isChecked()
         self.accept()
 
 
 class _DlSignals(QObject):
-    progress = Signal(str, str, int, int, int, int)
+    # Vai pronto para a tela, em texto e em milésimos. Tamanho em bytes não pode passar por aqui: o número inteiro
+    # dos sinais do Qt só vai até 2.147.483.647 (2 GB), e o download tem 4 GB. Foi o defeito da 0.1.4.
+    progress = Signal(str, str, int)
     done = Signal(object)
+
+
+def _gb(n: float) -> str:
+    return (f"{n / 1e9:.1f} GB" if n >= 1e9 else f"{n / 1e6:.0f} MB").replace(".", ",")
+
+
+class Andamento:
+    """Transforma bytes em (texto do item, texto geral com o tempo que falta, milésimos da barra)."""
+    ETAPAS = {"baixando": "baixando", "conferindo": "conferindo o arquivo", "descompactando": "descompactando",
+              "pronto": "pronto"}
+
+    def __init__(self, relogio=time.monotonic):
+        self._t = relogio
+        self._amostras: list[tuple[float, int]] = []
+
+    def __call__(self, nome: str, etapa: str, feito: int, total: int, geral: int, geral_total: int) -> tuple[str, str, int]:
+        item = f"{nome}: {self.ETAPAS.get(etapa, etapa)}"
+        if etapa == "baixando" and total:
+            item += f" ({_gb(feito)} de {_gb(total)})"
+        agora = self._t()
+        if etapa == "baixando":
+            self._amostras = [(t, g) for t, g in self._amostras if agora - t < 20] + [(agora, geral)]
+        tudo = f"{_gb(geral)} de {_gb(geral_total)}"
+        if len(self._amostras) > 1:
+            (t0, g0), (t1, g1) = self._amostras[0], self._amostras[-1]
+            if t1 - t0 >= 2 and g1 > g0:
+                vel = (g1 - g0) / (t1 - t0)
+                falta = max(0, geral_total - geral) / vel
+                tudo += f"  ·  {vel / 1e6:.1f} MB/s".replace(".", ",")
+                tudo += "  ·  falta menos de 1 minuto" if falta < 60 else f"  ·  faltam uns {int(round(falta / 60))} min"
+        mil = int(1000 * geral / geral_total) if geral_total else 0
+        return item, tudo, max(0, min(1000, mil))
 
 
 class DownloadDialog(QDialog):
@@ -304,6 +347,7 @@ class DownloadDialog(QDialog):
         self.error: Exception | None = None
         self._cancel = threading.Event()
         self._thread: threading.Thread | None = None
+        self._fechada = False
         self.setWindowTitle("Preparar para uso offline")
         self.setMinimumWidth(480)
         lay = QVBoxLayout(self)
@@ -316,10 +360,14 @@ class DownloadDialog(QDialog):
         lista.setObjectName("small")
         lay.addWidget(lista)
         self.item = QLabel(" ")
+        self.item.setWordWrap(True)
         lay.addWidget(self.item)
         self.bar = QProgressBar()
         self.bar.setRange(0, 1000)
         lay.addWidget(self.bar)
+        self.tudo = QLabel(" ")
+        self.tudo.setObjectName("small")
+        lay.addWidget(self.tudo)
         self.bb = QDialogButtonBox()
         self.go = self.bb.addButton("Baixar agora", QDialogButtonBox.AcceptRole)
         self.cancel = self.bb.addButton("Cancelar", QDialogButtonBox.RejectRole)
@@ -333,28 +381,29 @@ class DownloadDialog(QDialog):
     def _start(self) -> None:
         self.go.setEnabled(False)
         self.item.setText("Começando…")
+        self._cancel.clear()
+        andamento = Andamento()
 
         def work():
             try:
                 models.install_all(self.assets, self.models_dir,
-                                   lambda a, etapa, d, t, fg, tg: self.sig.progress.emit(a.nome, etapa, d, t, fg, tg),
+                                   lambda a, etapa, d, t, fg, tg: self.sig.progress.emit(*andamento(a.nome, etapa, d, t, fg, tg)),
                                    self._cancel)
                 self.sig.done.emit(None)
             except Exception as e:  # noqa: BLE001
                 self.sig.done.emit(e)
 
-        self._thread = threading.Thread(target=work, daemon=True)
+        self._thread = threading.Thread(target=work, daemon=True, name="download")
         self._thread.start()
 
-    def _on_progress(self, nome: str, etapa: str, d: int, t: int, fg: int, tg: int) -> None:
-        nomes = {"baixando": "baixando", "conferindo": "conferindo o arquivo", "descompactando": "descompactando",
-                 "pronto": "pronto"}
-        extra = (" (" + f"{d / 1e6:,.0f} de {t / 1e6:,.0f}".replace(",", ".") + " MB)") if etapa == "baixando" and t else ""
-        self.item.setText(f"{nome}: {nomes.get(etapa, etapa)}{extra}")
-        if tg:
-            self.bar.setValue(int(1000 * fg / tg))
+    def _on_progress(self, item: str, tudo: str, mil: int) -> None:
+        self.item.setText(item)
+        self.tudo.setText(tudo)
+        self.bar.setValue(mil)
 
     def _on_done(self, err) -> None:
+        if self._fechada:                    # cancelou e a janela já fechou: o download só estava terminando de parar
+            return
         if err is None:
             self.accept()
             return
@@ -362,15 +411,15 @@ class DownloadDialog(QDialog):
         if isinstance(err, models.Cancelled):
             self.reject()
             return
-        QMessageBox.warning(self, "Download", f"{err}\n\nO que já foi baixado fica guardado: é só tentar de novo.")
+        log.error("download falhou: %s", texto_erro(err), exc_info=err)
+        QMessageBox.warning(self, "Download", f"{texto_erro(err)}\n\nO que já foi baixado fica guardado: é só tentar de novo.")
         self.go.setEnabled(True)
         self.go.setText("Tentar de novo")
 
     def _on_cancel(self) -> None:
-        self._cancel.set()
-        if self._thread is None or not self._thread.is_alive():
-            self.reject()
+        self.reject()                        # fecha na hora; o que já foi baixado fica guardado para continuar depois
 
     def reject(self) -> None:
         self._cancel.set()
+        self._fechada = True
         super().reject()
