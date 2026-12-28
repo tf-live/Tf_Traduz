@@ -22,8 +22,8 @@ class Vigia(threading.Thread):
         self._halt = threading.Event()
 
     def _onde(self) -> str:
-        nomes = {t.ident: t.name for t in threading.enumerate()}
-        out = []
+        nomes = {t.ident: f"{t.name}/{t.native_id}" for t in threading.enumerate()}
+        out = ["tarefas: " + " ".join(sorted(nomes.values()))]
         for ident, fr in sys._current_frames().items():
             if ident == threading.get_ident():
                 continue

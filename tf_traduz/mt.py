@@ -293,7 +293,7 @@ class LlamaTranslator:
         kw = {}
         if sys.platform == "win32":
             kw["creationflags"] = 0x08000000  # CREATE_NO_WINDOW
-            if self.device == "cpu":          # no processador ele ocupa todos os núcleos: fica atrás do som e do vMix
+            if self.device == "cpu" and os.environ.get("TF_PRIO", "C") == "C":          # no processador ele ocupa todos os núcleos: fica atrás do som e do vMix
                 kw["creationflags"] |= 0x00004000      # BELOW_NORMAL_PRIORITY_CLASS
         log.info("subindo tradutor: %s", " ".join(cmd))
         with _filho_sem_caixa_de_erro():
