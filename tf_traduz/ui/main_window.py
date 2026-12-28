@@ -274,6 +274,10 @@ class MainWindow(QMainWindow):
 
     def _channel_changed(self, cid: str) -> None:
         self._save()
+        saidas = [c.device for c in self.cfg.channels]
+        if self.session.ouvindo and saidas != getattr(self, "_saidas_vistas", None):
+            self._saidas_vistas = saidas
+            self.session.escuta()             # se o fone virou saída de um canal, solta antes de o canal abrir nela
         try:
             self.session.apply_channels()
         except Exception as e:  # noqa: BLE001
@@ -466,6 +470,9 @@ class MainWindow(QMainWindow):
         if fe != getattr(self, "_fone_err", ""):
             self._fone_err = fe
             self.sb_msg.setText(f"Ouvir no PC: {fe}" if fe else "")
+            self.fone_dev.setProperty("erro", "true" if fe else "false")      # contorno vermelho: é ali que se resolve
+            self.fone_dev.style().unpolish(self.fone_dev)
+            self.fone_dev.style().polish(self.fone_dev)
         self.original.tick(snap, dt)
         for cid, card in self.cards.items():
             card.tick(snap, por_id.get(cid), dt)

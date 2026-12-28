@@ -175,14 +175,11 @@ class Session:
             self.in_err = ""
             self.file_done = False
             eng.start()
-            self._sync_outputs()
             try:
                 if self.cfg.input_file:
                     x = self._le_arquivo()
                     self.entrada.fecha()             # o arquivo entra no lugar do cabo
                     self.inp = audio_io.FileSource(x, self.entrada.recebe, on_done=self._file_done)
-                    self.entrada.inscreve("motor", self._para_o_motor)
-                    self.inp.start()
                 else:
                     if not self.cfg.input_device:
                         raise RuntimeError("Escolha a entrada do Original")
@@ -190,7 +187,10 @@ class Session:
                     self.entrada.ajusta(self.cfg.input_device, self.cfg.input_ch, precisa=True)
                     if not self.entrada.ativo():
                         raise RuntimeError(f"{self.entrada.erro or 'A entrada não abriu'}: {self.cfg.input_device}")
-                    self.entrada.inscreve("motor", self._para_o_motor)
+                self._sync_outputs()
+                self.entrada.inscreve("motor", self._para_o_motor)
+                if self.inp is not None:
+                    self.inp.start()
             except Exception as e:  # noqa: BLE001
                 self.in_err = str(e)
                 self.entrada.tira("motor")
@@ -325,9 +325,23 @@ class Session:
         self.fone.ganho = from_db(c.fone_db)
         if self.ouvindo:
             dev = audio_io.find(c.fone_device, "output") if c.fone_device else audio_io.saida_padrao()
-            self.fone.ajusta(dev, "LR", dev_in, c.fone_device or "saída padrão do Windows")
+            self.fone.ajusta(dev, "LR", dev_in, c.fone_device or "saída padrão do Windows", self._fone_vazaria(dev))
         else:
             self.fone.ajusta(None, "")
+
+    def _fone_vazaria(self, dev) -> str:
+        """Ouvir no PC é só para quem opera: não pode sair por um cabo que leva som para o público."""
+        if dev is None:
+            return ""
+        troque = "Escolha o seu fone ou caixa no alto da tela."
+        for c in self.cfg.channels:
+            if c.device == dev.label:
+                return f"“{dev.name}” já leva o canal {LANGS[c.lang].nome}: o público ouviria junto. {troque}"
+        if self.cfg.orig_device == dev.label:
+            return f"“{dev.name}” já leva o Original: o público ouviria junto. {troque}"
+        if not self.cfg.fone_device and dev.is_vac:
+            return f"A saída padrão do Windows é um cabo virtual (“{dev.name}”). {troque}"
+        return ""
 
     def ouve(self, fonte: str) -> None:
         """Escolhe o que se ouve só no PC: "original", o id de um canal ou "" para nada."""

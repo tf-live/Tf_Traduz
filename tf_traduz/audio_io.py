@@ -529,6 +529,7 @@ class Ramal:
         self.dev: Optional[Dev] = None
         self._out: Optional[OutputStream] = None
         self._key: Optional[tuple] = None
+        self._recusa = ""
         self._tentou_t = 0.0
 
     def entra(self, mono: np.ndarray, lr: Optional[np.ndarray] = None) -> None:
@@ -546,23 +547,24 @@ class Ramal:
         self.nivel = max(float(np.max(np.abs(x))), self.nivel * 0.8)
         return x
 
-    def ajusta(self, dev: Optional[Dev], ch: str, entrada: Optional[Dev] = None, pedido: str = "") -> None:
-        """Deixa a saída pedida aberta (dev=None: nenhuma). pedido: o nome escolhido, para dizer que ele sumiu."""
+    def ajusta(self, dev: Optional[Dev], ch: str, entrada: Optional[Dev] = None, pedido: str = "", recusa: str = "") -> None:
+        """Deixa a saída pedida aberta (dev=None: nenhuma). pedido: o nome escolhido, para dizer que ele sumiu.
+        recusa: motivo para não abrir esta saída agora (vazio = pode)."""
         key = (dev.label, dev.index, ch) if dev is not None else (pedido, -1, ch) if pedido else None
         agora = time.monotonic()
-        circulo = mesmo_cabo(entrada, dev)
-        if key == self._key and not circulo and self.erro != CIRCULO:
-            if key is None or self.ativo() or agora - self._tentou_t < self.TENTA_S:
+        recusa = CIRCULO if mesmo_cabo(entrada, dev) else recusa
+        if key == self._key and recusa == self._recusa:
+            if key is None or recusa or self.ativo() or agora - self._tentou_t < self.TENTA_S:
                 return
         self.fecha()
-        self._key, self._tentou_t = key, agora
+        self._key, self._tentou_t, self._recusa = key, agora, recusa
         if key is None:
             return
         if dev is None:
             self.erro = "Saída não encontrada"
             return
-        if circulo:
-            self.erro = CIRCULO
+        if recusa:
+            self.erro = recusa
             return
         try:
             self.ponte.zera()

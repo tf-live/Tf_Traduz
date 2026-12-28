@@ -272,6 +272,30 @@ def test_padrao_do_windows_no_cabo_da_entrada_avisa(app, saidas, tmp_path, monke
     w.close()
 
 
+def test_ouvir_no_pc_nunca_vaza_para_o_publico(app, saidas, tmp_path, monkeypatch, sem_erros):  # noqa: F811
+    w, s, cfg = _janela(tmp_path, monkeypatch)
+    pt, en = w.cards.values()
+    # o VAC costuma virar a saída padrão do Windows quando é instalado: ouvir por ela jogaria o som num cabo
+    monkeypatch.setattr(audio_io, "saida_padrao", lambda: SAIDAS[2])
+    w.original.b_ouvir.click()
+    assert saidas.abertas == [] and "cabo virtual" in w.sb_msg.text()
+    # o fone escolhido à mão também não pode ser a saída de um canal
+    w.fone_dev.setCurrentIndex(w.fone_dev.findData(SAIDAS[1].label))
+    assert len(_em(saidas, SAIDAS[1])) == 1                                 # livre: foi escolha da pessoa
+    pt.dev.setCurrentIndex(pt.dev.findData(SAIDAS[1].label))
+    assert _em(saidas, SAIDAS[1]) == []                                     # solta na hora
+    roda(app, 0.2)
+    assert _em(saidas, SAIDAS[1]) == [] and "Português" in w.sb_msg.text() and w.fone_dev.property("erro") == "true"
+    pt.dev.setCurrentIndex(0)
+    w.original.out_dev.setCurrentIndex(w.original.out_dev.findData(SAIDAS[1].label))
+    assert [x.dev for x in saidas.abertas] == [SAIDAS[1]] and s.rota.ativo() and not s.fone.ativo()
+    assert "Original" in s.fone.erro
+    w.fone_dev.setCurrentIndex(w.fone_dev.findData(SAIDAS[3].label))        # fone de verdade: abre e o aviso some
+    roda(app, 0.2)
+    assert s.fone.ativo() and w.fone_dev.property("erro") == "false" and not s.fone.erro
+    w.close()
+
+
 def test_entrada_que_cai_no_ar_volta_sozinha(app, saidas, tmp_path, monkeypatch, sem_erros):  # noqa: F811
     w, s, cfg = _janela(tmp_path, monkeypatch)
     w.b_start.click()

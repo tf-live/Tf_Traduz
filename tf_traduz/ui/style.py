@@ -34,6 +34,7 @@ QLabel#aviso {{ color: {AMBER}; font-size: 12px; }}
 QLabel#badge {{ border-radius: 6px; padding: 4px 8px; font-weight: 800; font-size: 12px; }}
 QComboBox, QLineEdit, QSpinBox, QDoubleSpinBox {{ background: #12151a; border: 1px solid {BORDER}; border-radius: 6px; padding: 5px 8px; min-height: 20px; }}
 QComboBox:hover, QLineEdit:hover {{ border-color: #3c4350; }}
+QComboBox[erro="true"] {{ border: 1px solid {RED}; }}
 QComboBox QAbstractItemView {{ background: #12151a; border: 1px solid {BORDER}; selection-background-color: #25303a; }}
 QPushButton {{ background: #262b34; border: 1px solid {BORDER}; border-radius: 7px; padding: 6px 12px; font-weight: 600; }}
 QPushButton:hover {{ background: #2e3440; }}

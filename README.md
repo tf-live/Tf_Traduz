@@ -128,6 +128,8 @@ vez: clicar em outro troca, clicar de novo desliga.
 - Escolha o fone ou a caixa no alto da tela, com o volume ao lado. O começo é a saída padrão do Windows.
 - Funciona com o canal no **MUDO** e até sem saída nenhuma escolhida: dá para conferir uma tradução antes de mandar para o ar.
 - O ORIGINAL pode ser ouvido a qualquer momento; os idiomas, depois do INICIAR.
+- O programa não deixa ouvir por uma saída que já leva algum canal, nem pela saída padrão do Windows se ela for um cabo
+  virtual (o VAC costuma virar a padrão quando é instalado): o público ouviria junto.
 
 ## O que esperar
 
