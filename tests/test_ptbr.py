@@ -76,3 +76,47 @@ def test_o_canal_portugues_fala_e_mostra_obrigada_para_palestrante_mulher():
         run_offline(eng, np.concatenate([silencio(0.5), fala("en", 2.0, fem=fem), silencio(1.0)]))
         eng.stop()
         assert eng.channel("p").last_text == esperado
+
+
+def test_traducao_em_pedacos_continua_a_frase_e_nao_perde_pedaco():
+    from tf_traduz.mt import LlamaTranslator, build_prompt
+    tr = LlamaTranslator("x", "y")
+    pedidos = []
+
+    def completa(prompt, letras, tgt, timeout):
+        pedidos.append(prompt)
+        return respostas.pop(0)
+    tr._completa = completa
+    antes = ("mas quem estava em casa", "but the people at home")
+    respostas = [" couldn't hear anything at all."]
+    assert tr.translate("não ouvia absolutamente nada.", "pt", "en", antes=antes) == "couldn't hear anything at all."
+    assert pedidos == [build_prompt("mas quem estava em casa não ouvia absolutamente nada.", "pt", "en") + "but the people at home"]
+    pedidos.clear()
+    respostas = [".", "From beginning to end."]                       # o modelo achou que a frase já tinha acabado
+    assert tr.translate("do começo até o fim.", "pt", "en", antes=antes) == "From beginning to end."
+    assert pedidos[1] == build_prompt("do começo até o fim.", "pt", "en")
+    pedidos.clear()
+    respostas = ["Good morning."]
+    assert tr.translate("Bom dia.", "pt", "en") == "Good morning." and len(pedidos) == 1
+
+
+def test_quando_a_frase_continua_e_quando_comeca_outra():
+    from tf_traduz.engine import Segment, _Linha
+    l = _Linha("en")
+    s = lambda i, texto, pausa, lang="pt": Segment(id=i, onset16=0, contiguous=False, pausa=pausa, lang=lang, text=texto)     # noqa: E731
+    a = s(1, "Na sala estava tudo perfeito,", 1.0)
+    assert l.frase_ate_aqui(a) == ("", "")
+    l.soma(a, "In the room everything was perfect,")
+    b = s(2, "mas quem estava em casa", 0.3)
+    assert l.frase_ate_aqui(b) == ("Na sala estava tudo perfeito,", "In the room everything was perfect,")
+    l.soma(b, "but the people at home")
+    assert l.frase_ate_aqui(s(3, "não ouvia nada.", 0.1))[0] == "Na sala estava tudo perfeito, mas quem estava em casa"
+    for outra in (s(3, "Olha,", 0.9), s(3, "Yes", 0.1, "en"), s(4, "pulou um", 0.1)):      # pausa de verdade, outro idioma, trecho perdido
+        l.soma(b, "x")
+        assert l.frase_ate_aqui(outra) == ("", "")
+    c = s(5, "Acabou a frase.", 0.1)
+    l.soma(c, "It is over.")
+    assert l.frase_ate_aqui(s(6, "Outra", 0.1))[0]                       # ponto sem respirar: o reconhecimento põe ponto em todo pedaço
+    l.soma(c, "It is over.")
+    assert l.frase_ate_aqui(s(6, "Outra", 0.3)) == ("", "")
+    l.fecha()

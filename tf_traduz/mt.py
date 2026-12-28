@@ -380,9 +380,9 @@ class LlamaTranslator:
         origem, dito = antes
         if origem and dito:
             t0 = time.time()
-            junta = "" if tgt in ("zh", "ja") else " "
-            saida = self._completa(build_prompt(f"{origem} {texto}", src, tgt, tgt_code) + dito + junta, len(texto), tgt, timeout)
-            saida = saida.lstrip(" ,;，；") if saida else ""
+            # sem espaço no fim: para o modelo o espaço faz parte da palavra seguinte, e com ele sobrando a continuação sai torta
+            saida = self._completa(build_prompt(f"{origem} {texto}", src, tgt, tgt_code) + dito, len(texto), tgt, timeout)
+            saida = saida.lstrip(" ,;，；")
             if len(saida) >= 0.3 * len(texto) * letras_por_segundo(tgt) / letras_por_segundo(src):
                 return saida
             timeout = max(2.0, timeout - (time.time() - t0))     # engoliu o pedaço (acontece): traduz ele sozinho
