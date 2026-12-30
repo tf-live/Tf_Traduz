@@ -97,6 +97,21 @@ def test_quem_fala_para_no_meio_da_frase_e_o_fim_guardado_e_dito_como_esta():
     assert len(tr.calls) == 2                                          # a frase toda, e sem as duas últimas palavras
 
 
+def test_reticencias_do_reconhecimento_querem_dizer_que_a_frase_nao_acabou():
+    """"Ela não é uma cerveja elaborada, mas..." e a pessoa continua: o fim espera, e as reticências não vão para o tradutor."""
+    from tf_traduz.engine import Segment, _Linha
+    tr = FakeTranslator()
+    eng, linha = Engine(EngineCfg(), None, translator=tr), _Linha("en")
+    a = Segment(id=1, onset16=0, contiguous=False, pausa=1.0, lang="pt", text="Ela não é uma cerveja elaborada, mas...")
+    b = Segment(id=2, onset16=0, contiguous=False, pausa=0.1, lang="pt", text="é prazerosa e refrescante.")
+    solta, guarda = eng._firme(a, linha)
+    assert solta == "[en] Ela não é uma cerveja" and guarda == "elaborada, mas..."
+    assert not linha.nova(b)
+    assert eng._firme(b, linha) == ("elaborada, mas é prazerosa e refrescante.", "")
+    assert tr.calls[-1][0] == "Ela não é uma cerveja elaborada, mas é prazerosa e refrescante."
+    linha.fecha()
+
+
 def test_computador_lento_nao_traduz_duas_vezes(monkeypatch):
     monkeypatch.setattr("tf_traduz.engine.TRADUZIR_RAPIDO", -1.0)       # como se cada tradução levasse segundos
     stt, tr, voz = SttDeTexto(FRASE, 8.0), FakeTranslator(), VozQueAnota()
@@ -120,3 +135,90 @@ def test_outra_pessoa_entra_e_o_fim_guardado_da_primeira_sai_antes():
     eng.stop()
     assert voz.ditos[:2] == ["[en] primeira pessoa falando", "sem terminar"] and "[pt] second person here." in voz.ditos
     assert eng.channel("e").n_perdidas == 0 and eng.channel("p").n_perdidas == 0
+
+
+# ---------------------------------------------------------------------- a frase ouvida de novo inteira
+class SttDasPontas(SttDeTexto):
+    """Como o reconhecimento de verdade: ouvindo só um pedaço do meio da frase, erra a primeira palavra dele. Ouvindo desde o
+    começo da frase, acerta todas."""
+
+    def __init__(self, texto, dur):
+        super().__init__(texto, dur)
+        self.janelas = []
+
+    def transcribe(self, x16, candidates=None, antes=None, vale=1.0, contexto="", lang=""):
+        o = super().transcribe(x16, candidates, antes, vale, contexto, lang)
+        self.janelas.append(len(x16) / 16000)
+        pal = o.texto.split()
+        if pal and pal[0] != self.pal[0]:
+            pal[0] = "errada"
+        o.texto = " ".join(pal)
+        return o
+
+
+class TradutorQueContinua(FakeTranslator):
+    """Palavra por palavra, e continua de onde o público parou de ouvir, como o de verdade é obrigado a fazer."""
+
+    def continua(self, fonte, dito, src, tgt, timeout=20.0):
+        self.calls.append((fonte, src, tgt))
+        return " ".join(fonte.split()[len(dito.split()):])
+
+
+@pytest.mark.parametrize("rapido", [True, False])
+def test_frase_em_pedacos_e_ouvida_de_novo_inteira(monkeypatch, rapido):
+    """Oito segundos sem respirar chegam em pedaços, e o reconhecimento erra na ponta de cada um. Com folga no computador a frase
+    é ouvida de novo desde o começo, e a tradução sai do texto certo. Sem folga, fica a soma dos pedaços, como até a 0.3.0."""
+    if not rapido:
+        monkeypatch.setattr("tf_traduz.engine.OUVIR_RAPIDO", -1.0)
+    stt, tr, voz = SttDasPontas(FRASE, 8.0), TradutorQueContinua(), VozQueAnota()
+    eng = _motor(stt, tr, voz)
+    run_offline(eng, np.concatenate([silencio(0.5), fala("pt", 8.0), silencio(1.5)]))
+    eng.stop()
+    dito = [p[0] for p in palavras(" ".join(voz.ditos), "pt")]
+    assert eng.stats["segs"] >= 2 and eng.channel("e").n_perdidas == 0
+    if rapido:
+        assert dito == [p[0] for p in palavras(FRASE, "pt")] and eng.stats["junto"] == eng.stats["segs"] - 1
+        assert max(stt.janelas) > 7.5                                   # ouviu a frase toda de uma vez
+    else:
+        assert "errada" in dito and eng.stats["junto"] == 0 and max(stt.janelas) < 6.5
+
+
+def test_escuta_inteira_que_nao_serve_fica_de_fora():
+    """A escuta da frase inteira voltou com meia dúzia de palavras a menos (acontece com música ou palmas no meio): vale a soma dos
+    pedaços, e nada se perde."""
+    class SttQueEncolhe(SttDeTexto):
+        def transcribe(self, x16, candidates=None, antes=None, vale=1.0, contexto="", lang=""):
+            o = super().transcribe(x16, candidates, antes, vale, contexto, lang)
+            if len(x16) > 7.0 * 16000:
+                o.texto = "obrigado."
+            return o
+    stt, tr, voz = SttQueEncolhe(FRASE, 8.0), TradutorQueContinua(), VozQueAnota()
+    eng = _motor(stt, tr, voz)
+    run_offline(eng, np.concatenate([silencio(0.5), fala("pt", 8.0), silencio(1.5)]))
+    eng.stop()
+    assert [p[0] for p in palavras(" ".join(voz.ditos), "pt")] == [p[0] for p in palavras(FRASE, "pt")]
+    assert eng.channel("e").n_perdidas == 0
+
+
+def test_escuta_inteira_cara_demais_da_folga_aos_proximos(monkeypatch):
+    """Num computador em que ouvir a frase de novo leva mais de um segundo, ele para de fazer isso por um tempo."""
+    monkeypatch.setattr("tf_traduz.engine.JUNTO_CARO", -1.0)
+    stt, tr, voz = SttDeTexto(FRASE + " e depois disso tudo ficou bem mais simples para toda a equipe da casa", 13.0), TradutorQueContinua(), VozQueAnota()
+    eng = _motor(stt, tr, voz)
+    run_offline(eng, np.concatenate([silencio(0.5), fala("pt", 13.0), silencio(1.5)]))
+    eng.stop()
+    assert eng.stats["segs"] >= 3 and eng.stats["junto"] == 1 and eng.channel("e").n_perdidas == 0
+
+
+@pytest.mark.parametrize("junto, soma, partida, lang, vale", [
+    ("O parque tem 14 zonas, cada uma com a sua fauna.", "O parque tem duas. 14 zonas, usa a fauna.", "", "pt",
+     "O parque tem 14 zonas, cada uma com a sua fauna."),
+    ("Hoje tivemos cinquenta mil aces.", "Hoje tivemos cinquenta mil", "aces", "pt", "Hoje tivemos cinquenta mil"),
+    ("Hoje tivemos cinquenta mil acessos", "Hoje tivemos cinquenta mil", "aces", "pt", "Hoje tivemos cinquenta mil acessos"),
+    ("Obrigado.", "Hoje tivemos cinquenta mil acessos e mais de cem mil visitas", "", "pt", ""),
+    ("Hoje tivemos " + "muitos acessos " * 12, "Hoje tivemos muitos acessos", "", "pt", ""),
+    ("", "Hoje", "", "pt", ""),
+])
+def test_quando_a_escuta_inteira_vale(junto, soma, partida, lang, vale):
+    from tf_traduz.emenda import confere_a_frase
+    assert confere_a_frase(junto, soma, partida, lang) == vale

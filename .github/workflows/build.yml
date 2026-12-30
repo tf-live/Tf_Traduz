@@ -2,7 +2,7 @@ name: Montar TF Traduz
 
 on:
   push:
-    branches: [main]
+    branches: [main, ensaio]       # ensaio: só os testes no Linux, sem montar nem publicar nada
     paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
 
@@ -112,6 +112,7 @@ jobs:
 
   windows:                           # junto com os testes, para sair mais cedo; só vira versão se os dois passarem
     name: Programa e atualização (Windows)
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     timeout-minutes: 100
     env:

@@ -118,3 +118,18 @@ def firme_ate(inteira: str, curta: str, lang: str) -> int:
     while n and n < len(pa) and pa[n][1] == pa[n - 1][1]:      # não parte um número escrito com algarismos
         n -= 1
     return pa[n - 1][2] if n else 0
+
+
+def confere_a_frase(junto: str, soma: str, partida: str, lang: str) -> str:
+    """A frase ouvida de novo inteira (`junto`) contra a soma dos pedaços dela (`soma`). Devolve a frase que vale, ou "" quando
+    a escuta inteira não serve: veio vazia, ou curta ou comprida demais para ser a mesma fala. `partida` é a palavra que o corte
+    partiu no fim do último pedaço: se a escuta inteira termina por ela, sai daqui também, e volta inteira com o próximo."""
+    pj, ps = palavras(junto, lang), palavras(soma, lang)
+    if not pj or not ps or not 0.6 * len(ps) <= len(pj) <= 1.5 * len(ps) + 2:
+        return ""
+    pp = [p[0] for p in palavras(partida, lang)]
+    n = len(pp)
+    if n and len(pj) > n + 2 and [p[0] for p in pj[-n:]] == pp and pj[-n][1] != pj[-n - 1][1]:
+        antes = pj[-n - 1]
+        junto = junto[:antes[2] - len(_pontuacao(junto, antes))]     # sem ponto: cortada ali, toda frase parece ter acabado
+    return junto.strip()
