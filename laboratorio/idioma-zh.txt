@@ -1,0 +1,27 @@
+[0;93m2026-12-28 08:49:09.314713309 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+zh {'MALE': 24, 'FEMALE': 24}
+## zh 1.0s: certo 46/48  piores [0.012, 0.051, 0.61, 0.742, 0.76, 0.783]
+## zh 1.5s: certo 46/48  piores [0.17, 0.413, 0.86, 0.863, 0.884, 0.942]
+## zh 2.0s: certo 47/48  piores [0.119, 0.518, 0.575, 0.927, 0.938, 0.942]
+## zh 3.0s: certo 46/46  piores [0.9, 0.93, 0.935, 0.94, 0.95, 0.95]
+## zh 4.5s: certo 37/37  piores [0.716, 0.92, 0.965, 0.968, 0.975, 0.978]
+tempo 450 s
+prova da frase: 14983 ms
+  [novo] 2/44 zh certeza -0.06 mudo 0.00 23.3s | 报告就告成,没有人能保证目前在伊拉克采取的任何行动,能够阻止宗派战争不断增长的暴力或走向混乱。
+  [atual] 13/44 zh certeza 0.00 mudo 0.00 7.9s | 報告警告稱,沒有人能保證目前在伊拉克採取的任何行動,能夠阻止中派戰爭不斷增長的暴力或走向混亂。
+  [novo] 0/30 zh certeza -0.13 mudo 0.00 19.1s | 很多情况下在国外参加,间隔年课程可以实质上提升你回国升学的机会。
+  [atual] 11/30 zh certeza 0.00 mudo 0.00 5.1s | 很多情況下在國外參加,鑑隔年課程可以實質上提升你回國升學的機會
+  [novo] 0/48 zh certeza -0.02 mudo 0.00 26.5s | 冬天可能会比看上去显得更冷,温度很少,低于零度。但当风和湿度结合在一起,会让人感觉比温度计显示的温度要冷。
+  [atual] 0/48 zh certeza 0.00 mudo 0.00 9.1s | 冬天可能会比看上去显得更冷,温度很少,低于零度。但当风和湿度结合在一起,会让人感觉比温度计显示的温度要冷。
+  [novo] 4/19 zh certeza -0.12 mudo 0.00 16.1s | 摆脱了突然机水流之后游回来就没有那么困难了
+  [atual] 3/19 zh certeza 0.00 mudo 0.00 3.9s | 摆脱了湯基水流之后游回来就没有那么困难了
+  [novo] 1/35 zh certeza -0.06 mudo 0.00 18.0s | 因为远离大陆,哺乳动物无法长途跋涉而来,使得巨龟成为克隆群岛主要的食草动物。
+  [atual] 12/35 zh certeza 0.00 mudo 0.00 5.1s | 因为远离大陆,哺乳动物无法长度跋涉而来,使得巨龟成为克
+  [novo] 2/13 zh certeza -0.14 mudo 0.00 14.7s | 然后拉卡辛格带头唱了半战歌
+  [atual] 5/13 zh certeza 0.00 mudo 0.00 3.1s | 然後拉卡辛格帶頭唱了半戰歌
+  [novo] 1/33 zh certeza -0.04 mudo 0.00 19.6s | 几个世界后从美洲或亚洲传入欧洲的食物不可能出现在古罗马人的饮食当中。
+  [atual] 1/33 zh certeza 0.00 mudo 0.00 5.4s | 几个世界后从美洲或亚洲传入欧洲的食物不可能出现在古罗马人的饮食当中
+  [novo] 2/31 zh certeza -0.05 mudo 0.00 18.4s | 你可以在黑暗中看到金字塔在节目开始前你可以看到他们默默的在那里
+  [atual] 2/31 zh certeza 0.00 mudo 0.00 4.6s | 你可以在黑暗中看到金字塔在节目开始前你可以看到他们默默的在那里
+## zh novo: erro 4.7%  18.8 s por frase
+## zh atual: erro 18.6%  5.1 s por frase

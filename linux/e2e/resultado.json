@@ -1,0 +1,133 @@
+{
+ "ok": true,
+ "canais": {
+  "pt": [
+   {
+    "ini": 2.55,
+    "fim": 3.52,
+    "lang": "pt",
+    "genero": "M",
+    "f0": 103,
+    "texto": "Bom dia a todos!"
+   },
+   {
+    "ini": 5.78,
+    "fim": 9.1,
+    "lang": "pt",
+    "genero": "M",
+    "f0": 112,
+    "texto": "Hoje, vamos discutir os resultados do terceiro trimestre."
+   },
+   {
+    "ini": 9.77,
+    "fim": 10.89,
+    "lang": "pt",
+    "genero": "F",
+    "f0": 186,
+    "texto": "Bom dia a todos!"
+   },
+   {
+    "ini": 11.35,
+    "fim": 13.66,
+    "lang": "pt",
+    "genero": "F",
+    "f0": 222,
+    "texto": "Eu vou apresentar os planos para o próximo ano."
+   },
+   {
+    "ini": 15.06,
+    "fim": 17.25,
+    "lang": "pt",
+    "genero": "M",
+    "f0": 111,
+    "texto": "Obrigado! Vamos começar com os números."
+   },
+   {
+    "ini": 18.15,
+    "fim": 19.77,
+    "lang": "pt",
+    "genero": "F",
+    "f0": 157,
+    "texto": "Muito obrigada pelo convite."
+   },
+   {
+    "ini": 20.46,
+    "fim": 22.4,
+    "lang": "pt",
+    "genero": "F",
+    "f0": 172,
+    "texto": "Estou muito feliz por estar aqui."
+   }
+  ],
+  "en": [
+   {
+    "ini": 3.54,
+    "fim": 4.51,
+    "lang": "en",
+    "genero": "M",
+    "f0": 94,
+    "texto": "Good morning everyone."
+   },
+   {
+    "ini": 4.92,
+    "fim": 8.01,
+    "lang": "en",
+    "genero": "M",
+    "f0": 88,
+    "texto": "Today we will talk about the results of the third quarter."
+   },
+   {
+    "ini": 9.72,
+    "fim": 10.67,
+    "lang": "en",
+    "genero": "F",
+    "f0": 215,
+    "texto": "Good morning everyone."
+   },
+   {
+    "ini": 11.2,
+    "fim": 13.16,
+    "lang": "en",
+    "genero": "F",
+    "f0": 198,
+    "texto": "I will be presenting the plans for next year."
+   },
+   {
+    "ini": 14.86,
+    "fim": 15.23,
+    "lang": "en",
+    "genero": "M",
+    "f0": 98,
+    "texto": "Thank you"
+   },
+   {
+    "ini": 15.64,
+    "fim": 16.9,
+    "lang": "en",
+    "genero": "M",
+    "f0": 82,
+    "texto": "Let us start with the numbers."
+   },
+   {
+    "ini": 18.53,
+    "fim": 21.7,
+    "lang": "en",
+    "genero": "F",
+    "f0": 180,
+    "texto": "Thank you very much for the invitation. I'm very happy to be here."
+   }
+  ]
+ },
+ "stats": {
+  "segs": 8,
+  "stt_ms": 1663.4237348771421,
+  "mt_ms": 3085.904461628161,
+  "mt1_ms": 3085.8691835628633,
+  "tts_ms": 615.89535301664,
+  "mt_fail": 0,
+  "dropped": 0,
+  "in_overflow": 0,
+  "junto": 4,
+  "junto_ms": 2286.2690798938274
+ }
+}

@@ -1,0 +1,379 @@
+2026-12-30 12:02:45,439 INFO tf_traduz: TF Traduz 0.3.0 iniciando
+2026-12-30 12:02:45,441 INFO tf_traduz: memória: 14.3 GB livres de 15.6 GB
+2026-12-30 12:02:45,688 ERROR tf_traduz.audio: não consegui listar os dispositivos de áudio
+Traceback (most recent call last):
+  File "/home/runner/work/Tf_Traduz/Tf_Traduz/tf_traduz/audio_io.py", line 66, in list_devices
+    s = sd()
+        ^^^^
+  File "/home/runner/work/Tf_Traduz/Tf_Traduz/tf_traduz/audio_io.py", line 39, in sd
+    import sounddevice
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sounddevice.py", line 2973, in <module>
+    _initialize()
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sounddevice.py", line 2937, in _initialize
+    _check(_lib.Pa_Initialize(), 'Error initializing PortAudio')
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sounddevice.py", line 2837, in _check
+    raise PortAudioError(errormsg, err, hosterror_info)
+sounddevice.PortAudioError: Error initializing PortAudio: Unanticipated host error [PaErrorCode -9999]: 'PulseAudio_Initialize: Can't connect to server' [<error getting host API: -10000> error -1]
+2026-12-30 12:02:45,713 ERROR tf_traduz.audio: não consegui listar os dispositivos de áudio
+Traceback (most recent call last):
+  File "/home/runner/work/Tf_Traduz/Tf_Traduz/tf_traduz/audio_io.py", line 66, in list_devices
+    s = sd()
+        ^^^^
+  File "/home/runner/work/Tf_Traduz/Tf_Traduz/tf_traduz/audio_io.py", line 39, in sd
+    import sounddevice
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sounddevice.py", line 2973, in <module>
+    _initialize()
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sounddevice.py", line 2937, in _initialize
+    _check(_lib.Pa_Initialize(), 'Error initializing PortAudio')
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sounddevice.py", line 2837, in _check
+    raise PortAudioError(errormsg, err, hosterror_info)
+sounddevice.PortAudioError: Error initializing PortAudio: Unanticipated host error [PaErrorCode -9999]: 'PulseAudio_Initialize: Can't connect to server' [<error getting host API: -10000> error -1]
+2026-12-30 12:02:45,738 ERROR tf_traduz.audio: não achei a saída padrão
+Traceback (most recent call last):
+  File "/home/runner/work/Tf_Traduz/Tf_Traduz/tf_traduz/audio_io.py", line 399, in saida_padrao
+    s = sd()
+        ^^^^
+  File "/home/runner/work/Tf_Traduz/Tf_Traduz/tf_traduz/audio_io.py", line 39, in sd
+    import sounddevice
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sounddevice.py", line 2973, in <module>
+    _initialize()
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sounddevice.py", line 2937, in _initialize
+    _check(_lib.Pa_Initialize(), 'Error initializing PortAudio')
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sounddevice.py", line 2837, in _check
+    raise PortAudioError(errormsg, err, hosterror_info)
+sounddevice.PortAudioError: Error initializing PortAudio: Unanticipated host error [PaErrorCode -9999]: 'PulseAudio_Initialize: Can't connect to server' [<error getting host API: -10000> error -1]
+2026-12-30 12:02:48,399 INFO tf_traduz: foto da tela em ci-out/tela.png: True
+2026-12-30 12:02:54,708 INFO tf_traduz.engine: trecho 1: 2.9 s, pausa 99.00, en {'en': 1.0}, pessoa 1 M (-4.0), ouvir 4 ms, 20 letras
+2026-12-30 12:02:54,708 INFO tf_traduz.engine: trecho 1 dito em en: “frase em en de 2.9s.”
+2026-12-30 12:02:54,709 INFO tf_traduz.engine: trecho 1 para pt (0 ms): “frase em en de 2.9s.” → “[pt] frase em en de 2.9s.”
+2026-12-30 12:02:54,712 INFO tf_traduz.engine: trecho 1 em pt: traduzir 0 ms, falar 2 ms (1.5 s, velocidade 1.00), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:02:58,931 INFO tf_traduz.engine: trecho 2: 2.9 s, pausa 1.66, pt {'pt': 1.0}, pessoa 2 F (+4.0), ouvir 10 ms, 20 letras
+2026-12-30 12:02:58,931 INFO tf_traduz.engine: trecho 2 dito em pt: “frase em pt de 2.9s.”
+2026-12-30 12:02:58,931 INFO tf_traduz.engine: trecho 2 para en (0 ms): “frase em pt de 2.9s.” → “[en] frase em pt de 2.9s.”
+2026-12-30 12:02:58,936 INFO tf_traduz.engine: trecho 2 em en: traduzir 0 ms, falar 4 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:03:01,033 INFO tf_traduz.engine: trecho 3: o idioma falado passou de pt para en
+2026-12-30 12:03:02,559 INFO tf_traduz.engine: trecho 3: 2.3 s, pausa 1.66, en {'en': 1.0}, pessoa 1 M (-4.0), ouvir 5 ms, 20 letras
+2026-12-30 12:03:02,560 INFO tf_traduz.engine: trecho 3 dito em en: “frase em en de 2.3s.”
+2026-12-30 12:03:02,560 INFO tf_traduz.engine: trecho 3 para pt (0 ms): “frase em en de 2.3s.” → “[pt] frase em en de 2.3s.”
+2026-12-30 12:03:02,564 INFO tf_traduz.engine: trecho 3 em pt: traduzir 0 ms, falar 3 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:03:04,624 INFO tf_traduz.engine: trecho 4: o idioma falado passou de en para pt
+2026-12-30 12:03:05,366 INFO tf_traduz.engine: trecho 4: o idioma falado passou de pt para es
+2026-12-30 12:03:06,716 INFO tf_traduz.engine: trecho 4: 2.9 s, pausa 1.69, es {'es': 1.0}, pessoa 2 F (+4.0), ouvir 5 ms, 20 letras
+2026-12-30 12:03:06,716 INFO tf_traduz.engine: trecho 4 dito em es: “frase em es de 2.9s.”
+2026-12-30 12:03:06,717 INFO tf_traduz.engine: trecho 4 para pt (0 ms): “frase em es de 2.9s.” → “[pt] frase em es de 2.9s.”
+2026-12-30 12:03:06,717 INFO tf_traduz.engine: trecho 4 para en (0 ms): “frase em es de 2.9s.” → “[en] frase em es de 2.9s.”
+2026-12-30 12:03:06,721 INFO tf_traduz.engine: trecho 4 em pt: traduzir 0 ms, falar 4 ms (1.5 s, velocidade 1.00), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:03:06,722 INFO tf_traduz.engine: trecho 4 em en: traduzir 0 ms, falar 4 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:03:37,174 INFO tf_traduz.engine: trecho 1: cortado sem pausa, ouvido de novo em 26 ms; “3.7s.” era palavra partida, e o próximo começa por “4.6s.”
+2026-12-30 12:03:37,175 INFO tf_traduz.engine: trecho 1: 3.7 s, pausa 99.00, es {'pt': 0.23, 'en': 0.06, 'es': 0.37, 'zh': 0.16, 'fr': 0.02, 'it': 0.02, 'de': 0.02, 'ja': 0.02, 'ko': 0.02, 'ru': 0.02, 'ar': 0.02, 'hi': 0.02, 'nl': 0.02}, pessoa 1 F (+4.0), ouvir 8 ms, 14 letras
+2026-12-30 12:03:37,175 INFO tf_traduz.engine: trecho 1 dito em es: “frase em es de”
+2026-12-30 12:03:40,204 INFO tf_traduz.engine: trecho 2: frase ouvida inteira desde o trecho 1 (8.0 s, 21 ms): “frase em es de 8.0s.”
+2026-12-30 12:03:40,204 INFO tf_traduz.engine: trecho 2: 4.4 s, pausa 0.00, es {'pt': 0.19, 'en': 0.13, 'es': 0.42, 'zh': 0.15, 'fr': 0.01, 'it': 0.01, 'de': 0.01, 'ja': 0.01, 'ko': 0.01, 'ru': 0.01, 'ar': 0.01, 'hi': 0.01, 'nl': 0.01}, pessoa 1 F (+4.0), ouvir 51 ms, 5 letras
+2026-12-30 12:03:40,204 INFO tf_traduz.engine: trecho 2 dito em es: “5.9s.”
+2026-12-30 12:04:18,613 INFO tf_traduz.mt: subindo tradutor: /home/runner/tf-modelos/llama/linux-x64/llama-b12939/llama-server -m /home/runner/tf-modelos/tradutor/translategemma-4b-it-Q4_K_M.gguf --host 127.0.0.1 --port 47151 -c 2048 -np 2 --no-webui --offline --swa-full --cache-ram 0 -dev none --load-mode none -ub 128 -t 4 --log-file /home/runner/work/Tf_Traduz/Tf_Traduz/.tf-home/logs/tradutor.log
+2026-12-30 12:04:22,141 INFO tf_traduz.mt: tradutor no ar em 3.5 s (CPU)
+2026-12-30 12:04:25,953 INFO tf_traduz.session: tradutor: linux-x64, CPU , 1324 ms por frase curta
+2026-12-30 12:04:53,622 INFO tf_traduz.session: reconhecimento no processador; tentativas anteriores: [('placa', 'o reconhecimento novo não está instalado')]
+2026-12-30 12:05:02,688 INFO tf_traduz.engine: trecho 1: 1.4 s, pausa 99.00, en {'pt': 0.01, 'en': 0.97, 'es': 0.01}, pessoa 1 M (-2.6), ouvir 1532 ms, 22 letras
+2026-12-30 12:05:02,688 INFO tf_traduz.engine: trecho 1 dito em en: “Good morning everyone.”
+2026-12-30 12:05:04,797 INFO tf_traduz.engine: trecho 1 para pt (2109 ms): “Good morning everyone.” → “Bom dia a todos.”
+2026-12-30 12:05:05,145 INFO tf_traduz.engine: trecho 1 em pt: traduzir 2109 ms, falar 346 ms (1.2 s, velocidade 1.00), pronta 0.2 s depois da frase, 0.0 s na frente
+2026-12-30 12:05:11,125 INFO tf_traduz.engine: trecho 2: frase ouvida inteira desde o trecho 1 (4.9 s, 2456 ms): a frase anterior tinha acabado
+2026-12-30 12:05:11,125 INFO tf_traduz.engine: trecho 2: 3.5 s, pausa 0.38, en {'pt': 0.01, 'en': 0.97, 'es': 0.01}, pessoa 1 M (-3.2), ouvir 2086 ms, 58 letras
+2026-12-30 12:05:11,125 INFO tf_traduz.engine: trecho 2 dito em en: “Today we will talk about the results of the third quarter.”
+2026-12-30 12:05:12,845 INFO tf_traduz.engine: trecho 2 para pt (1719 ms): “Today we will talk about the results of the third quarter.” → “Hoje, vamos discutir os resultados do terceiro trimestre.”
+2026-12-30 12:05:13,445 INFO tf_traduz.engine: trecho 2 em pt: traduzir 1719 ms, falar 598 ms (3.4 s, velocidade 1.01), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:05:16,299 INFO tf_traduz.engine: trecho 3: 1.5 s, pausa 1.28, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01}, pessoa 2 F (+3.6), ouvir 1499 ms, 16 letras
+2026-12-30 12:05:16,299 INFO tf_traduz.engine: trecho 3 dito em pt: “Bom dia a todos!”
+2026-12-30 12:05:18,772 INFO tf_traduz.engine: trecho 3 para en (2473 ms): “Bom dia a todos!” → “Good morning everyone!”
+2026-12-30 12:05:19,154 INFO tf_traduz.engine: trecho 3 em en: traduzir 2473 ms, falar 381 ms (1.2 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:05:24,920 INFO tf_traduz.engine: trecho 4: frase ouvida inteira desde o trecho 3 (4.5 s, 2388 ms): a frase anterior tinha acabado
+2026-12-30 12:05:24,921 INFO tf_traduz.engine: trecho 4: 2.8 s, pausa 0.57, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01}, pessoa 2 F (+4.4), ouvir 1980 ms, 47 letras
+2026-12-30 12:05:24,921 INFO tf_traduz.engine: trecho 4 dito em pt: “Eu vou apresentar os planos para o próximo ano.”
+2026-12-30 12:05:26,752 INFO tf_traduz.engine: trecho 4 para en (1831 ms): “Eu vou apresentar os planos para o próximo ano.” → “I will be presenting the plans for next year.”
+2026-12-30 12:05:27,244 INFO tf_traduz.engine: trecho 4 em en: traduzir 1831 ms, falar 491 ms (2.0 s, velocidade 1.00), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:05:27,283 INFO tf_traduz.engine: trecho 5: o idioma falado passou de pt para en
+2026-12-30 12:05:28,652 INFO tf_traduz.engine: trecho 5: 0.9 s, pausa 1.34, en {'pt': 0.01, 'en': 0.97, 'es': 0.01}, pessoa 1 M (-5.1), ouvir 1371 ms, 10 letras
+2026-12-30 12:05:28,652 INFO tf_traduz.engine: trecho 5 dito em en: “Thank you.”
+2026-12-30 12:05:29,496 INFO tf_traduz.engine: trecho 5 para pt (844 ms): “Thank you.” → “Obrigado.”
+2026-12-30 12:05:29,849 INFO tf_traduz.engine: trecho 5 em pt: traduzir 844 ms, falar 351 ms (0.7 s, velocidade 1.01), pronta 0.2 s depois da frase, 0.7 s na frente
+2026-12-30 12:05:34,656 INFO tf_traduz.engine: trecho 6: frase ouvida inteira desde o trecho 5 (2.6 s, 1816 ms): a frase anterior tinha acabado
+2026-12-30 12:05:34,656 INFO tf_traduz.engine: trecho 6: 1.7 s, pausa 0.25, en {'pt': 0.01, 'en': 0.97, 'es': 0.01}, pessoa 1 M (-4.7), ouvir 1610 ms, 30 letras
+2026-12-30 12:05:34,656 INFO tf_traduz.engine: trecho 6 dito em en: “Let us start with the numbers.”
+2026-12-30 12:05:35,993 INFO tf_traduz.engine: trecho 6 para pt (1337 ms): “Let us start with the numbers.” → “Vamos começar com os números.”
+2026-12-30 12:05:36,457 INFO tf_traduz.engine: trecho 6 em pt: traduzir 1337 ms, falar 464 ms (1.6 s, velocidade 1.09), pronta 0.0 s depois da frase, 1.0 s na frente
+2026-12-30 12:05:36,493 INFO tf_traduz.engine: trecho 7: o idioma falado passou de en para pt
+2026-12-30 12:05:39,534 INFO tf_traduz.engine: trecho 7: 2.3 s, pausa 1.31, es {'pt': 0.01, 'en': 0.01, 'es': 0.97}, pessoa 2 F (+4.6), ouvir 1710 ms, 33 letras
+2026-12-30 12:05:39,534 INFO tf_traduz.engine: trecho 7: o idioma falado passou de pt para es
+2026-12-30 12:05:39,534 INFO tf_traduz.engine: trecho 7 dito em es: “Muchas gracias por la invitación.”
+2026-12-30 12:05:44,492 INFO tf_traduz.engine: trecho 7 para pt (4958 ms): “Muchas gracias por la invitación.” → “Muito obrigado pelo convite.”
+2026-12-30 12:05:45,604 INFO tf_traduz.engine: trecho 7 em pt: traduzir 4958 ms, falar 1112 ms (1.9 s, velocidade 1.05), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:05:45,726 INFO tf_traduz.engine: trecho 7 para en (6191 ms): “Muchas gracias por la invitación.” → “Thank you very much for the invitation.”
+2026-12-30 12:05:46,205 INFO tf_traduz.engine: trecho 7 em en: traduzir 6191 ms, falar 479 ms (1.8 s, velocidade 1.00), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:05:51,578 INFO tf_traduz.engine: trecho 8: frase ouvida inteira desde o trecho 7 (4.7 s, 2296 ms): a frase anterior tinha acabado
+2026-12-30 12:05:51,578 INFO tf_traduz.engine: trecho 8: 2.2 s, pausa 0.60, es {'pt': 0.01, 'en': 0.01, 'es': 0.97}, pessoa 2 F (+4.5), ouvir 1716 ms, 33 letras
+2026-12-30 12:05:51,578 INFO tf_traduz.engine: trecho 8 dito em es: “Estoy muy contenta de estar aquí.”
+2026-12-30 12:05:54,254 INFO tf_traduz.engine: trecho 8 para pt (2675 ms): “Estoy muy contenta de estar aquí.” → “Estou muito feliz por estar aqui.”
+2026-12-30 12:05:54,257 INFO tf_traduz.engine: trecho 8 para en (2679 ms): “Estoy muy contenta de estar aquí.” → “I'm very happy to be here.”
+2026-12-30 12:05:54,723 INFO tf_traduz.engine: trecho 8 em pt: traduzir 2675 ms, falar 467 ms (2.3 s, velocidade 1.03), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:05:55,100 INFO tf_traduz.engine: trecho 8 em en: traduzir 2679 ms, falar 843 ms (1.4 s, velocidade 1.00), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:06:19,722 INFO tf_traduz.mt: subindo tradutor: /home/runner/tf-modelos/llama/linux-x64/llama-b12939/llama-server -m /home/runner/tf-modelos/tradutor/translategemma-4b-it-Q4_K_M.gguf --host 127.0.0.1 --port 40643 -c 2048 -np 2 --no-webui --offline --swa-full --cache-ram 0 -dev none --load-mode none -ub 128 -t 4 --log-file /home/runner/work/Tf_Traduz/Tf_Traduz/.tf-home/logs/tradutor.log
+2026-12-30 12:06:23,247 INFO tf_traduz.mt: tradutor no ar em 3.5 s (CPU)
+2026-12-30 12:06:27,036 INFO tf_traduz.session: tradutor: linux-x64, CPU , 1342 ms por frase curta
+2026-12-30 12:06:27,037 INFO tf_traduz.session: reconhecimento no processador; tentativas anteriores: [('placa', 'o reconhecimento novo não está instalado')]
+2026-12-30 12:07:56,014 INFO tf_traduz.engine: trecho 1: 0.9 s, pausa 99.00, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 1 M (-3.9), ouvir 1337 ms, 6 letras
+2026-12-30 12:07:56,015 INFO tf_traduz.engine: trecho 1 dito em pt: “Então,”
+2026-12-30 12:07:58,473 INFO tf_traduz.engine: trecho 1 para es (2458 ms): “Então,” → “Entonces,”
+2026-12-30 12:07:58,473 INFO tf_traduz.engine: trecho 1 para en (2458 ms): “Então,” → “So,”
+2026-12-30 12:07:59,574 INFO tf_traduz.engine: trecho 1 em es: traduzir 2458 ms, falar 1100 ms (0.7 s, velocidade 1.00), pronta 0.5 s depois da frase, 0.0 s na frente
+2026-12-30 12:08:00,668 INFO tf_traduz.engine: trecho 1 em en: traduzir 2458 ms, falar 2191 ms (0.7 s, velocidade 1.00), pronta 0.5 s depois da frase, 0.0 s na frente
+2026-12-30 12:08:01,505 INFO tf_traduz.engine: trecho 1 para zh (5489 ms): “Então,” → “因此，”
+2026-12-30 12:08:01,937 INFO tf_traduz.engine: trecho 1 em zh: traduzir 5489 ms, falar 430 ms (0.6 s, velocidade 1.00), pronta 0.6 s depois da frase, 0.0 s na frente
+2026-12-30 12:09:47,272 INFO tf_traduz.engine: trecho 2: frase ouvida inteira desde o trecho 1 (6.1 s, 2914 ms): “Então, cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje.”
+2026-12-30 12:09:47,272 INFO tf_traduz.engine: trecho 2: 5.1 s, pausa 0.32, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 1 M (-5.1), ouvir 2716 ms, 95 letras
+2026-12-30 12:09:47,272 INFO tf_traduz.engine: trecho 2 dito em pt: “Cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje.”
+2026-12-30 12:09:53,920 INFO tf_traduz.engine: trecho 2 para es (6648 ms): “Cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje.” → “amigo, cuando empezamos a hacer transmisiones en directo, no había nada de lo que hay ahora.” · a frase até aqui: “Então, cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje.”
+2026-12-30 12:09:56,308 INFO tf_traduz.engine: trecho 2 em es: traduzir 6648 ms, falar 2386 ms (5.7 s, velocidade 1.03), pronta 0.7 s depois da frase, 0.0 s na frente
+2026-12-30 12:09:56,369 INFO tf_traduz.engine: trecho 2 para en (9096 ms): “Cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje.” → “basically, when we started doing live broadcasts, there wasn't anything like what we have today.” · a frase até aqui: “Então, cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje.”
+2026-12-30 12:09:58,755 INFO tf_traduz.engine: trecho 2 em en: traduzir 9096 ms, falar 2385 ms (5.3 s, velocidade 1.02), pronta 0.8 s depois da frase, 0.0 s na frente
+2026-12-30 12:10:01,463 INFO tf_traduz.engine: trecho 2 para zh (14190 ms): “Cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje.” → “伙计，当我们开始进行直播时，那时候还没有这些功能。” · a frase até aqui: “Então, cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje.”
+2026-12-30 12:10:03,519 INFO tf_traduz.engine: trecho 2 em zh: traduzir 14190 ms, falar 2054 ms (4.5 s, velocidade 1.00), pronta 1.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:10:21,611 INFO tf_traduz.engine: trecho 3: frase ouvida inteira desde o trecho 1 (7.6 s, 3314 ms): “Então, cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje. Era uma câmera só?”
+2026-12-30 12:10:21,611 INFO tf_traduz.engine: trecho 3: 1.5 s, pausa 0.19, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 1 M (-5.8), ouvir 1492 ms, 18 letras
+2026-12-30 12:10:21,611 INFO tf_traduz.engine: trecho 3 dito em pt: “Era uma câmera só?”
+2026-12-30 12:10:24,224 INFO tf_traduz.engine: trecho 3 para zh (2612 ms): “Era uma câmera só?” → “只有一个摄像头吗？” · a frase até aqui: “Então, cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje. Era uma câmera só?”
+2026-12-30 12:10:26,154 INFO tf_traduz.engine: trecho 3 em zh: traduzir 2612 ms, falar 1928 ms (1.4 s, velocidade 1.20), pronta 0.5 s depois da frase, 3.5 s na frente
+2026-12-30 12:10:28,270 INFO tf_traduz.engine: trecho 3 para es (6658 ms): “Era uma câmera só?” → “¿Solo una cámara?” · a frase até aqui: “Então, cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje. Era uma câmera só?”
+2026-12-30 12:10:28,933 INFO tf_traduz.engine: trecho 3 em es: traduzir 6658 ms, falar 663 ms (0.9 s, velocidade 1.22), pronta 0.7 s depois da frase, 4.2 s na frente
+2026-12-30 12:10:29,395 INFO tf_traduz.engine: trecho 3 para en (7784 ms): “Era uma câmera só?” → “Just one camera?” · a frase até aqui: “Então, cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje. Era uma câmera só?”
+2026-12-30 12:10:29,731 INFO tf_traduz.engine: trecho 3 em en: traduzir 7784 ms, falar 335 ms (1.2 s, velocidade 1.21), pronta 0.7 s depois da frase, 3.9 s na frente
+2026-12-30 12:11:34,069 INFO tf_traduz.engine: trecho 4: frase ouvida inteira desde o trecho 1 (10.9 s, 4713 ms): “Então, cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje. Era uma câmera só, um notebook velho, e a internet caía no meio do evento.”
+2026-12-30 12:11:34,069 INFO tf_traduz.engine: trecho 4: 3.3 s, pausa 0.16, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 1 M (-5.7), ouvir 2112 ms, 55 letras
+2026-12-30 12:11:34,069 INFO tf_traduz.engine: trecho 4 dito em pt: “um notebook velho, e a internet caía no meio do evento.”
+2026-12-30 12:11:41,336 INFO tf_traduz.engine: trecho 4 para zh (7265 ms): “um notebook velho, e a internet caía no meio do evento.” → “一台老旧的笔记本电脑，而且网络在直播过程中经常中断。” · a frase até aqui: “Então, cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje. Era uma câmera só, um notebook velho, e a internet caía no meio do evento.”
+2026-12-30 12:11:45,532 INFO tf_traduz.engine: trecho 4 em zh: traduzir 7265 ms, falar 4196 ms (4.0 s, velocidade 1.29), pronta 0.9 s depois da frase, 1.2 s na frente
+2026-12-30 12:11:47,749 INFO tf_traduz.engine: trecho 4 para es (13679 ms): “um notebook velho, e a internet caía no meio do evento.” → “una computadora vieja y la conexión a Internet fallaba constantemente durante la emisión?” · a frase até aqui: “Então, cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje. Era uma câmera só, um notebook velho, e a internet caía no meio do evento.”
+2026-12-30 12:11:49,419 INFO tf_traduz.engine: trecho 4 em es: traduzir 13679 ms, falar 1670 ms (4.4 s, velocidade 1.33), pronta 1.0 s depois da frase, 1.4 s na frente
+2026-12-30 12:11:51,057 INFO tf_traduz.engine: trecho 4 para en (16987 ms): “um notebook velho, e a internet caía no meio do evento.” → “an old laptop, and the internet would constantly cut out during the event.” · a frase até aqui: “Então, cara, quando a gente começou só a fazer transmissão ao vivo, não tinha nada disso que tem hoje. Era uma câmera só, um notebook velho, e a internet caía no meio do evento.”
+2026-12-30 12:11:51,677 INFO tf_traduz.engine: trecho 4 em en: traduzir 16987 ms, falar 621 ms (3.4 s, velocidade 1.28), pronta 1.1 s depois da frase, 1.3 s na frente
+2026-12-30 12:12:50,686 INFO tf_traduz.engine: trecho 5: 3.4 s, pausa 0.70, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 2 F (+4.9), ouvir 2169 ms, 56 letras
+2026-12-30 12:12:50,686 INFO tf_traduz.engine: trecho 5 dito em pt: “Eu lembro de um dia que o palestrante começou a falar...”
+2026-12-30 12:13:00,964 INFO tf_traduz.engine: trecho 5 para es (10277 ms): “Eu lembro de um dia que o palestrante começou a falar...” → “Recuerdo un día en que el orador comenzó” · guardado: “a hablar.”
+2026-12-30 12:13:01,859 INFO tf_traduz.engine: trecho 5 em es: traduzir 10277 ms, falar 894 ms (1.7 s, velocidade 1.31), pronta 0.6 s depois da frase, 2.5 s na frente
+2026-12-30 12:13:02,390 INFO tf_traduz.engine: trecho 5 para en (11703 ms): “Eu lembro de um dia que o palestrante começou a falar...” → “I remember one day when the speaker began” · guardado: “to speak.”
+2026-12-30 12:13:03,581 INFO tf_traduz.engine: trecho 5 em en: traduzir 11703 ms, falar 1191 ms (1.6 s, velocidade 1.21), pronta 0.7 s depois da frase, 1.4 s na frente
+2026-12-30 12:13:05,944 INFO tf_traduz.engine: trecho 5 para zh (15257 ms): “Eu lembro de um dia que o palestrante começou a falar...” → “我” · guardado: “记得有一天，演讲者开始讲话。”
+2026-12-30 12:13:06,269 INFO tf_traduz.engine: trecho 5 em zh: traduzir 15257 ms, falar 324 ms (0.3 s, velocidade 1.22), pronta 0.8 s depois da frase, 1.5 s na frente
+2026-12-30 12:13:51,292 INFO tf_traduz.engine: trecho 5 em es: traduzir 0 ms, falar 1098 ms (0.6 s, velocidade 1.19), pronta 2.9 s depois da frase, 0.2 s na frente
+2026-12-30 12:13:52,288 INFO tf_traduz.engine: trecho 5 em en: traduzir 0 ms, falar 2093 ms (0.7 s, velocidade 1.12), pronta 3.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:13:53,451 INFO tf_traduz.engine: trecho 5 em zh: traduzir 0 ms, falar 3256 ms (2.4 s, velocidade 1.13), pronta 3.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:13:54,268 INFO tf_traduz.engine: trecho 6: frase ouvida inteira desde o trecho 5 (6.1 s, 4791 ms): “Eu lembro de um dia que o palestrante começou a falar e o som simplesmente sumiu da transmissão.”
+2026-12-30 12:13:54,269 INFO tf_traduz.engine: trecho 6: 2.7 s, pausa 0.32, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 2 F (+5.6), ouvir 1856 ms, 42 letras
+2026-12-30 12:13:54,269 INFO tf_traduz.engine: trecho 6 dito em pt: “E o som simplesmente sumiu da transmissão.”
+2026-12-30 12:13:59,157 INFO tf_traduz.engine: trecho 6 para es (4888 ms): “E o som simplesmente sumiu da transmissão.” → “y la señal simplemente desapareció de la transmisión.” · a frase até aqui: “Eu lembro de um dia que o palestrante começou a falar e o som simplesmente sumiu da transmissão.”
+2026-12-30 12:13:59,162 INFO tf_traduz.engine: trecho 6 para en (4893 ms): “E o som simplesmente sumiu da transmissão.” → “and the audio suddenly disappeared from the broadcast.” · a frase até aqui: “Eu lembro de um dia que o palestrante começou a falar e o som simplesmente sumiu da transmissão.”
+2026-12-30 12:14:00,342 INFO tf_traduz.engine: trecho 6 em es: traduzir 4888 ms, falar 1184 ms (2.8 s, velocidade 1.31), pronta 0.6 s depois da frase, 2.4 s na frente
+2026-12-30 12:14:01,723 INFO tf_traduz.engine: trecho 6 em en: traduzir 4893 ms, falar 2560 ms (2.7 s, velocidade 1.21), pronta 0.7 s depois da frase, 1.4 s na frente
+2026-12-30 12:14:03,985 INFO tf_traduz.engine: trecho 6 para zh (9715 ms): “E o som simplesmente sumiu da transmissão.” → “但现场的音频突然消失了。” · a frase até aqui: “Eu lembro de um dia que o palestrante começou a falar e o som simplesmente sumiu da transmissão.”
+2026-12-30 12:14:04,806 INFO tf_traduz.engine: trecho 6 em zh: traduzir 9715 ms, falar 819 ms (1.9 s, velocidade 1.16), pronta 0.8 s depois da frase, 1.9 s na frente
+2026-12-30 12:14:53,760 INFO tf_traduz.engine: trecho 7: 2.8 s, pausa 0.60, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 1 M (-4.9), ouvir 1811 ms, 37 letras
+2026-12-30 12:14:53,760 INFO tf_traduz.engine: trecho 7 dito em pt: “Pois é, na sala estava tudo perfeito.”
+2026-12-30 12:14:57,897 INFO tf_traduz.engine: trecho 7 para es (4136 ms): “Pois é, na sala estava tudo perfeito.” → “Sí, en la sala todo estaba perfecto.”
+2026-12-30 12:14:57,899 INFO tf_traduz.engine: trecho 7 para en (4139 ms): “Pois é, na sala estava tudo perfeito.” → “Exactly, everything in the room was perfect.”
+2026-12-30 12:14:59,234 INFO tf_traduz.engine: trecho 7 em es: traduzir 4136 ms, falar 1337 ms (1.8 s, velocidade 1.32), pronta 0.4 s depois da frase, 2.6 s na frente
+2026-12-30 12:15:00,568 INFO tf_traduz.engine: trecho 7 em en: traduzir 4139 ms, falar 2669 ms (2.1 s, velocidade 1.21), pronta 0.4 s depois da frase, 1.4 s na frente
+2026-12-30 12:15:02,457 INFO tf_traduz.engine: trecho 7 para zh (8696 ms): “Pois é, na sala estava tudo perfeito.” → “是的，房间里的一切都非常完美。”
+2026-12-30 12:15:03,453 INFO tf_traduz.engine: trecho 7 em zh: traduzir 8696 ms, falar 996 ms (2.3 s, velocidade 1.16), pronta 0.6 s depois da frase, 1.2 s na frente
+2026-12-30 12:16:11,038 INFO tf_traduz.engine: trecho 8: frase ouvida inteira desde o trecho 7 (6.2 s, 2810 ms): “Pois é, na sala estava tudo perfeito, mas quem estava em casa não ouvia absolutamente nada.”
+2026-12-30 12:16:11,038 INFO tf_traduz.engine: trecho 8: 3.4 s, pausa 0.16, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 1 M (-5.1), ouvir 1946 ms, 53 letras
+2026-12-30 12:16:11,038 INFO tf_traduz.engine: trecho 8 dito em pt: “Mas quem estava em casa não ouvia absolutamente nada.”
+2026-12-30 12:16:14,260 INFO tf_traduz.engine: trecho 8 para zh (3222 ms): “Mas quem estava em casa não ouvia absolutamente nada.” → “但家里的人完全听不到任何声音。” · a frase até aqui: “Pois é, na sala estava tudo perfeito, mas quem estava em casa não ouvia absolutamente nada.”
+2026-12-30 12:16:17,461 INFO tf_traduz.engine: trecho 8 em zh: traduzir 3222 ms, falar 3199 ms (2.5 s, velocidade 1.10), pronta 0.5 s depois da frase, 0.5 s na frente
+2026-12-30 12:16:19,095 INFO tf_traduz.engine: trecho 8 para es (8056 ms): “Mas quem estava em casa não ouvia absolutamente nada.” → “pero quien estaba en casa no oía absolutamente nada.” · a frase até aqui: “Pois é, na sala estava tudo perfeito, mas quem estava em casa não ouvia absolutamente nada.”
+2026-12-30 12:16:20,477 INFO tf_traduz.engine: trecho 8 em es: traduzir 8056 ms, falar 1382 ms (2.5 s, velocidade 1.25), pronta 0.7 s depois da frase, 1.0 s na frente
+2026-12-30 12:16:21,645 INFO tf_traduz.engine: trecho 8 para en (10607 ms): “Mas quem estava em casa não ouvia absolutamente nada.” → “but whoever was at home couldn't hear anything at all.” · a frase até aqui: “Pois é, na sala estava tudo perfeito, mas quem estava em casa não ouvia absolutamente nada.”
+2026-12-30 12:16:22,123 INFO tf_traduz.engine: trecho 8 em en: traduzir 10607 ms, falar 478 ms (2.2 s, velocidade 1.12), pronta 0.7 s depois da frase, 0.1 s na frente
+2026-12-30 12:17:13,412 INFO tf_traduz.engine: trecho 9: frase ouvida inteira desde o trecho 7 (9.0 s, 3884 ms): “Pois é, na sala estava tudo perfeito, mas quem estava em casa não ouvia absolutamente nada. Aí o cliente veio correndo, desesperado.”
+2026-12-30 12:17:13,412 INFO tf_traduz.engine: trecho 9: 2.8 s, pausa 0.19, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 1 M (-5.9), ouvir 1968 ms, 40 letras
+2026-12-30 12:17:13,412 INFO tf_traduz.engine: trecho 9 dito em pt: “Aí o cliente veio correndo, desesperado.”
+2026-12-30 12:17:19,248 INFO tf_traduz.engine: trecho 9 para es (5835 ms): “Aí o cliente veio correndo, desesperado.” → “Entonces, el cliente llegó corriendo, desesperado.” · a frase até aqui: “Pois é, na sala estava tudo perfeito, mas quem estava em casa não ouvia absolutamente nada. Aí o cliente veio correndo, desesperado.”
+2026-12-30 12:17:20,157 INFO tf_traduz.engine: trecho 9 em es: traduzir 5835 ms, falar 909 ms (2.5 s, velocidade 1.22), pronta 0.6 s depois da frase, 0.7 s na frente
+2026-12-30 12:17:20,507 INFO tf_traduz.engine: trecho 9 para zh (7094 ms): “Aí o cliente veio correndo, desesperado.” → “后来，客户急忙赶来，显得非常焦急。” · a frase até aqui: “Pois é, na sala estava tudo perfeito, mas quem estava em casa não ouvia absolutamente nada. Aí o cliente veio correndo, desesperado.”
+2026-12-30 12:17:25,349 INFO tf_traduz.engine: trecho 9 em zh: traduzir 7094 ms, falar 4842 ms (3.1 s, velocidade 1.07), pronta 0.9 s depois da frase, 0.0 s na frente
+2026-12-30 12:17:27,043 INFO tf_traduz.engine: trecho 9 para en (13629 ms): “Aí o cliente veio correndo, desesperado.” → “Then the client rushed in, completely panicked.” · a frase até aqui: “Pois é, na sala estava tudo perfeito, mas quem estava em casa não ouvia absolutamente nada. Aí o cliente veio correndo, desesperado.”
+2026-12-30 12:17:27,536 INFO tf_traduz.engine: trecho 9 em en: traduzir 13629 ms, falar 493 ms (2.6 s, velocidade 1.07), pronta 1.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:18:21,627 INFO tf_traduz.engine: trecho 10: frase ouvida inteira desde o trecho 7 (12.1 s, 5057 ms): “Pois é, na sala estava tudo perfeito, mas quem estava em casa não ouvia absolutamente nada. Aí o cliente veio correndo, desesperado, e eu descobri que o problema era um botão de mudo.”
+2026-12-30 12:18:21,627 INFO tf_traduz.engine: trecho 10: 3.1 s, pausa 0.12, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 1 M (-4.3), ouvir 2071 ms, 50 letras
+2026-12-30 12:18:21,627 INFO tf_traduz.engine: trecho 10 dito em pt: “E eu descobri que o problema era um botão de mudo.”
+2026-12-30 12:18:28,073 INFO tf_traduz.engine: trecho 10 para zh (6445 ms): “E eu descobri que o problema era um botão de mudo.” → “我发现问题出在静音按钮上。” · a frase até aqui: “Pois é, na sala estava tudo perfeito, mas quem estava em casa não ouvia absolutamente nada. Aí o cliente veio correndo, desesperado, e eu descobri que o problema era um botão de mudo.”
+2026-12-30 12:18:31,171 INFO tf_traduz.engine: trecho 10 em zh: traduzir 6445 ms, falar 3097 ms (2.3 s, velocidade 1.04), pronta 0.8 s depois da frase, 0.1 s na frente
+2026-12-30 12:18:33,207 INFO tf_traduz.engine: trecho 10 para es (11579 ms): “E eu descobri que o problema era um botão de mudo.” → “y descubrí que el problema era un botón de silencio.” · a frase até aqui: “Pois é, na sala estava tudo perfeito, mas quem estava em casa não ouvia absolutamente nada. Aí o cliente veio correndo, desesperado, e eu descobri que o problema era um botão de mudo.”
+2026-12-30 12:18:34,601 INFO tf_traduz.engine: trecho 10 em es: traduzir 11579 ms, falar 1393 ms (2.5 s, velocidade 1.15), pronta 1.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:18:35,711 INFO tf_traduz.engine: trecho 10 para en (14084 ms): “E eu descobri que o problema era um botão de mudo.” → “and I discovered that the problem was a mute button.” · a frase até aqui: “Pois é, na sala estava tudo perfeito, mas quem estava em casa não ouvia absolutamente nada. Aí o cliente veio correndo, desesperado, e eu descobri que o problema era um botão de mudo.”
+2026-12-30 12:18:36,393 INFO tf_traduz.engine: trecho 10 em en: traduzir 14084 ms, falar 682 ms (2.6 s, velocidade 1.04), pronta 1.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:19:20,334 INFO tf_traduz.engine: trecho 11: 2.9 s, pausa 0.38, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 2 F (+5.5), ouvir 1946 ms, 48 letras
+2026-12-30 12:19:20,335 INFO tf_traduz.engine: trecho 11 dito em pt: “E depois disso, o que vocês mudaram no trabalho?”
+2026-12-30 12:19:23,736 INFO tf_traduz.engine: trecho 11 para es (3401 ms): “E depois disso, o que vocês mudaram no trabalho?” → “Y después de eso, ¿qué cambios hicieron en el trabajo?”
+2026-12-30 12:19:23,740 INFO tf_traduz.engine: trecho 11 para en (3405 ms): “E depois disso, o que vocês mudaram no trabalho?” → “And after that, what changes did you make in your work?”
+2026-12-30 12:19:25,172 INFO tf_traduz.engine: trecho 11 em es: traduzir 3401 ms, falar 1436 ms (2.7 s, velocidade 1.13), pronta 0.3 s depois da frase, 0.2 s na frente
+2026-12-30 12:19:26,926 INFO tf_traduz.engine: trecho 11 em en: traduzir 3405 ms, falar 3185 ms (2.6 s, velocidade 1.06), pronta 0.4 s depois da frase, 0.3 s na frente
+2026-12-30 12:19:28,588 INFO tf_traduz.engine: trecho 11 para zh (8252 ms): “E depois disso, o que vocês mudaram no trabalho?” → “在那之后，你们在工作中做了哪些改变？”
+2026-12-30 12:19:29,795 INFO tf_traduz.engine: trecho 11 em zh: traduzir 8252 ms, falar 1207 ms (3.1 s, velocidade 1.04), pronta 0.6 s depois da frase, 0.0 s na frente
+2026-12-30 12:19:58,490 INFO tf_traduz.engine: trecho 12: 1.4 s, pausa 0.54, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 1 M (-4.9), ouvir 1434 ms, 13 letras
+2026-12-30 12:19:58,490 INFO tf_traduz.engine: trecho 12 dito em pt: “Depois disso.”
+2026-12-30 12:20:00,989 INFO tf_traduz.engine: trecho 12 para en (2498 ms): “Depois disso.” → “After that.”
+2026-12-30 12:20:02,034 INFO tf_traduz.engine: trecho 12 em en: traduzir 2498 ms, falar 1045 ms (0.8 s, velocidade 1.09), pronta 0.4 s depois da frase, 1.6 s na frente
+2026-12-30 12:20:03,996 INFO tf_traduz.engine: trecho 12 para es (5505 ms): “Depois disso.” → “Después de eso.”
+2026-12-30 12:20:04,742 INFO tf_traduz.engine: trecho 12 em es: traduzir 5505 ms, falar 744 ms (0.8 s, velocidade 1.11), pronta 0.5 s depois da frase, 1.4 s na frente
+2026-12-30 12:20:04,889 INFO tf_traduz.engine: trecho 12 para zh (6398 ms): “Depois disso.” → “之后。”
+2026-12-30 12:20:05,342 INFO tf_traduz.engine: trecho 12 em zh: traduzir 6398 ms, falar 453 ms (0.6 s, velocidade 1.07), pronta 0.6 s depois da frase, 1.5 s na frente
+2026-12-30 12:21:44,261 INFO tf_traduz.engine: trecho 13: frase ouvida inteira desde o trecho 12 (6.3 s, 2877 ms): “Depois disso, a gente passou a ter sempre uma pessoa ouvindo a transmissão com o fone.”
+2026-12-30 12:21:44,261 INFO tf_traduz.engine: trecho 13: 4.8 s, pausa 0.25, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 1 M (-4.9), ouvir 2582 ms, 73 letras
+2026-12-30 12:21:44,261 INFO tf_traduz.engine: trecho 13 dito em pt: “A gente passou a ter sempre uma pessoa ouvindo a transmissão com um fone.”
+2026-12-30 12:21:47,872 INFO tf_traduz.engine: trecho 13 para zh (3610 ms): “A gente passou a ter sempre uma pessoa ouvindo a transmissão com um fone.” → “我们开始总是有人戴着耳机收听广播。” · a frase até aqui: “Depois disso, a gente passou a ter sempre uma pessoa ouvindo a transmissão com o fone.”
+2026-12-30 12:21:51,106 INFO tf_traduz.engine: trecho 13 em zh: traduzir 3610 ms, falar 3233 ms (2.8 s, velocidade 1.04), pronta 0.6 s depois da frase, 0.0 s na frente
+2026-12-30 12:21:52,850 INFO tf_traduz.engine: trecho 13 para es (8588 ms): “A gente passou a ter sempre uma pessoa ouvindo a transmissão com um fone.” → “empezamos a tener siempre a alguien escuchando la transmisión con auriculares.” · a frase até aqui: “Depois disso, a gente passou a ter sempre uma pessoa ouvindo a transmissão com o fone.”
+2026-12-30 12:21:54,599 INFO tf_traduz.engine: trecho 13 em es: traduzir 8588 ms, falar 1749 ms (5.0 s, velocidade 1.08), pronta 0.8 s depois da frase, 0.0 s na frente
+2026-12-30 12:21:55,893 INFO tf_traduz.engine: trecho 13 para en (11631 ms): “A gente passou a ter sempre uma pessoa ouvindo a transmissão com um fone.” → “we always had someone listening to the broadcast through headphones.” · a frase até aqui: “Depois disso, a gente passou a ter sempre uma pessoa ouvindo a transmissão com o fone.”
+2026-12-30 12:21:56,484 INFO tf_traduz.engine: trecho 13 em en: traduzir 11631 ms, falar 591 ms (3.4 s, velocidade 1.05), pronta 0.8 s depois da frase, 0.0 s na frente
+2026-12-30 12:22:21,782 INFO tf_traduz.engine: trecho 14: frase ouvida inteira desde o trecho 12 (8.0 s, 3558 ms): “Depois disso, a gente passou a ter sempre uma pessoa ouvindo a transmissão com o fone, do começo até o fim do evento.”
+2026-12-30 12:22:21,782 INFO tf_traduz.engine: trecho 14: 1.7 s, pausa 0.16, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 1 M (-5.1), ouvir 1644 ms, 30 letras
+2026-12-30 12:22:21,782 INFO tf_traduz.engine: trecho 14 dito em pt: “do começo até o fim do evento.”
+2026-12-30 12:22:25,539 INFO tf_traduz.engine: trecho 14 para es (3756 ms): “do começo até o fim do evento.” → “desde el principio hasta el final del evento.” · a frase até aqui: “Depois disso, a gente passou a ter sempre uma pessoa ouvindo a transmissão com o fone, do começo até o fim do evento.”
+2026-12-30 12:22:25,545 INFO tf_traduz.engine: trecho 14 para en (3762 ms): “do começo até o fim do evento.” → “from the beginning to the end of the event.” · a frase até aqui: “Depois disso, a gente passou a ter sempre uma pessoa ouvindo a transmissão com o fone, do começo até o fim do evento.”
+2026-12-30 12:22:26,810 INFO tf_traduz.engine: trecho 14 em es: traduzir 3756 ms, falar 1271 ms (2.4 s, velocidade 1.25), pronta 0.5 s depois da frase, 3.5 s na frente
+2026-12-30 12:22:27,992 INFO tf_traduz.engine: trecho 14 em en: traduzir 3762 ms, falar 2442 ms (1.9 s, velocidade 1.23), pronta 0.6 s depois da frase, 2.0 s na frente
+2026-12-30 12:22:30,266 INFO tf_traduz.engine: trecho 14 para zh (8483 ms): “do começo até o fim do evento.” → “从活动开始到结束。” · a frase até aqui: “Depois disso, a gente passou a ter sempre uma pessoa ouvindo a transmissão com o fone, do começo até o fim do evento.”
+2026-12-30 12:22:31,151 INFO tf_traduz.engine: trecho 14 em zh: traduzir 8483 ms, falar 885 ms (1.8 s, velocidade 1.07), pronta 0.7 s depois da frase, 0.9 s na frente
+2026-12-30 12:22:56,767 INFO tf_traduz.engine: trecho 15: 1.5 s, pausa 0.60, en {'pt': 0.01, 'en': 0.97, 'es': 0.01, 'zh': 0.01}, pessoa 3 M (-4.8), ouvir 1505 ms, 16 letras
+2026-12-30 12:22:56,767 INFO tf_traduz.engine: trecho 15 dito em en: “That is so true.”
+2026-12-30 12:23:00,970 INFO tf_traduz.engine: trecho 15 para zh (4202 ms): “That is so true.” → “这确实如此。”
+2026-12-30 12:23:01,636 INFO tf_traduz.engine: trecho 15 para pt (4869 ms): “That is so true.” → “Isso é totalmente verdade.”
+2026-12-30 12:23:03,009 INFO tf_traduz.engine: trecho 15 em pt: traduzir 4869 ms, falar 1368 ms (1.4 s, velocidade 1.03), pronta 0.5 s depois da frase, 0.3 s na frente
+2026-12-30 12:23:03,266 INFO tf_traduz.engine: trecho 15 em zh: traduzir 4202 ms, falar 2295 ms (1.2 s, velocidade 1.07), pronta 0.5 s depois da frase, 1.2 s na frente
+2026-12-30 12:23:05,066 INFO tf_traduz.engine: trecho 15 para es (8299 ms): “That is so true.” → “Eso es totalmente cierto.”
+2026-12-30 12:23:05,413 INFO tf_traduz.engine: trecho 15 em es: traduzir 8299 ms, falar 346 ms (1.2 s, velocidade 1.35), pronta 0.6 s depois da frase, 4.1 s na frente
+2026-12-30 12:23:44,892 INFO tf_traduz.engine: trecho 16: frase ouvida inteira desde o trecho 15 (3.7 s, 2188 ms): “That is so true. We had the same problem in London last year.”
+2026-12-30 12:23:44,892 INFO tf_traduz.engine: trecho 16: 2.2 s, pausa 0.22, en {'pt': 0.01, 'en': 0.97, 'es': 0.01, 'zh': 0.01}, pessoa 3 M (-5.3), ouvir 1798 ms, 44 letras
+2026-12-30 12:23:44,892 INFO tf_traduz.engine: trecho 16 dito em en: “We had the same problem in London last year.”
+2026-12-30 12:23:48,135 INFO tf_traduz.engine: trecho 16 para zh (3241 ms): “We had the same problem in London last year.” → “我们去年在伦敦也遇到了同样的问题。” · a frase até aqui: “That is so true. We had the same problem in London last year.”
+2026-12-30 12:23:48,706 INFO tf_traduz.engine: trecho 16 para es (3813 ms): “We had the same problem in London last year.” → “Nosotros tuvimos el mismo problema en Londres el año pasado.” · a frase até aqui: “That is so true. We had the same problem in London last year.”
+2026-12-30 12:23:50,982 INFO tf_traduz.engine: trecho 16 em es: traduzir 3813 ms, falar 2276 ms (2.8 s, velocidade 1.41), pronta 0.5 s depois da frase, 3.2 s na frente
+2026-12-30 12:23:51,865 INFO tf_traduz.engine: trecho 16 em zh: traduzir 3241 ms, falar 3730 ms (2.6 s, velocidade 1.15), pronta 0.5 s depois da frase, 0.5 s na frente
+2026-12-30 12:23:54,429 INFO tf_traduz.engine: trecho 16 para pt (9535 ms): “We had the same problem in London last year.” → “Nós também enfrentamos o mesmo problema em Londres no ano passado.” · a frase até aqui: “That is so true. We had the same problem in London last year.”
+2026-12-30 12:23:55,044 INFO tf_traduz.engine: trecho 16 em pt: traduzir 9535 ms, falar 614 ms (3.6 s, velocidade 1.17), pronta 0.7 s depois da frase, 0.0 s na frente
+2026-12-30 12:24:32,940 INFO tf_traduz.engine: trecho 17: frase ouvida inteira desde o trecho 15 (5.9 s, 2909 ms): “That is so true. We had the same problem in London last year, and nobody noticed for almost 10 minutes.”
+2026-12-30 12:24:32,940 INFO tf_traduz.engine: trecho 17: 2.2 s, pausa 0.09, en {'pt': 0.01, 'en': 0.97, 'es': 0.01, 'zh': 0.01}, pessoa 3 M (-6.1), ouvir 1748 ms, 41 letras
+2026-12-30 12:24:32,941 INFO tf_traduz.engine: trecho 17 dito em en: “and nobody noticed for almost 10 minutes.”
+2026-12-30 12:24:36,866 INFO tf_traduz.engine: trecho 17 para zh (3925 ms): “and nobody noticed for almost 10 minutes.” → “而且几乎过了10分钟才有人注意到。” · a frase até aqui: “That is so true. We had the same problem in London last year, and nobody noticed for almost 10 minutes.”
+2026-12-30 12:24:37,831 INFO tf_traduz.engine: trecho 17 para pt (4890 ms): “and nobody noticed for almost 10 minutes.” → “e ninguém percebeu por quase 10 minutos.” · a frase até aqui: “That is so true. We had the same problem in London last year, and nobody noticed for almost 10 minutes.”
+2026-12-30 12:24:39,917 INFO tf_traduz.engine: trecho 17 em pt: traduzir 4890 ms, falar 2085 ms (1.8 s, velocidade 1.25), pronta 0.6 s depois da frase, 1.5 s na frente
+2026-12-30 12:24:40,409 INFO tf_traduz.engine: trecho 17 em zh: traduzir 3925 ms, falar 3543 ms (2.4 s, velocidade 1.23), pronta 0.6 s depois da frase, 0.9 s na frente
+2026-12-30 12:24:43,595 INFO tf_traduz.engine: trecho 17 para es (10653 ms): “and nobody noticed for almost 10 minutes.” → “y nadie se dio cuenta durante casi 10 minutos.” · a frase até aqui: “That is so true. We had the same problem in London last year, and nobody noticed for almost 10 minutes.”
+2026-12-30 12:24:44,087 INFO tf_traduz.engine: trecho 17 em es: traduzir 10653 ms, falar 492 ms (2.1 s, velocidade 1.45), pronta 0.8 s depois da frase, 4.0 s na frente
+2026-12-30 12:24:54,786 INFO tf_traduz.engine: trecho 18: o idioma falado passou de en para pt
+2026-12-30 12:25:28,053 INFO tf_traduz.engine: trecho 18: 2.6 s, pausa 0.44, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 2 F (+4.8), ouvir 1955 ms, 38 letras
+2026-12-30 12:25:28,053 INFO tf_traduz.engine: trecho 18 dito em pt: “Dez minutos, sem som é uma eternidade.”
+2026-12-30 12:25:33,963 INFO tf_traduz.engine: trecho 18 para zh (5909 ms): “Dez minutos, sem som é uma eternidade.” → “十分钟，没有声音，简直是永恒。”
+2026-12-30 12:25:36,883 INFO tf_traduz.engine: trecho 18 em zh: traduzir 5909 ms, falar 2920 ms (2.3 s, velocidade 1.19), pronta 0.5 s depois da frase, 0.7 s na frente
+2026-12-30 12:25:38,312 INFO tf_traduz.engine: trecho 18 para es (10258 ms): “Dez minutos, sem som é uma eternidade.” → “Diez minutos, sin sonido, es una eternidad.”
+2026-12-30 12:25:39,626 INFO tf_traduz.engine: trecho 18 em es: traduzir 10258 ms, falar 1314 ms (1.6 s, velocidade 1.47), pronta 0.7 s depois da frase, 3.5 s na frente
+2026-12-30 12:25:40,953 INFO tf_traduz.engine: trecho 18 para en (12900 ms): “Dez minutos, sem som é uma eternidade.” → “Ten minutes, with no sound, feels like an eternity.”
+2026-12-30 12:25:41,452 INFO tf_traduz.engine: trecho 18 em en: traduzir 12900 ms, falar 498 ms (2.5 s, velocidade 1.25), pronta 0.7 s depois da frase, 1.3 s na frente
+2026-12-30 12:26:21,387 INFO tf_traduz.engine: trecho 19: frase ouvida inteira desde o trecho 18 (5.0 s, 2615 ms): a frase anterior tinha acabado
+2026-12-30 12:26:21,387 INFO tf_traduz.engine: trecho 19: 2.3 s, pausa 0.38, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 2 F (+5.1), ouvir 1824 ms, 40 letras
+2026-12-30 12:26:21,387 INFO tf_traduz.engine: trecho 19 dito em pt: “E ninguém avisou vocês nesse tempo todo.”
+2026-12-30 12:26:23,820 INFO tf_traduz.engine: trecho 19 para es (2432 ms): “E ninguém avisou vocês nesse tempo todo.” → “Y nadie les informó de todo esto.”
+2026-12-30 12:26:24,791 INFO tf_traduz.engine: trecho 19 em es: traduzir 2432 ms, falar 970 ms (1.0 s, velocidade 1.48), pronta 0.4 s depois da frase, 3.1 s na frente
+2026-12-30 12:26:25,002 INFO tf_traduz.engine: trecho 19 para en (3614 ms): “E ninguém avisou vocês nesse tempo todo.” → “And no one informed you about all of this.”
+2026-12-30 12:26:26,690 INFO tf_traduz.engine: trecho 19 em en: traduzir 3614 ms, falar 1686 ms (1.7 s, velocidade 1.31), pronta 0.5 s depois da frase, 2.1 s na frente
+2026-12-30 12:26:29,128 INFO tf_traduz.engine: trecho 19 para zh (7741 ms): “E ninguém avisou vocês nesse tempo todo.” → “而且，在这么长时间里，没有人告诉你们这些。”
+2026-12-30 12:26:30,619 INFO tf_traduz.engine: trecho 19 em zh: traduzir 7741 ms, falar 1490 ms (3.0 s, velocidade 1.28), pronta 0.7 s depois da frase, 0.9 s na frente
+2026-12-30 12:26:46,496 INFO tf_traduz.engine: trecho 20: o idioma falado passou de pt para en
+2026-12-30 12:26:51,868 INFO tf_traduz.engine: trecho 20: 1.2 s, pausa 0.57, en {'pt': 0.01, 'en': 0.97, 'es': 0.01, 'zh': 0.01}, pessoa 3 M (-6.2), ouvir 1467 ms, 14 letras
+2026-12-30 12:26:51,868 INFO tf_traduz.engine: trecho 20 dito em en: “Nobody at all.”
+2026-12-30 12:26:55,769 INFO tf_traduz.engine: trecho 20 para zh (3901 ms): “Nobody at all.” → “没有人。”
+2026-12-30 12:26:56,813 INFO tf_traduz.engine: trecho 20 para pt (4944 ms): “Nobody at all.” → “Ninguém.”
+2026-12-30 12:26:56,970 INFO tf_traduz.engine: trecho 20 em zh: traduzir 3901 ms, falar 1199 ms (0.6 s, velocidade 1.31), pronta 0.5 s depois da frase, 2.8 s na frente
+2026-12-30 12:26:57,499 INFO tf_traduz.engine: trecho 20 em pt: traduzir 4944 ms, falar 686 ms (0.6 s, velocidade 1.26), pronta 0.6 s depois da frase, 2.3 s na frente
+2026-12-30 12:26:59,563 INFO tf_traduz.engine: trecho 20 para es (7694 ms): “Nobody at all.” → “Nadie en absoluto.”
+2026-12-30 12:26:59,923 INFO tf_traduz.engine: trecho 20 em es: traduzir 7694 ms, falar 360 ms (1.2 s, velocidade 1.48), pronta 0.7 s depois da frase, 2.8 s na frente
+2026-12-30 12:27:12,133 INFO tf_traduz.engine: trecho 21: o idioma falado passou de en para pt
+2026-12-30 12:27:45,440 INFO tf_traduz.engine: trecho 21: 2.6 s, pausa 0.44, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 2 F (+5.3), ouvir 1995 ms, 47 letras
+2026-12-30 12:27:45,440 INFO tf_traduz.engine: trecho 21 dito em pt: “E qual foi o maior evento que vocês já fizeram?”
+2026-12-30 12:27:50,824 INFO tf_traduz.engine: trecho 21 para zh (5383 ms): “E qual foi o maior evento que vocês já fizeram?” → “你们举办过的最成功的活动是什么？”
+2026-12-30 12:27:53,729 INFO tf_traduz.engine: trecho 21 em zh: traduzir 5383 ms, falar 2903 ms (2.3 s, velocidade 1.25), pronta 0.5 s depois da frase, 0.8 s na frente
+2026-12-30 12:27:55,764 INFO tf_traduz.engine: trecho 21 para es (10323 ms): “E qual foi o maior evento que vocês já fizeram?” → “¿Y cuál ha sido el evento más importante que han organizado?”
+2026-12-30 12:27:57,170 INFO tf_traduz.engine: trecho 21 em es: traduzir 10323 ms, falar 1404 ms (1.9 s, velocidade 1.49), pronta 0.6 s depois da frase, 1.5 s na frente
+2026-12-30 12:27:58,024 INFO tf_traduz.engine: trecho 21 para en (12583 ms): “E qual foi o maior evento que vocês já fizeram?” → “And what was the biggest event you've ever organized?”
+2026-12-30 12:27:58,519 INFO tf_traduz.engine: trecho 21 em en: traduzir 12583 ms, falar 495 ms (2.1 s, velocidade 1.30), pronta 0.7 s depois da frase, 1.2 s na frente
+2026-12-30 12:28:50,522 INFO tf_traduz.engine: trecho 22: 2.9 s, pausa 0.54, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 1 M (-4.4), ouvir 1879 ms, 33 letras
+2026-12-30 12:28:50,522 INFO tf_traduz.engine: trecho 22 dito em pt: “Na sala foram umas 3 mil pessoas.”
+2026-12-30 12:28:54,162 INFO tf_traduz.engine: trecho 22 para es (3639 ms): “Na sala foram umas 3 mil pessoas.” → “En la sala había alrededor de 3.000 personas.”
+2026-12-30 12:28:54,168 INFO tf_traduz.engine: trecho 22 para en (3645 ms): “Na sala foram umas 3 mil pessoas.” → “There were approximately 3,000 people in the room.”
+2026-12-30 12:28:55,595 INFO tf_traduz.engine: trecho 22 em es: traduzir 3639 ms, falar 1431 ms (2.1 s, velocidade 1.39), pronta 0.4 s depois da frase, 1.4 s na frente
+2026-12-30 12:28:57,249 INFO tf_traduz.engine: trecho 22 em en: traduzir 3645 ms, falar 3079 ms (2.5 s, velocidade 1.26), pronta 0.4 s depois da frase, 1.0 s na frente
+2026-12-30 12:28:57,299 INFO tf_traduz.engine: resumo: 22 trechos · ouvir 1823 ms · frase inteira 12 vezes, 3054 ms · traduzir 6353 ms · falar 1725 ms · pt: 4 traduções, 0 puladas, atraso 4.3 s · en: 17 traduções, 0 puladas, atraso 5.0 s · es: 21 traduções, 0 puladas, atraso 5.5 s · zh: 21 traduções, 0 puladas, atraso 4.6 s
+2026-12-30 12:28:59,282 INFO tf_traduz.engine: trecho 22 para zh (8759 ms): “Na sala foram umas 3 mil pessoas.” → “在那个房间里，大约有3000人。”
+2026-12-30 12:29:00,639 INFO tf_traduz.engine: trecho 22 em zh: traduzir 8759 ms, falar 1357 ms (2.3 s, velocidade 1.19), pronta 0.6 s depois da frase, 0.7 s na frente
+2026-12-30 12:30:14,344 INFO tf_traduz.engine: trecho 23: frase ouvida inteira desde o trecho 22 (6.6 s, 3039 ms): “Na sala foram umas 3 mil pessoas. E pela internet passou de 50 mil acessos ao mesmo tempo.”
+2026-12-30 12:30:14,344 INFO tf_traduz.engine: trecho 23: 3.7 s, pausa 0.09, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01, 'zh': 0.01}, pessoa 1 M (-4.6), ouvir 2242 ms, 56 letras
+2026-12-30 12:30:14,344 INFO tf_traduz.engine: trecho 23 dito em pt: “E pela internet passou de 50 mil acessos ao mesmo tempo.”
+2026-12-30 12:30:19,291 INFO tf_traduz.engine: trecho 23 para zh (4946 ms): “E pela internet passou de 50 mil acessos ao mesmo tempo.” → “同时，通过互联网，访问人数超过了50000次。” · a frase até aqui: “Na sala foram umas 3 mil pessoas. E pela internet passou de 50 mil acessos ao mesmo tempo.”
+2026-12-30 12:30:24,143 INFO tf_traduz.engine: trecho 23 em zh: traduzir 4946 ms, falar 4852 ms (3.2 s, velocidade 1.13), pronta 0.7 s depois da frase, 0.0 s na frente
+2026-12-30 12:30:26,253 INFO tf_traduz.engine: trecho 23 para es (11907 ms): “E pela internet passou de 50 mil acessos ao mesmo tempo.” → “Y a través de Internet, se registraron más de 50.000 accesos simultáneos.” · a frase até aqui: “Na sala foram umas 3 mil pessoas. E pela internet passou de 50 mil acessos ao mesmo tempo.”
+2026-12-30 12:30:27,862 INFO tf_traduz.engine: trecho 23 em es: traduzir 11907 ms, falar 1609 ms (3.9 s, velocidade 1.29), pronta 0.9 s depois da frase, 0.0 s na frente
+2026-12-30 12:30:28,963 INFO tf_traduz.engine: trecho 23 para en (14618 ms): “E pela internet passou de 50 mil acessos ao mesmo tempo.” → “And online, there were over 50,000 simultaneous accesses.” · a frase até aqui: “Na sala foram umas 3 mil pessoas. E pela internet passou de 50 mil acessos ao mesmo tempo.”
+2026-12-30 12:30:29,588 INFO tf_traduz.engine: trecho 23 em en: traduzir 14618 ms, falar 625 ms (3.7 s, velocidade 1.16), pronta 1.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:36:59,973 INFO tf_traduz: TF Traduz 0.3.0 iniciando
+2026-12-30 12:36:59,973 INFO tf_traduz: memória: 14.6 GB livres de 15.6 GB
+2026-12-30 12:37:00,850 INFO tf_traduz.robo: ROBÔ - ✓ [    1 s] abriu com os canais Português, Inglês
+2026-12-30 12:37:00,853 INFO tf_traduz.robo: ROBÔ - ✓ [    1 s] a entrada “CaboOriginal.monitor [PulseAudio]” está na lista
+2026-12-30 12:37:01,366 INFO tf_traduz.robo: ROBÔ - ✓ [    1 s] escolheu a entrada: já está escutando, sem INICIAR
+2026-12-30 12:37:07,416 INFO tf_traduz.robo: ROBÔ - ✓ [    7 s] sem nada tocando no cabo: “sem sinal” e o aviso “Nada chegando nesta entrada. Confira o cabo e o volume dela no Windows.”
+2026-12-30 12:37:07,616 INFO tf_traduz.robo: ROBÔ - ✓ [    7 s] o som chegou: “com sinal” no ORIGINAL e “Recebendo o Original” nos idiomas, sem INICIAR
+2026-12-30 12:37:08,098 INFO tf_traduz.robo: ROBÔ - ✓ [    8 s] o aviso de silêncio sumiu
+2026-12-30 12:37:09,166 INFO tf_traduz.robo: ROBÔ - ✓ [    9 s] ⟳ Dispositivos procurou de novo (6 entradas, 6 saídas) e voltou a escutar
+2026-12-30 12:37:09,966 INFO tf_traduz.robo: ROBÔ - ✓ [   10 s] Cancelar fechou a janela na hora
+2026-12-30 12:38:30,457 INFO tf_traduz.mt: subindo tradutor: /home/runner/work/Tf_Traduz/Tf_Traduz/.tf-home/modelos/llama/linux-x64/llama-b12939/llama-server -m /home/runner/work/Tf_Traduz/Tf_Traduz/.tf-home/modelos/tradutor/translategemma-4b-it-Q4_K_M.gguf --host 127.0.0.1 --port 54313 -c 2048 -np 2 --no-webui --offline --swa-full --cache-ram 0 -dev none --load-mode none -ub 128 -t 4 --log-file /home/runner/work/Tf_Traduz/Tf_Traduz/.tf-home/logs/tradutor.log
+2026-12-30 12:38:30,466 INFO tf_traduz.robo: ROBÔ - ✓ [   90 s] “Baixar agora” baixou e instalou 7 itens
+2026-12-30 12:38:30,677 INFO tf_traduz.robo: ROBÔ - ✓ [   90 s] com PREPARANDO na tela, volume e Ajustes responderam (0.2 s)
+2026-12-30 12:38:33,984 INFO tf_traduz.mt: tradutor no ar em 3.5 s (CPU)
+2026-12-30 12:38:37,953 INFO tf_traduz.session: tradutor: linux-x64, CPU , 1321 ms por frase curta
+2026-12-30 12:38:37,955 INFO tf_traduz.session: reconhecimento no processador; tentativas anteriores: [('placa', 'o reconhecimento novo não está instalado')]
+2026-12-30 12:38:41,017 INFO tf_traduz.robo: ROBÔ - ✓ [  101 s] INICIAR: entrou no ar em 92 s, contando o preparo (tradução: CPU )
+2026-12-30 12:38:41,566 INFO tf_traduz.robo: ROBÔ - ✓ [  101 s] o botão virou PARAR
+2026-12-30 12:38:46,017 INFO tf_traduz.robo: ROBÔ - ✓ [  106 s] terminou o arquivo e voltou para INICIAR
+2026-12-30 12:38:49,617 INFO tf_traduz.audio: conversa.mp4 não é um áudio simples (Error opening 'ci-out/robo/conversa.mp4': Format not recognised.); tentando como vídeo
+2026-12-30 12:38:49,666 INFO tf_traduz.robo: ROBÔ - ✓ [  109 s] iniciou de novo em 0.1 s, com um vídeo MP4 de 19 s
+2026-12-30 12:38:51,566 INFO tf_traduz.robo: ROBÔ - ✓ [  111 s] BAFINHO, MUDO e FORÇAR ORIGINAL valeram no ar
+2026-12-30 12:38:52,067 INFO tf_traduz.robo: ROBÔ - ✓ [  112 s] MUDO e FORÇAR ORIGINAL desligaram
+2026-12-30 12:38:52,167 INFO tf_traduz.robo: ROBÔ - ✓ [  112 s] o lápis trocou a voz no ar e manteve o resto
+2026-12-30 12:38:52,290 INFO tf_traduz.robo: ROBÔ - ✓ [  112 s] Ajustes abriu e salvou no ar
+2026-12-30 12:38:54,664 INFO tf_traduz.engine: trecho 1: 1.5 s, pausa 99.00, en {'pt': 0.03, 'en': 0.97}, pessoa 1 M (-3.8), ouvir 1540 ms, 22 letras
+2026-12-30 12:38:54,665 INFO tf_traduz.engine: trecho 1 dito em en: “Good morning everyone.”
+2026-12-30 12:39:04,095 INFO tf_traduz.engine: trecho 2: 3.6 s, pausa 0.35, en {'pt': 0.03, 'en': 0.97}, pessoa 1 M (-2.7), ouvir 5243 ms, 58 letras
+2026-12-30 12:39:04,095 INFO tf_traduz.engine: trecho 2 dito em en: “Today we will talk about the results of the third quarter.”
+2026-12-30 12:39:05,775 INFO tf_traduz.engine: trecho 1 para pt (11110 ms): “Good morning everyone.” → “Bom dia a todos.”
+2026-12-30 12:39:07,201 INFO tf_traduz.engine: trecho 1 em pt: traduzir 11110 ms, falar 1425 ms (1.1 s, velocidade 1.00), pronta 15.2 s depois da frase, 0.0 s na frente
+2026-12-30 12:39:07,916 INFO tf_traduz.engine: trecho 3: 1.2 s, pausa 2.62, pt {'pt': 0.97, 'en': 0.03}, pessoa 2 F (+3.7), ouvir 3791 ms, 15 letras
+2026-12-30 12:39:07,916 INFO tf_traduz.engine: trecho 3 dito em pt: “Muito obrigada.”
+2026-12-30 12:39:12,526 INFO tf_traduz.engine: trecho 4: 2.7 s, pausa 1.05, pt {'pt': 0.97, 'en': 0.03}, pessoa 2 F (+3.4), ouvir 4549 ms, 47 letras
+2026-12-30 12:39:12,526 INFO tf_traduz.engine: trecho 4 dito em pt: “Eu vou apresentar os planos para o próximo ano.”
+2026-12-30 12:39:16,860 INFO tf_traduz.engine: trecho 5: 2.0 s, pausa 2.52, en {'pt': 0.03, 'en': 0.97}, pessoa 1 M (-4.1), ouvir 4278 ms, 39 letras
+2026-12-30 12:39:16,860 INFO tf_traduz.engine: trecho 5 dito em en: “Thank you very much for the invitation.”
+2026-12-30 12:39:17,713 INFO tf_traduz.engine: trecho 3 para en (9795 ms): “Muito obrigada.” → “Thank you very much.”
+2026-12-30 12:39:18,899 INFO tf_traduz.engine: trecho 3 em en: traduzir 9795 ms, falar 1180 ms (1.1 s, velocidade 1.00), pronta 20.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:39:20,303 INFO tf_traduz.engine: trecho 2 para pt (14527 ms): “Today we will talk about the results of the third quarter.” → “Hoje, vamos discutir os resultados do terceiro trimestre.”
+2026-12-30 12:39:22,348 INFO tf_traduz.engine: trecho 2 em pt: traduzir 14527 ms, falar 2044 ms (3.6 s, velocidade 1.01), pronta 26.8 s depois da frase, 0.0 s na frente
+2026-12-30 12:39:24,530 INFO tf_traduz.engine: trecho 5 para pt (4226 ms): “Thank you very much for the invitation.” → “Muito obrigado pelo convite.”
+2026-12-30 12:39:24,532 INFO tf_traduz.engine: trecho 4 para en (6812 ms): “Eu vou apresentar os planos para o próximo ano.” → “I will be presenting the plans for next year.”
+2026-12-30 12:39:24,908 INFO tf_traduz.engine: trecho 5 em pt: traduzir 4226 ms, falar 378 ms (1.4 s, velocidade 1.20), pronta 18.6 s depois da frase, 4.9 s na frente
+2026-12-30 12:39:25,430 INFO tf_traduz.engine: trecho 4 em en: traduzir 6812 ms, falar 898 ms (2.2 s, velocidade 1.00), pronta 23.2 s depois da frase, 0.0 s na frente
+2026-12-30 12:39:32,118 INFO tf_traduz.robo: ROBÔ - ✓ [  152 s] cada canal tocou o original e a tradução na sua vez (Português: 2 originais e 3 traduções; Inglês: 2 e 2; frases puladas: 0)
+2026-12-30 12:39:32,118 INFO tf_traduz.robo: ROBÔ - ✓ [  152 s] luzes de idioma falado: Inglês · último texto: “Thank you very much for the invitation.”
+2026-12-30 12:39:32,857 INFO tf_traduz.robo: ROBÔ - ✓ [  153 s] a saída do ORIGINAL levou a conversa pelo cabo (semelhança 0.977 de 1; 36 de 44 trechos de 0,2 s intactos; faltas de som: 0, saltos: 0; o programa parou 0 vezes por mais de 0,1 s, a pior de 0 ms)
+2026-12-30 12:39:32,879 INFO tf_traduz.robo: ROBÔ - ✓ [  153 s] tempos nesta máquina: ouvir 3.5 s · traduzir 9.1 s · falar 1.2 s
+2026-12-30 12:39:33,063 INFO tf_traduz.robo: ROBÔ - ✓ [  153 s] botão + adicionou Chinês com o programa no ar
+2026-12-30 12:39:33,076 INFO tf_traduz.robo: ROBÔ - ✓ [  153 s] PARAR no meio parou em 0.0 s
+2026-12-30 12:39:33,172 INFO tf_traduz.robo: ROBÔ - ✓ [  153 s] ✕ removeu o idioma

@@ -1,0 +1,27 @@
+[0;93m2026-12-28 08:49:02.859334471 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+pt {'MALE': 24, 'FEMALE': 0}
+## pt 1.0s: certo 21/24  piores [0.002, 0.254, 0.328, 0.666, 0.705, 0.706]
+## pt 1.5s: certo 21/24  piores [0.154, 0.247, 0.336, 0.777, 0.842, 0.915]
+## pt 2.0s: certo 24/24  piores [0.739, 0.819, 0.887, 0.888, 0.91, 0.967]
+## pt 3.0s: certo 22/24  piores [0.005, 0.479, 0.938, 0.956, 0.964, 0.968]
+## pt 4.5s: certo 24/24  piores [0.966, 0.991, 0.992, 0.992, 0.993, 0.995]
+tempo 176 s
+prova da frase: 9296 ms
+  [novo] 4/23 pt certeza -0.07 mudo 0.00 13.2s | O objetivo principal da ciência é entender como o mundo funciona através do método científico. Esse método que orienta e pesquisa científica.
+  [atual] 4/23 pt certeza 0.00 mudo 0.00 4.0s | O objetivo principal da ciência é entender como o mundo funciona através do método científico. Esse método que orienta e pesquisa científico.
+  [novo] 4/21 pt certeza -0.11 mudo 0.00 14.6s | Robin Utapá fez a pontuação mais alta do Inins. 70 corridas em apenas 41 bolas, acertando 11, 4 e 2, 6.
+  [atual] 4/21 pt certeza 0.00 mudo 0.00 4.5s | Robin Utapá fez a pontuação mais alta do Inins. 70 corridas em apenas 41 bolas, acertando 11, 4 e 2, 6.
+  [novo] 0/24 pt certeza -0.00 mudo 0.00 12.4s | Como os estudantes frequentemente são a audiência mais crítica, o autor do blog começa a empenhar-se para melhorar a escrita e evitar críticas.
+  [atual] 0/24 pt certeza 0.00 mudo 0.00 3.8s | Como os estudantes frequentemente são a audiência mais crítica, o autor do blog começa a empenhar-se para melhorar a escrita e evitar críticas.
+  [novo] 0/29 pt certeza -0.06 mudo 0.00 17.2s | Em uma parceria da NPWS e da Sporting Shooters Association of Australia, NSW, Inc., voluntários qualificados foram recrutados, de acordo com o programa de caça da Sporting Shooters Association.
+  [atual] 0/29 pt certeza 0.00 mudo 0.00 5.6s | Em uma parceria da NPWS e da Sporting Shooters Association of Australia, NSW, Inc., voluntários qualificados foram recrutados, de acordo com o programa de caça da Sporting Shooters Association.
+  [novo] 5/28 pt certeza -0.18 mudo 0.00 17.7s | 108 pratos de Champan Bi-Rog, isto é, 56 comidas diferentes, como doces, frutas, nozes, pratos, etc., que no hinduísmo são oferecidos à divindade, foram servidos para Baba Shih-An.
+  [atual] 4/28 pt certeza 0.00 mudo 0.00 6.0s | 108 pratos de Champan Birrog, isto é, 56 comidas diferentes, como doces, frutas, nozes, pratos, etc, que no hinduísmo são oferecidos à divindade, foram servidos para Baba Xi'an.
+  [novo] 2/27 pt certeza -0.05 mudo 0.00 14.8s | Alguns relatórios dizem que o número oficial de mortos foi 8 e outros confirmam que até 30 ficam feridas. Mas os números finais ainda não são conhecidos.
+  [atual] 2/27 pt certeza 0.00 mudo 0.00 4.9s | Alguns relatórios dizem que o número oficial de mortos foi oito, e outros confirmam que até trinta ficam feridas. Mas os números finais ainda não são conhecidos.
+  [novo] 1/25 pt certeza -0.06 mudo 0.00 14.1s | O budismo tibetano é baseado nos ensinamentos de Buda, mas foram ampliados pelo caminho do amor do Mahayama e por muitas técnicas do yoga indiano.
+  [atual] 1/25 pt certeza 0.00 mudo 0.00 4.4s | O budismo tibetano é baseado nos ensinamentos de Buda, mas foram ampliados pelo caminho do amor do Mahayama e por muitas técnicas do yoga indiano.
+  [novo] 0/19 pt certeza -0.04 mudo 0.00 12.5s | Os produtos artesanais podem ser definidos como antiguidades, embora sejam mais jovens do que produtos parecidos produzidos em massa.
+  [atual] 0/19 pt certeza 0.00 mudo 0.00 3.7s | Os produtos artesanais podem ser definidos como antiguidades, embora sejam mais jovens do que produtos parecidos produzidos em massa.
+## pt novo: erro 8.2%  14.4 s por frase
+## pt atual: erro 7.7%  4.5 s por frase

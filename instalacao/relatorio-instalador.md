@@ -1,0 +1,14 @@
+- ✓ a atualização, sem o completo instalado: avisa e não instala nada (código 1)
+- ✓ instalou o completo em 127 s: 444 arquivos, 5.9 GB
+- ✓ programa, vozes e os três motores de tradução no lugar 
+- ✓ 10 de 10 pacotes marcados como instalados
+- ✓ ícone na área de trabalho e no menu Iniciar
+- ✓ atualizou com o programa aberto em 21 s, com um arquivo de 668 MB
+- ✓ trouxe o reconhecimento na placa de vídeo e o de quem fala 
+- ✓ trocou o programa e não mexeu nos modelos que já estavam lá (135 arquivos)
+- ✓ o programa atualizado abre
+- ✓ internet cortada no firewall para os 7 executáveis (um download de teste falhou, como devia)
+- ✓ o robô abriu o programa instalado, sem internet, e clicou em tudo (código 0)
+- ✓ abrir o programa duas vezes não abre dois
+- ✓ o programa instalado tocou e gravou num cabo de áudio do Windows
+- ✓ desinstalou e não deixou nada na pasta do programa (código 0)

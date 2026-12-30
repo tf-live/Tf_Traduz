@@ -1,0 +1,40 @@
+2026-12-28 04:58:29,433 INFO tf_traduz: TF Traduz 0.1.5 iniciando
+2026-12-28 04:58:29,435 INFO tf_traduz.prioridade: prioridade do som: acima do normal
+2026-12-28 04:58:29,436 INFO tf_traduz: memória: 5.9 GB livres de 8.0 GB
+2026-12-28 04:58:30,453 WARNING tf_traduz.vigia: o programa ficou parado por 200 ms · memória livre: 5.8 GB · MainThread: <frozen importlib._bootstrap_external>:147 _path_stat < <frozen importlib._bootstrap_external>:1605 find_spec < <frozen importlib._bootstrap_external>:1506 _get_spec
+2026-12-28 04:58:30,726 WARNING tf_traduz.vigia: o programa ficou parado por 124 ms · memória livre: 5.8 GB · MainThread: app.py:122 run_gui < __main__.py:51 main < __main__.py:57 <module>
+2026-12-28 04:58:31,361 INFO tf_traduz.robo: ROBÔ - ✓ [    1 s] abriu com os canais Português, Inglês
+2026-12-28 04:58:31,363 INFO tf_traduz.robo: ROBÔ - ✓ [    1 s] o instalador trouxe tudo: nada para baixar
+2026-12-28 04:58:31,441 INFO tf_traduz.robo: ROBÔ - ✓ [    1 s] a entrada “CABLE Output (VB-Audio Virtual Cable)” está na lista
+2026-12-28 04:58:31,882 INFO tf_traduz.mt: placas que o motor win-vulkan enxerga: nenhuma
+2026-12-28 04:58:31,885 INFO tf_traduz.mt: subindo tradutor: D:\a\Tf_Traduz\Tf_Traduz\casa\modelos\llama\win-cpu\llama-server.exe -m D:\a\Tf_Traduz\Tf_Traduz\casa\modelos\tradutor\translategemma-4b-it-Q4_K_M.gguf --host 127.0.0.1 --port 65107 -c 2048 -np 2 --no-webui --offline --swa-full --cache-ram 0 -dev none --load-mode none -ub 128 -t 2 --log-file D:\a\Tf_Traduz\Tf_Traduz\casa\logs\tradutor.log
+2026-12-28 04:58:31,891 INFO tf_traduz.mt: tradutor amarrado ao programa: True
+2026-12-28 04:58:32,019 INFO tf_traduz.robo: ROBÔ - ✓ [    1 s] escolheu a entrada: já está escutando, sem INICIAR
+2026-12-28 04:58:38,013 INFO tf_traduz.robo: ROBÔ - ✓ [    7 s] sem nada tocando no cabo: “sem sinal” e o aviso “Nada tocando neste cabo. No vMix: Settings → Audio Outputs → escolha este cabo no bus do original.”
+2026-12-28 04:58:38,199 INFO tf_traduz.robo: ROBÔ - ✓ [    7 s] o som chegou: “com sinal” no ORIGINAL e “Recebendo o Original” nos idiomas, sem INICIAR
+2026-12-28 04:58:38,694 INFO tf_traduz.robo: ROBÔ - ✓ [    8 s] o aviso de silêncio sumiu
+2026-12-28 04:58:38,761 INFO tf_traduz.robo: ROBÔ - ✓ [    8 s] sair pelo mesmo cabo da entrada: não deixa e explica
+2026-12-28 04:58:39,086 INFO tf_traduz.robo: ROBÔ - ✓ [    8 s] com PREPARANDO na tela, volume e Ajustes responderam (0.2 s)
+2026-12-28 04:58:46,023 INFO tf_traduz.mt: tradutor no ar em 14.1 s (CPU)
+2026-12-28 04:58:55,429 INFO tf_traduz.session: tradutor: win-cpu, CPU , 2996 ms por frase curta
+2026-12-28 04:58:55,429 INFO tf_traduz.session: tentativas anteriores: [('win-vulkan', 'nenhuma placa de vídeo que este motor consiga usar')]
+2026-12-28 04:59:06,018 INFO tf_traduz.prioridade: reconhecimento: 2 tarefas com prioridade comum
+2026-12-28 04:59:07,876 INFO tf_traduz.prioridade: vozes: 0 tarefas com prioridade comum
+2026-12-28 04:59:08,072 INFO tf_traduz.robo: ROBÔ - ✓ [   37 s] INICIAR: entrou no ar em 29 s, contando o preparo (tradução: CPU )
+2026-12-28 04:59:08,559 INFO tf_traduz.robo: ROBÔ - ✓ [   38 s] o botão virou PARAR
+2026-12-28 04:59:13,078 INFO tf_traduz.robo: ROBÔ - ✓ [   42 s] terminou o arquivo e voltou para INICIAR
+2026-12-28 04:59:20,174 WARNING tf_traduz.vigia: o programa ficou parado por 972 ms · memória livre: 1.5 GB · MainThread: robo.py:457 _conversa < robo.py:201 _roteiro < robo.py:128 _passo
+2026-12-28 04:59:22,328 INFO tf_traduz.audio: conversa.mp4 não é um áudio simples (Error opening 'saida-B2\\conversa.mp4': Format not recognised.); tentando como vídeo
+2026-12-28 04:59:22,449 INFO tf_traduz.robo: ROBÔ - ✓ [   52 s] iniciou de novo em 0.1 s, com um vídeo MP4 de 19 s
+2026-12-28 04:59:24,266 INFO tf_traduz.robo: ROBÔ - ✓ [   54 s] BAFINHO, MUDO e FORÇAR ORIGINAL valeram no ar
+2026-12-28 04:59:24,765 INFO tf_traduz.robo: ROBÔ - ✓ [   54 s] MUDO e FORÇAR ORIGINAL desligaram
+2026-12-28 04:59:24,934 INFO tf_traduz.robo: ROBÔ - ✓ [   54 s] o lápis trocou a voz no ar e manteve o resto
+2026-12-28 04:59:25,100 WARNING tf_traduz.vigia: o programa ficou parado por 103 ms · memória livre: 1.7 GB · arquivo-teste: threading.py:359 wait < threading.py:655 wait < audio_io.py:675 run | saida-nula: threading.py:359 wait < threading.py:655 wait < audio_io.py:273 run | saida-nula: threading.py:359 wait < threading.py:655 wait < audio_io.py:273 run | pump: ring.py:35 write < engine.py:306 feed < engine.py:296 _pump_loop | stt: offline_recognizer.py:2077 decode_stream < stt.py:103 transcribe < engine.py:483 _do_final | MainThread: dialogs.py:298 _save < main_window.py:386 _settings < app.py:138 run_gui
+2026-12-28 04:59:25,141 INFO tf_traduz.robo: ROBÔ - ✓ [   54 s] Ajustes abriu e salvou no ar
+2026-12-28 05:00:32,849 WARNING tf_traduz.vigia: o programa ficou parado por 123 ms · memória livre: 1.3 GB · traduz_2: socket.py:720 readinto < client.py:292 _read_status < client.py:331 begin | traduz_1: socket.py:720 readinto < client.py:292 _read_status < client.py:331 begin | traduz_0: socket.py:720 readinto < client.py:292 _read_status < client.py:331 begin | arquivo-teste: audio_io.py:321 recebe < audio_io.py:675 run < threading.py:1075 _bootstrap_inner | saida-nula: channel.py:368 render < audio_io.py:273 run < threading.py:1075 _bootstrap_inner | saida-nula: function_base.py:188 linspace < channel.py:262 _bafinho < channel.py:368 render | pump: __init__.py:141 resample_chunk < dsp.py:29 process < engine.py:313 feed | stt: threading.py:355 wait < queue.py:171 get < engine.py:405 _stt_loop | ?: audio_io.py:473 _le < audio_io.py:476 le < audio_io.py:548 _render | MainThread: channel.py:193 backlog_s < engine.py:623 snapshot < session.py:389 snapshot
+2026-12-28 05:00:45,575 INFO tf_traduz.robo: ROBÔ - ✗ [  135 s] cada canal tocou o original e a tradução na sua vez (Português: 0 originais e 1 traduções; Inglês: 1 e 1; frases sem tradução: 0)
+2026-12-28 05:00:45,575 INFO tf_traduz.robo: ROBÔ - ✗ [  135 s] cada canal tocou o original e a tradução na sua vez (Português: 0 originais e 1 traduções; Inglês: 1 e 1; frases sem tradução: 0)
+2026-12-28 05:00:46,403 WARNING tf_traduz.engine: tradução do trecho 5 para pt falhou: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-12-28 05:00:46,404 WARNING tf_traduz.engine: tradução do trecho 4 para en falhou: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-12-28 05:00:46,404 WARNING tf_traduz.engine: Tradução para Português falhou: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-12-28 05:00:46,404 WARNING tf_traduz.engine: Tradução para Inglês falhou: [WinError 10054] An existing connection was forcibly closed by the remote host

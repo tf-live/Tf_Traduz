@@ -1,0 +1,27 @@
+[0;93m2026-12-28 08:49:03.291975820 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+es {'MALE': 24, 'FEMALE': 24}
+## es 1.0s: certo 45/48  piores [0.335, 0.474, 0.497, 0.677, 0.784, 0.832]
+## es 1.5s: certo 48/48  piores [0.657, 0.761, 0.808, 0.864, 0.892, 0.943]
+## es 2.0s: certo 48/48  piores [0.793, 0.816, 0.893, 0.928, 0.931, 0.947]
+## es 3.0s: certo 47/47  piores [0.613, 0.806, 0.903, 0.945, 0.956, 0.972]
+## es 4.5s: certo 43/43  piores [0.87, 0.97, 0.972, 0.984, 0.984, 0.993]
+tempo 317 s
+prova da frase: 8404 ms
+  [novo] 0/16 es certeza -0.09 mudo 0.00 9.2s | Milenios atrás, un hombre llamado Aristarco comentó que el sistema solar giraba en torno al Sol.
+  [atual] 0/16 es certeza 0.00 mudo 0.00 2.6s | Milenios atrás, un hombre llamado Aristarco comentó que el sistema solar giraba en torno al Sol.
+  [novo] 2/9 es certeza -0.24 mudo 0.00 7.7s | En 4 años es el quinto CEP de Martegi.
+  [atual] 3/9 es certeza 0.00 mudo 0.00 2.0s | En 4 años es el quinto ZEP de Martegi.
+  [novo] 0/36 es certeza -0.02 mudo 0.00 15.0s | En muchos casos, inscribirse en un programa de estudios en el extranjero durante un año sabático puede, en efecto, incrementar las posibilidades de acceder a la educación superior una vez se regresa al país de origen.
+  [atual] 0/36 es certeza 0.00 mudo 0.00 5.0s | En muchos casos, inscribirse en un programa de estudios en el extranjero durante un año sabático puede, en efecto, incrementar las posibilidades de acceder a la educación superior una vez se regresa al país de origen.
+  [novo] 0/11 es certeza -0.04 mudo 0.00 8.5s | Según los expertos, la explosión que generó la colisión fue masiva.
+  [atual] 0/11 es certeza 0.00 mudo 0.00 2.1s | Según los expertos, la explosión que generó la colisión fue masiva.
+  [novo] 2/30 es certeza -0.03 mudo 0.00 11.9s | La ONU tiene intención de completar un fondo de asistencia en favor de los países víctimas de los efectos del calentamiento global a fin de poder enfrentar su impacto.
+  [atual] 2/30 es certeza 0.00 mudo 0.00 3.6s | La ONU tiene intención de completar un fondo de asistencia en favor de los países víctimas de los efectos del calentamiento global a fin de poder enfrentar su impacto.
+  [novo] 2/15 es certeza -0.06 mudo 0.00 9.5s | En el Campo Santo hay interesantes esculturas de mármol con forma de paloma sobre algunas tumbas.
+  [atual] 2/15 es certeza 0.00 mudo 0.00 2.6s | En el Campo Santo hay interesantes esculturas de mármol con forma de paloma sobre algunas tumbas.
+  [novo] 0/18 es certeza -0.03 mudo 0.00 10.0s | El satélite en el espacio recibe la llamada y luego la refleja de vuelta casi de forma instantánea.
+  [atual] 0/18 es certeza 0.00 mudo 0.00 2.7s | El satélite en el espacio recibe la llamada y luego la refleja de vuelta casi de forma instantánea.
+  [novo] 1/30 es certeza -0.04 mudo 0.00 16.6s | En una unión entre NPWS y la Asociación de Tiradores Deportivos de Australia, NSW Inc., se inclutaron voluntarios idóneos dentro del programa de caza de la Asociación de Tiradores Deportivos.
+  [atual] 1/30 es certeza 0.00 mudo 0.00 5.4s | En una unión entre NPWS y la Asociación de Tiradores Deportivos de Australia, NSW Inc., se inclutaron voluntarios idóneos dentro del programa de caza de la Asociación de Tiradores Deportivos.
+## es novo: erro 4.2%  9.7 s por frase
+## es atual: erro 4.8%  2.7 s por frase

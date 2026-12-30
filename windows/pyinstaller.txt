@@ -1,0 +1,110 @@
+336 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+336 INFO: Python: 3.12.10
+355 INFO: Platform: Windows-2025Server-10.0.26100-SP0
+355 INFO: Python environment: C:\hostedtoolcache\windows\Python\3.12.10\x64
+357 INFO: Removing temporary files and cleaning cache in C:\Users\runneradmin\AppData\Local\pyinstaller
+948 INFO: Module search paths (PYTHONPATH):
+['C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Scripts\\pyinstaller.exe',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python312.zip',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\DLLs',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages',
+ 'D:\\a\\Tf_Traduz\\Tf_Traduz\\packaging',
+ 'D:\\a\\Tf_Traduz\\Tf_Traduz']
+1199 INFO: Appending 'binaries' from .spec
+1199 INFO: Appending 'datas' from .spec
+1199 INFO: checking Analysis
+1199 INFO: Building Analysis because Analysis-00.toc is non existent
+1199 INFO: Looking for Python shared library...
+1199 INFO: Using Python shared library: C:\hostedtoolcache\windows\Python\3.12.10\x64\python312.dll
+1199 INFO: Running Analysis Analysis-00.toc
+1199 INFO: Target bytecode optimization level: 0
+1199 INFO: Initializing module dependency graph...
+1201 INFO: Initializing module graph hook caches...
+1213 INFO: Analyzing modules for base_library.zip ...
+2206 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+2513 INFO: Processing standard module hook 'hook-math.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+2693 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+3587 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+5248 INFO: Caching module dependency graph...
+5278 INFO: Analyzing D:\a\Tf_Traduz\Tf_Traduz\packaging\entrada.py
+5350 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+5526 INFO: Processing standard module hook 'hook-xml.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+5806 INFO: Processing standard module hook 'hook-_ctypes.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+5889 INFO: Processing standard module hook 'hook-platform.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+5903 INFO: Processing standard module hook 'hook-numpy.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+6156 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+6156 INFO: SetuptoolsInfo: initializing cached setuptools info...
+8314 INFO: Processing standard module hook 'hook-sysconfig.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+8482 INFO: Processing standard module hook 'hook-webbrowser.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+8876 INFO: Processing standard module hook 'hook-difflib.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+10176 INFO: Processing standard module hook 'hook-sounddevice.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+10302 INFO: Processing standard module hook 'hook-soundfile.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+10308 INFO: Processing standard module hook 'hook-av.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+11214 INFO: Processing standard module hook 'hook-certifi.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+11295 INFO: Processing standard module hook 'hook-PySide6.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+11433 INFO: Processing standard module hook 'hook-shiboken6.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+11562 INFO: Processing standard module hook 'hook-PySide6.QtNetwork.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+15246 INFO: Processing standard module hook 'hook-PySide6.QtCore.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+20100 INFO: Processing standard module hook 'hook-PySide6.QtGui.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+40881 INFO: Processing standard module hook 'hook-PySide6.QtWidgets.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+45325 INFO: Analyzing hidden import 'sherpa_onnx.__main__'
+45329 INFO: Analyzing hidden import 'sherpa_onnx.cli'
+45633 INFO: Processing module hooks (post-graph stage)...
+45694 INFO: Performing binary vs. data reclassification (176 entries)
+45736 INFO: Looking for ctypes DLLs
+45767 INFO: Analyzing run-time hooks ...
+45769 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+45771 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+45773 INFO: Including run-time hook 'pyi_rth_pyside6.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+45775 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+45775 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+45777 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+45791 INFO: Creating base_library.zip...
+45807 INFO: Looking for dynamic libraries
+46554 INFO: Extra DLL search directories (AddDllDirectory): ['C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\shiboken6', 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\av.libs', 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\soxr.libs', 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\numpy.libs']
+46555 INFO: Extra DLL search directories (PATH): ['C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PySide6']
+48343 WARNING: Library not found: could not resolve 'ggml.dll', dependency of 'D:\\a\\Tf_Traduz\\Tf_Traduz\\nativo\\tf-ouvido.exe'.
+48343 WARNING: Library not found: could not resolve 'ggml-base.dll', dependency of 'D:\\a\\Tf_Traduz\\Tf_Traduz\\nativo\\tf-ouvido.exe'.
+48363 INFO: Warnings written to D:\a\Tf_Traduz\Tf_Traduz\build\tf_traduz\warn-tf_traduz.txt
+48405 INFO: Graph cross-reference written to D:\a\Tf_Traduz\Tf_Traduz\build\tf_traduz\xref-tf_traduz.html
+48428 INFO: checking PYZ
+48428 INFO: Building PYZ because PYZ-00.toc is non existent
+48428 INFO: Building PYZ (ZlibArchive) D:\a\Tf_Traduz\Tf_Traduz\build\tf_traduz\PYZ-00.pyz
+48930 INFO: Building PYZ (ZlibArchive) D:\a\Tf_Traduz\Tf_Traduz\build\tf_traduz\PYZ-00.pyz completed successfully.
+48945 INFO: checking PKG
+48945 INFO: Building PKG because PKG-00.toc is non existent
+48945 INFO: Building PKG (CArchive) TF Traduz.pkg
+48959 INFO: Building PKG (CArchive) TF Traduz.pkg completed successfully.
+48959 INFO: Bootloader C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+48959 INFO: checking EXE
+48959 INFO: Building EXE because EXE-00.toc is non existent
+48961 INFO: Building EXE from EXE-00.toc
+48961 INFO: Copying bootloader EXE to D:\a\Tf_Traduz\Tf_Traduz\build\tf_traduz\TF Traduz.exe
+48961 INFO: Copying icon to EXE
+48963 INFO: Copying 0 resources to EXE
+48963 INFO: Embedding manifest in EXE
+48965 INFO: Appending PKG archive to EXE
+48967 INFO: Fixing EXE headers
+49048 INFO: Building EXE from EXE-00.toc completed successfully.
+49048 INFO: checking PKG
+49050 INFO: Building PKG because PKG-01.toc is non existent
+49050 INFO: Building PKG (CArchive) tf-traduz-diag.pkg
+49062 INFO: Building PKG (CArchive) tf-traduz-diag.pkg completed successfully.
+49064 INFO: Bootloader C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\run.exe
+49064 INFO: checking EXE
+49064 INFO: Building EXE because EXE-01.toc is non existent
+49064 INFO: Building EXE from EXE-01.toc
+49064 INFO: Copying bootloader EXE to D:\a\Tf_Traduz\Tf_Traduz\build\tf_traduz\tf-traduz-diag.exe
+49066 INFO: Copying icon to EXE
+49068 INFO: Copying 0 resources to EXE
+49068 INFO: Embedding manifest in EXE
+49068 INFO: Appending PKG archive to EXE
+49072 INFO: Fixing EXE headers
+49126 INFO: Building EXE from EXE-01.toc completed successfully.
+49129 INFO: checking COLLECT
+49129 INFO: Building COLLECT because COLLECT-00.toc is non existent
+49129 INFO: Building COLLECT COLLECT-00.toc
+49461 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+49467 INFO: Build complete! The results are available in: D:\a\Tf_Traduz\Tf_Traduz\dist

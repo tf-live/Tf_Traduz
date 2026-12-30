@@ -1,0 +1,25 @@
+2026-12-30 12:02:49,951 INFO tf_traduz.mt: placas que o motor win-vulkan enxerga: nenhuma
+2026-12-30 12:02:49,953 INFO tf_traduz.mt: subindo tradutor: C:\Users\runneradmin\tf-modelos\llama\win-cpu\llama-server.exe -m C:\Users\runneradmin\tf-modelos\tradutor\translategemma-4b-it-Q4_K_M.gguf --host 127.0.0.1 --port 53506 -c 2048 -np 2 --no-webui --offline --swa-full --cache-ram 0 -dev none --load-mode none -ub 128 -t 4 --log-file D:\a\Tf_Traduz\Tf_Traduz\.tf-home\logs\tradutor.log
+2026-12-30 12:02:49,957 INFO tf_traduz.mt: tradutor amarrado ao programa: True
+2026-12-30 12:02:51,963 INFO tf_traduz.mt: tradutor no ar em 2.0 s (CPU)
+2026-12-30 12:02:54,699 INFO tf_traduz.session: tradutor: win-cpu, CPU , 879 ms por frase curta
+2026-12-30 12:02:54,699 INFO tf_traduz.session: tentativas anteriores: [('win-vulkan', 'nenhuma placa de vídeo que este motor consiga usar')]
+2026-12-30 12:03:06,285 INFO tf_traduz.ouvido: ligando o ouvido: D:\a\Tf_Traduz\Tf_Traduz\dist\TF Traduz\_internal\nativo\tf-ouvido.exe --modelo C:\Users\runneradmin\tf-modelos\ouvido\ggml-large-v3-turbo-q5_0.bin --fios 2 (em C:\Users\runneradmin\tf-modelos\llama\win-vulkan)
+2026-12-30 12:03:06,289 INFO tf_traduz.mt: tradutor amarrado ao programa: True
+2026-12-30 12:03:06,342 WARNING tf_traduz.session: reconhecimento em win-vulkan não serviu: nenhuma placa de vídeo que este motor consiga usar
+2026-12-30 12:03:06,342 INFO tf_traduz.session: reconhecimento no processador; tentativas anteriores: [('win-vulkan', 'nenhuma placa de vídeo que este motor consiga usar')]
+2026-12-30 12:03:07,966 INFO tf_traduz.prioridade: reconhecimento: 2 núcleos com prioridade comum
+2026-12-30 12:03:09,129 INFO tf_traduz.prioridade: vozes: 6 núcleos com prioridade comum
+2026-12-30 12:03:17,746 INFO tf_traduz.ouvido: ligando o ouvido: D:\a\Tf_Traduz\Tf_Traduz\dist\TF Traduz\_internal\nativo\tf-ouvido.exe --modelo C:\Users\runneradmin\tf-modelos\ouvido\ggml-large-v3-turbo-q5_0.bin --fios 4 --processador (em C:\Users\runneradmin\tf-modelos\llama\win-cpu)
+2026-12-30 12:03:17,748 INFO tf_traduz.mt: tradutor amarrado ao programa: True
+2026-12-30 12:03:33,972 INFO tf_traduz.ouvido: ouvido pronto: cpu , 16192 ms para ligar
+2026-12-30 12:03:54,907 INFO tf_traduz.ouvido: dúvida de idioma: en {'pt': -0.977, 'en': -0.738}; o outro texto seria “ That is so true, we had the same problem last year.”
+2026-12-30 12:03:59,462 INFO tf_traduz.engine: trecho 1: 2.1 s, pausa 99.00, en {'pt': 0.03, 'en': 0.97}, pessoa 1 F (+2.6), ouvir 2079 ms, 38 letras
+2026-12-30 12:03:59,462 INFO tf_traduz.engine: trecho 1 dito em en: “Thank you very much. See you tomorrow.”
+2026-12-30 12:04:00,476 INFO tf_traduz.engine: trecho 1 para pt (1015 ms): “Thank you very much. See you tomorrow.” → “Muito obrigado. Até amanhã.”
+2026-12-30 12:04:01,171 INFO tf_traduz.engine: trecho 1 em pt: traduzir 1015 ms, falar 695 ms (2.5 s, velocidade 1.00), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:04:06,247 INFO tf_traduz: TF Traduz 0.3.0 iniciando
+2026-12-30 12:04:06,247 INFO tf_traduz.prioridade: prioridade do som: acima do normal · sem economia de energia: sim
+2026-12-30 12:04:06,247 INFO tf_traduz: memória: 13.5 GB livres de 16.0 GB
+2026-12-30 12:04:09,633 WARNING tf_traduz.vigia: o programa ficou parado por 3161 ms · memória livre: 13.4 GB · MainThread: cards.py:672 __init__ < main_window.py:143 __init__ < app.py:123 run_gui
+2026-12-30 12:04:12,304 INFO tf_traduz: foto da tela em D:\a\Tf_Traduz\Tf_Traduz\ci-out\tela-windows.png: True

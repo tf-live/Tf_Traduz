@@ -1,0 +1,194 @@
+2026-12-30 12:09:13,654 INFO tf_traduz: TF Traduz 0.1.6 iniciando
+2026-12-30 12:09:13,654 INFO tf_traduz.prioridade: prioridade do som: acima do normal · sem economia de energia: sim
+2026-12-30 12:09:13,656 INFO tf_traduz: memória: 13.2 GB livres de 16.0 GB
+2026-12-30 12:09:19,266 WARNING tf_traduz.vigia: o programa ficou parado por 4516 ms · memória livre: 13.4 GB · MainThread: pyimod01_archive.py:119 extract < pyimod02_importers.py:503 get_code < pyimod02_importers.py:383 _check_name_wrapper
+2026-12-30 12:09:20,542 INFO tf_traduz.mt: placas que o motor win-vulkan enxerga: nenhuma
+2026-12-30 12:09:20,544 INFO tf_traduz.mt: subindo tradutor: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\llama-server.exe -m C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\tradutor\translategemma-4b-it-Q4_K_M.gguf --host 127.0.0.1 --port 53154 -c 2048 -np 2 --no-webui --offline --swa-full --cache-ram 0 -dev none --load-mode none -ub 128 -t 4 --log-file C:\Users\runneradmin\AppData\Local\TF Traduz\logs\tradutor.log
+2026-12-30 12:09:20,550 INFO tf_traduz.mt: tradutor amarrado ao programa: True
+2026-12-30 12:09:23,035 INFO tf_traduz.mt: tradutor no ar em 2.5 s (CPU)
+2026-12-30 12:09:24,655 INFO tf_traduz.ui: fechado durante o preparo
+2026-12-30 12:09:24,657 WARNING tf_traduz.session: tradutor win-cpu (cpu) não serviu: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-12-30 12:09:24,657 ERROR tf_traduz.session: nenhum motor de tradução subiu: [('win-vulkan', 'nenhuma placa de vídeo que este motor consiga usar'), ('win-cpu', '[WinError 10054] An existing connection was forcibly closed by the remote host')]
+2026-12-30 12:09:24,657 ERROR tf_traduz.ui: tarefa falhou
+Traceback (most recent call last):
+  File "tf_traduz\ui\main_window.py", line 34, in go
+    try:
+        ^
+  File "tf_traduz\session.py", line 73, in prepare
+    if self.translator is None:
+                          ^^^^^^
+  File "tf_traduz\session.py", line 163, in _start_translator
+    if falhas:
+RuntimeError: Não consegui ligar o tradutor: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-12-30 12:09:44,571 INFO tf_traduz: TF Traduz 0.3.0 iniciando
+2026-12-30 12:09:44,572 INFO tf_traduz.prioridade: prioridade do som: acima do normal · sem economia de energia: sim
+2026-12-30 12:09:44,572 INFO tf_traduz: memória: 13.2 GB livres de 16.0 GB
+2026-12-30 12:09:50,361 WARNING tf_traduz.vigia: o programa ficou parado por 5580 ms · memória livre: 13.1 GB · MainThread: main_window.py:189 _rebuild < main_window.py:145 __init__ < app.py:123 run_gui
+2026-12-30 12:09:51,309 INFO tf_traduz.mt: placas que o motor win-vulkan enxerga: nenhuma
+2026-12-30 12:09:51,311 INFO tf_traduz.mt: subindo tradutor: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\llama-server.exe -m C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\tradutor\translategemma-4b-it-Q4_K_M.gguf --host 127.0.0.1 --port 53180 -c 2048 -np 2 --no-webui --offline --swa-full --cache-ram 0 -dev none --load-mode none -ub 128 -t 4 --log-file C:\Users\runneradmin\AppData\Local\TF Traduz\logs\tradutor.log
+2026-12-30 12:09:51,313 INFO tf_traduz.mt: tradutor amarrado ao programa: True
+2026-12-30 12:09:52,998 INFO tf_traduz: foto da tela em D:\a\Tf_Traduz\Tf_Traduz\prova\tela-depois-de-atualizar.png: True
+2026-12-30 12:09:53,818 INFO tf_traduz.mt: tradutor no ar em 2.5 s (CPU)
+2026-12-30 12:09:57,070 INFO tf_traduz.session: tradutor: win-cpu, CPU , 1072 ms por frase curta
+2026-12-30 12:09:57,070 INFO tf_traduz.session: tentativas anteriores: [('win-vulkan', 'nenhuma placa de vídeo que este motor consiga usar')]
+2026-12-30 12:09:57,072 INFO tf_traduz.ouvido: ligando o ouvido: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\nativo\tf-ouvido.exe --modelo C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\ouvido\ggml-large-v3-turbo-q5_0.bin --fios 2 (em C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan)
+2026-12-30 12:09:57,077 INFO tf_traduz.mt: tradutor amarrado ao programa: True
+2026-12-30 12:09:57,152 WARNING tf_traduz.session: reconhecimento em win-vulkan não serviu: nenhuma placa de vídeo que este motor consiga usar
+2026-12-30 12:09:57,154 INFO tf_traduz.session: reconhecimento no processador; tentativas anteriores: [('win-vulkan', 'nenhuma placa de vídeo que este motor consiga usar')]
+2026-12-30 12:09:59,124 INFO tf_traduz.prioridade: reconhecimento: 2 núcleos com prioridade comum
+2026-12-30 12:10:04,115 INFO tf_traduz.prioridade: vozes: 6 núcleos com prioridade comum
+2026-12-30 12:10:31,109 WARNING tf_traduz.models: falha ao instalar vad de https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad_v5.onnx: <urlopen error [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions>
+2026-12-30 12:10:31,109 ERROR tf_traduz.selftest: falhou
+Traceback (most recent call last):
+  File "tf_traduz\selftest.py", line 673, in run
+    _ensure(md, langs, a.tradutor)
+  File "tf_traduz\selftest.py", line 175, in _ensure
+    models.install_all(falta, md, cb)
+  File "tf_traduz\models.py", line 344, in install_all
+    install(a, models_dir, cb, cancel)
+  File "tf_traduz\models.py", line 320, in install
+    raise RuntimeError(f"Não consegui baixar: {a.nome}. {erro}")
+RuntimeError: Não consegui baixar: Detector de fala. <urlopen error [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions>
+2026-12-30 12:10:40,102 INFO tf_traduz: TF Traduz 0.3.0 iniciando
+2026-12-30 12:10:40,104 INFO tf_traduz.prioridade: prioridade do som: acima do normal · sem economia de energia: sim
+2026-12-30 12:10:40,104 INFO tf_traduz: memória: 13.2 GB livres de 16.0 GB
+2026-12-30 12:10:40,444 WARNING tf_traduz.vigia: o programa ficou parado por 187 ms · memória livre: 13.2 GB · MainThread: cards.py:672 __init__ < main_window.py:143 __init__ < app.py:123 run_gui
+2026-12-30 12:10:41,381 INFO tf_traduz.robo: ROBÔ - ✓ [    1 s] abriu com os canais Português, Inglês
+2026-12-30 12:10:41,382 INFO tf_traduz.robo: ROBÔ - ✓ [    1 s] o instalador trouxe tudo: nada para baixar
+2026-12-30 12:10:41,385 INFO tf_traduz.robo: ROBÔ - ✓ [    1 s] a entrada “CABLE Output (VB-Audio Virtual Cable)” está na lista
+2026-12-30 12:10:41,615 INFO tf_traduz.mt: placas que o motor win-vulkan enxerga: nenhuma
+2026-12-30 12:10:41,616 INFO tf_traduz.mt: subindo tradutor: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\llama-server.exe -m C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\tradutor\translategemma-4b-it-Q4_K_M.gguf --host 127.0.0.1 --port 53219 -c 2048 -np 2 --no-webui --offline --swa-full --cache-ram 0 -dev none --load-mode none -ub 128 -t 4 --log-file C:\Users\runneradmin\AppData\Local\TF Traduz\logs\tradutor.log
+2026-12-30 12:10:41,618 INFO tf_traduz.mt: tradutor amarrado ao programa: True
+2026-12-30 12:10:41,973 INFO tf_traduz.robo: ROBÔ - ✓ [    1 s] escolheu a entrada: já está escutando, sem INICIAR
+2026-12-30 12:10:43,568 INFO tf_traduz.mt: tradutor no ar em 1.9 s (CPU)
+2026-12-30 12:10:46,283 INFO tf_traduz.session: tradutor: win-cpu, CPU , 878 ms por frase curta
+2026-12-30 12:10:46,284 INFO tf_traduz.session: tentativas anteriores: [('win-vulkan', 'nenhuma placa de vídeo que este motor consiga usar')]
+2026-12-30 12:10:46,286 INFO tf_traduz.ouvido: ligando o ouvido: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\nativo\tf-ouvido.exe --modelo C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\ouvido\ggml-large-v3-turbo-q5_0.bin --fios 2 (em C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan)
+2026-12-30 12:10:46,288 INFO tf_traduz.mt: tradutor amarrado ao programa: True
+2026-12-30 12:10:46,340 WARNING tf_traduz.session: reconhecimento em win-vulkan não serviu: nenhuma placa de vídeo que este motor consiga usar
+2026-12-30 12:10:46,341 INFO tf_traduz.session: reconhecimento no processador; tentativas anteriores: [('win-vulkan', 'nenhuma placa de vídeo que este motor consiga usar')]
+2026-12-30 12:10:47,973 INFO tf_traduz.robo: ROBÔ - ✓ [    7 s] sem nada tocando no cabo: “sem sinal” e o aviso “Nada tocando neste cabo. No vMix: Settings → Audio Outputs → escolha este cabo no bus do original.”
+2026-12-30 12:10:48,128 INFO tf_traduz.prioridade: reconhecimento: 2 núcleos com prioridade comum
+2026-12-30 12:10:48,159 INFO tf_traduz.robo: ROBÔ - ✓ [    7 s] o som chegou: “com sinal” no ORIGINAL e “Recebendo o Original” nos idiomas, sem INICIAR
+2026-12-30 12:10:48,625 INFO tf_traduz.robo: ROBÔ - ✓ [    8 s] o aviso de silêncio sumiu
+2026-12-30 12:10:49,347 INFO tf_traduz.prioridade: vozes: 6 núcleos com prioridade comum
+2026-12-30 12:10:49,659 INFO tf_traduz.robo: ROBÔ - ✓ [    9 s] ⟳ Dispositivos procurou de novo (1 entradas, 2 saídas) e voltou a escutar
+2026-12-30 12:10:49,721 INFO tf_traduz.robo: ROBÔ - ✓ [    9 s] sair pelo mesmo cabo da entrada: não deixa e explica
+2026-12-30 12:10:49,858 INFO tf_traduz.robo: ROBÔ - ✓ [    9 s] INICIAR: entrou no ar em 0 s, contando o preparo (tradução: CPU )
+2026-12-30 12:10:50,348 INFO tf_traduz.robo: ROBÔ - ✓ [   10 s] o botão virou PARAR
+2026-12-30 12:10:52,130 INFO tf_traduz: TF Traduz 0.3.0 iniciando
+2026-12-30 12:10:52,132 INFO tf_traduz.prioridade: prioridade do som: acima do normal · sem economia de energia: sim
+2026-12-30 12:10:52,132 INFO tf_traduz: memória: 9.2 GB livres de 16.0 GB
+2026-12-30 12:10:52,199 INFO tf_traduz: já existe um TF Traduz aberto
+2026-12-30 12:10:54,810 INFO tf_traduz.robo: ROBÔ - ✓ [   14 s] terminou o arquivo e voltou para INICIAR
+2026-12-30 12:10:58,318 INFO tf_traduz.audio: conversa.mp4 não é um áudio simples (Error opening 'D:\\a\\Tf_Traduz\\Tf_Traduz\\prova\\robo\\conversa.mp4': Format not recognised.); tentando como vídeo
+2026-12-30 12:10:58,379 INFO tf_traduz.robo: ROBÔ - ✓ [   18 s] iniciou de novo em 0.1 s, com um vídeo MP4 de 19 s
+2026-12-30 12:11:00,190 INFO tf_traduz.robo: ROBÔ - ✓ [   19 s] BAFINHO, MUDO e FORÇAR ORIGINAL valeram no ar
+2026-12-30 12:11:00,691 INFO tf_traduz.robo: ROBÔ - ✓ [   20 s] MUDO e FORÇAR ORIGINAL desligaram
+2026-12-30 12:11:00,821 INFO tf_traduz.robo: ROBÔ - ✓ [   20 s] o lápis trocou a voz no ar e manteve o resto
+2026-12-30 12:11:00,954 INFO tf_traduz.robo: ROBÔ - ✓ [   20 s] Ajustes abriu e salvou no ar
+2026-12-30 12:11:06,160 INFO tf_traduz.engine: trecho 1: 1.4 s, pausa 99.00, en {'pt': 0.03, 'en': 0.97}, pessoa 1 M (-3.8), ouvir 1940 ms, 22 letras
+2026-12-30 12:11:06,160 INFO tf_traduz.engine: trecho 1 dito em en: “Good morning everyone.”
+2026-12-30 12:11:07,778 INFO tf_traduz.engine: trecho 1 para pt (1617 ms): “Good morning everyone.” → “Bom dia a todos.”
+2026-12-30 12:11:08,537 INFO tf_traduz.engine: trecho 1 em pt: traduzir 1617 ms, falar 758 ms (1.0 s, velocidade 1.00), pronta 8.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:11:09,440 INFO tf_traduz.engine: trecho 2: 3.4 s, pausa 0.41, en {'pt': 0.03, 'en': 0.97}, pessoa 1 M (-2.8), ouvir 3213 ms, 58 letras
+2026-12-30 12:11:09,440 INFO tf_traduz.engine: trecho 2 dito em en: “Today we will talk about the results of the third quarter.”
+2026-12-30 12:11:11,860 INFO tf_traduz.engine: trecho 4: o idioma falado passou de en para pt
+2026-12-30 12:11:12,369 INFO tf_traduz.engine: trecho 2 para pt (2929 ms): “Today we will talk about the results of the third quarter.” → “Hoje, vamos discutir os resultados do terceiro trimestre.”
+2026-12-30 12:11:13,981 INFO tf_traduz.engine: trecho 2 em pt: traduzir 2929 ms, falar 1611 ms (3.6 s, velocidade 1.01), pronta 10.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:11:14,038 INFO tf_traduz.engine: trecho 5: o idioma falado passou de pt para en
+2026-12-30 12:11:14,592 INFO tf_traduz.engine: trecho 3: 1.4 s, pausa 2.56, pt {'pt': 0.97, 'en': 0.03}, pessoa 2 F (+3.7), ouvir 2697 ms, 15 letras
+2026-12-30 12:11:14,592 INFO tf_traduz.engine: trecho 3 dito em pt: “Muito obrigada.”
+2026-12-30 12:11:19,165 INFO tf_traduz.engine: trecho 3 para en (4572 ms): “Muito obrigada.” → “Thank you very much.”
+2026-12-30 12:11:19,911 INFO tf_traduz.engine: trecho 3 em en: traduzir 4572 ms, falar 745 ms (1.3 s, velocidade 1.00), pronta 12.3 s depois da frase, 0.0 s na frente
+2026-12-30 12:11:20,364 INFO tf_traduz.engine: trecho 4: 2.9 s, pausa 0.44, pt {'pt': 0.97, 'en': 0.03}, pessoa 2 F (+4.4), ouvir 3224 ms, 47 letras
+2026-12-30 12:11:20,364 INFO tf_traduz.engine: trecho 4 dito em pt: “Eu vou apresentar os planos para o próximo ano.”
+2026-12-30 12:11:23,116 INFO tf_traduz.engine: trecho 5: 2.1 s, pausa 2.68, en {'pt': 0.03, 'en': 0.97}, pessoa 1 M (-5.2), ouvir 2700 ms, 39 letras
+2026-12-30 12:11:23,116 INFO tf_traduz.engine: trecho 5 dito em en: “Thank you very much for the invitation.”
+2026-12-30 12:11:23,196 INFO tf_traduz.engine: trecho 4 para en (2831 ms): “Eu vou apresentar os planos para o próximo ano.” → “I will be presenting the plans for next year.”
+2026-12-30 12:11:24,038 INFO tf_traduz.engine: trecho 4 em en: traduzir 2831 ms, falar 842 ms (2.3 s, velocidade 1.00), pronta 13.6 s depois da frase, 0.0 s na frente
+2026-12-30 12:11:24,582 INFO tf_traduz.engine: trecho 5 para pt (1466 ms): “Thank you very much for the invitation.” → “Muito obrigado pelo convite.”
+2026-12-30 12:11:25,246 INFO tf_traduz.engine: trecho 5 em pt: traduzir 1466 ms, falar 663 ms (1.8 s, velocidade 1.00), pronta 10.4 s depois da frase, 0.0 s na frente
+2026-12-30 12:11:28,820 INFO tf_traduz.robo: ROBÔ - ✓ [   48 s] cada canal tocou o original e a tradução na sua vez (Português: 2 originais e 3 traduções; Inglês: 2 e 2; frases puladas: 0)
+2026-12-30 12:11:28,821 INFO tf_traduz.robo: ROBÔ - ✓ [   48 s] luzes de idioma falado: Inglês → Português · último texto: “Thank you very much for the invitation.”
+2026-12-30 12:11:29,231 INFO tf_traduz.robo: ROBÔ - ✓ [   48 s] a saída do ORIGINAL levou a conversa pelo cabo (semelhança 0.998 de 1; 46 de 46 trechos de 0,2 s intactos; faltas de som: 0, saltos: 0; o programa parou 1 vezes por mais de 0,1 s, a pior de 187 ms)
+2026-12-30 12:11:29,235 INFO tf_traduz.robo: ROBÔ - ✓ [   48 s] tempos nesta máquina: ouvir 2.6 s · traduzir 2.4 s · falar 0.8 s
+2026-12-30 12:11:29,423 INFO tf_traduz.robo: ROBÔ - ✓ [   49 s] botão + adicionou Chinês com o programa no ar
+2026-12-30 12:11:35,457 INFO tf_traduz.prioridade: voz do mandarim: 7 núcleos com prioridade comum
+2026-12-30 12:11:37,201 INFO tf_traduz.engine: trecho 1: 1.4 s, pausa 99.00, en {'pt': 0.01, 'en': 0.97, 'zh': 0.01}, pessoa 1 M (-3.8), ouvir 1989 ms, 22 letras
+2026-12-30 12:11:37,201 INFO tf_traduz.engine: trecho 1 dito em en: “Good morning everyone.”
+2026-12-30 12:11:40,555 INFO tf_traduz.engine: trecho 2: 3.4 s, pausa 0.41, en {'pt': 0.01, 'en': 0.97, 'zh': 0.01}, pessoa 1 M (-2.8), ouvir 3285 ms, 58 letras
+2026-12-30 12:11:40,555 INFO tf_traduz.engine: trecho 2 dito em en: “Today we will talk about the results of the third quarter.”
+2026-12-30 12:11:41,202 INFO tf_traduz.engine: trecho 1 para zh (4000 ms): “Good morning everyone.” → “大家早上好。”
+2026-12-30 12:11:42,939 INFO tf_traduz.engine: trecho 1 em zh: traduzir 4000 ms, falar 1736 ms (1.2 s, velocidade 1.00), pronta 11.5 s depois da frase, 0.0 s na frente
+2026-12-30 12:11:43,379 INFO tf_traduz.engine: trecho 4: o idioma falado passou de en para pt
+2026-12-30 12:11:44,132 INFO tf_traduz.robo: ROBÔ - ✓ [   63 s] o chinês já falou a tradução: “大家早上好。”
+2026-12-30 12:11:45,115 INFO tf_traduz.robo: ROBÔ - ✓ [   64 s] PARAR no meio parou em 0.3 s
+2026-12-30 12:11:45,881 INFO tf_traduz.engine: trecho 3: 1.4 s, pausa 2.56, pt {'pt': 0.97, 'en': 0.01, 'zh': 0.01}, pessoa 2 F (+3.7), ouvir 2466 ms, 15 letras
+2026-12-30 12:11:45,882 INFO tf_traduz.engine: trecho 3 dito em pt: “Muito obrigada.”
+2026-12-30 12:11:45,990 INFO tf_traduz.robo: ROBÔ - ✓ [   65 s] OUVIR no PC: chegou som ao fone
+2026-12-30 12:11:46,877 INFO tf_traduz.engine: trecho 1 para pt (9675 ms): “Good morning everyone.” → “Bom dia a todos.”
+2026-12-30 12:11:48,326 INFO tf_traduz.robo: ROBÔ - ✓ [   68 s] OUVIR no PC: o fone recebeu só o canal escolhido (Chinês: “大家早上好”)
+2026-12-30 12:11:48,330 INFO tf_traduz.robo: ROBÔ - ✓ [   68 s] clicar de novo em OUVIR solta o fone
+2026-12-30 12:11:50,564 INFO tf_traduz.engine: trecho 2 para zh (9361 ms): “Today we will talk about the results of the third quarter.” → “今天，我们将讨论第三季度的一些结果。”
+2026-12-30 12:11:50,572 INFO tf_traduz.robo: ROBÔ - ✓ [   70 s] ▶ Ouvir uma voz no lápis: “Tocando só no PC, no fone escolhido no alto da tela.”
+2026-12-30 12:11:55,539 INFO tf_traduz.robo: ROBÔ - ✓ [   75 s] a amostra chegou ao fone (3.7 s de voz)
+2026-12-30 12:11:55,638 INFO tf_traduz.robo: ROBÔ - ✓ [   75 s] ✕ removeu o idioma
+2026-12-30 12:11:57,311 INFO tf_traduz.prioridade: prioridade do som: acima do normal · sem economia de energia: sim
+2026-12-30 12:12:02,097 INFO tf_traduz.engine: trecho 1: 2.9 s, pausa 99.00, en {'en': 1.0}, pessoa 1 M (-4.0), ouvir 6 ms, 20 letras
+2026-12-30 12:12:02,097 INFO tf_traduz.engine: trecho 1 dito em en: “frase em en de 2.9s.”
+2026-12-30 12:12:02,098 INFO tf_traduz.engine: trecho 1 para pt (0 ms): “frase em en de 2.9s.” → “[pt] frase em en de 2.9s.”
+2026-12-30 12:12:02,100 INFO tf_traduz.engine: trecho 1 em pt: traduzir 0 ms, falar 2 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:12:06,285 INFO tf_traduz.engine: trecho 2: 2.9 s, pausa 1.66, pt {'pt': 1.0}, pessoa 2 F (+4.0), ouvir 7 ms, 20 letras
+2026-12-30 12:12:06,285 INFO tf_traduz.engine: trecho 2 dito em pt: “frase em pt de 2.9s.”
+2026-12-30 12:12:06,286 INFO tf_traduz.engine: trecho 2 para en (0 ms): “frase em pt de 2.9s.” → “[en] frase em pt de 2.9s.”
+2026-12-30 12:12:06,287 INFO tf_traduz.engine: trecho 2 em en: traduzir 0 ms, falar 1 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:12:08,380 INFO tf_traduz.engine: trecho 3: o idioma falado passou de pt para en
+2026-12-30 12:12:09,947 INFO tf_traduz.engine: trecho 3: 2.4 s, pausa 1.66, en {'en': 1.0}, pessoa 1 M (-4.0), ouvir 3 ms, 20 letras
+2026-12-30 12:12:09,947 INFO tf_traduz.engine: trecho 3 dito em en: “frase em en de 2.4s.”
+2026-12-30 12:12:09,948 INFO tf_traduz.engine: trecho 3 para pt (0 ms): “frase em en de 2.4s.” → “[pt] frase em en de 2.4s.”
+2026-12-30 12:12:09,949 INFO tf_traduz.engine: trecho 3 em pt: traduzir 0 ms, falar 1 ms (1.5 s, velocidade 1.00), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:12:11,990 INFO tf_traduz.engine: trecho 4: o idioma falado passou de en para pt
+2026-12-30 12:12:12,722 INFO tf_traduz.engine: trecho 4: o idioma falado passou de pt para es
+2026-12-30 12:12:14,086 INFO tf_traduz.engine: trecho 4: 2.9 s, pausa 1.66, es {'es': 1.0}, pessoa 2 F (+4.0), ouvir 7 ms, 20 letras
+2026-12-30 12:12:14,087 INFO tf_traduz.engine: trecho 4 dito em es: “frase em es de 2.9s.”
+2026-12-30 12:12:14,087 INFO tf_traduz.engine: trecho 4 para pt (0 ms): “frase em es de 2.9s.” → “[pt] frase em es de 2.9s.”
+2026-12-30 12:12:14,087 INFO tf_traduz.engine: trecho 4 para en (0 ms): “frase em es de 2.9s.” → “[en] frase em es de 2.9s.”
+2026-12-30 12:12:14,089 INFO tf_traduz.engine: trecho 4 em en: traduzir 0 ms, falar 1 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:12:14,090 INFO tf_traduz.engine: trecho 4 em pt: traduzir 0 ms, falar 2 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:12:24,707 INFO tf_traduz.engine: trecho 1: 2.9 s, pausa 99.00, en {'en': 1.0}, pessoa 1 M (-4.0), ouvir 7 ms, 20 letras
+2026-12-30 12:12:24,707 INFO tf_traduz.engine: trecho 1 dito em en: “frase em en de 2.9s.”
+2026-12-30 12:12:24,708 INFO tf_traduz.engine: trecho 1 para pt (0 ms): “frase em en de 2.9s.” → “[pt] frase em en de 2.9s.”
+2026-12-30 12:12:24,710 INFO tf_traduz.engine: trecho 1 em pt: traduzir 0 ms, falar 2 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:12:28,885 INFO tf_traduz.engine: trecho 2: 2.9 s, pausa 1.66, pt {'pt': 1.0}, pessoa 2 F (+4.0), ouvir 7 ms, 20 letras
+2026-12-30 12:12:28,885 INFO tf_traduz.engine: trecho 2 dito em pt: “frase em pt de 2.9s.”
+2026-12-30 12:12:28,886 INFO tf_traduz.engine: trecho 2 para en (0 ms): “frase em pt de 2.9s.” → “[en] frase em pt de 2.9s.”
+2026-12-30 12:12:28,888 INFO tf_traduz.engine: trecho 2 em en: traduzir 0 ms, falar 2 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:12:30,989 INFO tf_traduz.engine: trecho 3: o idioma falado passou de pt para en
+2026-12-30 12:12:32,524 INFO tf_traduz.engine: trecho 3: 2.3 s, pausa 1.66, en {'en': 1.0}, pessoa 1 M (-4.0), ouvir 5 ms, 20 letras
+2026-12-30 12:12:32,524 INFO tf_traduz.engine: trecho 3 dito em en: “frase em en de 2.3s.”
+2026-12-30 12:12:32,524 INFO tf_traduz.engine: trecho 3 para pt (0 ms): “frase em en de 2.3s.” → “[pt] frase em en de 2.3s.”
+2026-12-30 12:12:32,525 INFO tf_traduz.engine: trecho 3 em pt: traduzir 0 ms, falar 1 ms (1.5 s, velocidade 1.00), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:12:34,589 INFO tf_traduz.engine: trecho 4: o idioma falado passou de en para pt
+2026-12-30 12:12:35,332 INFO tf_traduz.engine: trecho 4: o idioma falado passou de pt para es
+2026-12-30 12:12:36,685 INFO tf_traduz.engine: trecho 4: 2.9 s, pausa 1.69, es {'es': 1.0}, pessoa 2 F (+4.0), ouvir 7 ms, 20 letras
+2026-12-30 12:12:36,685 INFO tf_traduz.engine: trecho 4 dito em es: “frase em es de 2.9s.”
+2026-12-30 12:12:36,686 INFO tf_traduz.engine: trecho 4 para en (0 ms): “frase em es de 2.9s.” → “[en] frase em es de 2.9s.”
+2026-12-30 12:12:36,687 INFO tf_traduz.engine: trecho 4 para pt (0 ms): “frase em es de 2.9s.” → “[pt] frase em es de 2.9s.”
+2026-12-30 12:12:36,688 INFO tf_traduz.engine: trecho 4 em en: traduzir 0 ms, falar 2 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:12:36,689 INFO tf_traduz.engine: trecho 4 em pt: traduzir 0 ms, falar 3 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:12:49,095 INFO tf_traduz.engine: trecho 1: cortado sem pausa, ouvido de novo em 12 ms; “3.7s.” era palavra partida, e o próximo começa por “4.6s.”
+2026-12-30 12:12:49,095 INFO tf_traduz.engine: trecho 1: 3.7 s, pausa 99.00, es {'pt': 0.23, 'en': 0.06, 'es': 0.37, 'zh': 0.16, 'fr': 0.02, 'it': 0.02, 'de': 0.02, 'ja': 0.02, 'ko': 0.02, 'ru': 0.02, 'ar': 0.02, 'hi': 0.02, 'nl': 0.02}, pessoa 1 F (+4.0), ouvir 11 ms, 14 letras
+2026-12-30 12:12:49,095 INFO tf_traduz.engine: trecho 1 dito em es: “frase em es de”
+2026-12-30 12:12:49,096 INFO tf_traduz.engine: trecho 1 para pt (0 ms): “frase em es de” → “” · guardado: “[pt] frase em es de”
+2026-12-30 12:12:52,151 INFO tf_traduz.engine: trecho 2: frase ouvida inteira desde o trecho 1 (8.0 s, 26 ms): “frase em es de 8.0s.”
+2026-12-30 12:12:52,151 INFO tf_traduz.engine: trecho 2: 4.4 s, pausa 0.00, es {'pt': 0.19, 'en': 0.13, 'es': 0.42, 'zh': 0.15, 'fr': 0.01, 'it': 0.01, 'de': 0.01, 'ja': 0.01, 'ko': 0.01, 'ru': 0.01, 'ar': 0.01, 'hi': 0.01, 'nl': 0.01}, pessoa 1 F (+4.0), ouvir 61 ms, 5 letras
+2026-12-30 12:12:52,151 INFO tf_traduz.engine: trecho 2 dito em es: “5.9s.”
+2026-12-30 12:12:52,151 INFO tf_traduz.engine: trecho 2 para pt (0 ms): “5.9s.” → “[pt] frase em es de 8.0s.” · a frase até aqui: “frase em es de 8.0s.”
+2026-12-30 12:12:52,153 INFO tf_traduz.engine: trecho 2 em pt: traduzir 0 ms, falar 1 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:12:59,808 INFO tf_traduz.engine: trecho 1: cortado sem pausa, ouvido de novo em 12 ms; “3.7s.” era palavra partida, e o próximo começa por “4.6s.”
+2026-12-30 12:12:59,808 INFO tf_traduz.engine: trecho 1: 3.7 s, pausa 99.00, es {'pt': 0.23, 'en': 0.06, 'es': 0.37, 'zh': 0.16, 'fr': 0.02, 'it': 0.02, 'de': 0.02, 'ja': 0.02, 'ko': 0.02, 'ru': 0.02, 'ar': 0.02, 'hi': 0.02, 'nl': 0.02}, pessoa 1 F (+4.0), ouvir 10 ms, 14 letras
+2026-12-30 12:12:59,808 INFO tf_traduz.engine: trecho 1 dito em es: “frase em es de”
+2026-12-30 12:13:02,869 INFO tf_traduz.engine: trecho 2: frase ouvida inteira desde o trecho 1 (8.0 s, 28 ms): “frase em es de 8.0s.”
+2026-12-30 12:13:02,869 INFO tf_traduz.engine: trecho 2: 4.4 s, pausa 0.00, es {'pt': 0.19, 'en': 0.13, 'es': 0.42, 'zh': 0.15, 'fr': 0.01, 'it': 0.01, 'de': 0.01, 'ja': 0.01, 'ko': 0.01, 'ru': 0.01, 'ar': 0.01, 'hi': 0.01, 'nl': 0.01}, pessoa 1 F (+4.0), ouvir 61 ms, 5 letras
+2026-12-30 12:13:02,869 INFO tf_traduz.engine: trecho 2 dito em es: “5.9s.”

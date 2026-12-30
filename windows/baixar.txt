@@ -1,0 +1,10 @@
+Tudo o que vai no instalador está em C:\Users\runneradmin\tf-modelos (0 s)
+384M	C:\Users\runneradmin/tf-modelos/kokoro-multi-lang-v1_0
+1.6G	C:\Users\runneradmin/tf-modelos/llama
+548M	C:\Users\runneradmin/tf-modelos/ouvido
+31M	C:\Users\runneradmin/tf-modelos/sherpa-onnx-ced-tiny-audio-tagging-2024-04-19
+139M	C:\Users\runneradmin/tf-modelos/sherpa-onnx-supertonic-3-tts-int8-2026-05-11
+990M	C:\Users\runneradmin/tf-modelos/sherpa-onnx-whisper-turbo
+2.3M	C:\Users\runneradmin/tf-modelos/silero_vad_v5.onnx
+2.4G	C:\Users\runneradmin/tf-modelos/tradutor
+27M	C:\Users\runneradmin/tf-modelos/voz

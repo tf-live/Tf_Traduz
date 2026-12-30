@@ -1,0 +1,2324 @@
+﻿2026-12-30 12:07:05.164   Log opened. (Time zone: UTC+00:00)
+2026-12-30 12:07:05.166   Setup version: Inno Setup version 6.7.1
+2026-12-30 12:07:05.166   Original Setup EXE: D:\a\Tf_Traduz\Tf_Traduz\completo\TF-Traduz-Instalador.exe
+2026-12-30 12:07:05.166   Setup command line: /SL5="$50186,869888,0,D:\a\Tf_Traduz\Tf_Traduz\completo\TF-Traduz-Instalador.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG="D:\a\Tf_Traduz\Tf_Traduz\prova\instala.log"
+2026-12-30 12:07:05.166   Windows version: 10.0.26100
+2026-12-30 12:07:05.166   Windows architecture: x64 (64-bit)
+2026-12-30 12:07:05.166   Machine types supported by system: x86 x64
+2026-12-30 12:07:05.166   User privileges: Administrative
+2026-12-30 12:07:05.170   Administrative install mode: No
+2026-12-30 12:07:05.170   Install mode root key: HKEY_CURRENT_USER
+2026-12-30 12:07:05.170   64-bit install mode: Yes
+2026-12-30 12:07:05.170   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-12-30 12:07:05.171   Created protected temporary directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-8YM4GKUEV1.tmp
+2026-12-30 12:07:05.644   Found 226 files to register with RestartManager.
+2026-12-30 12:07:05.644   Calling RestartManager's RmGetList.
+2026-12-30 12:07:05.654   RmGetList finished successfully.
+2026-12-30 12:07:05.654   RestartManager found no applications using one of our files.
+2026-12-30 12:07:05.656   Starting the installation process.
+2026-12-30 12:07:05.658   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz
+2026-12-30 12:07:05.658   Directory for uninstall files: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz
+2026-12-30 12:07:05.658   Creating new uninstall log: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\unins000.dat
+2026-12-30 12:07:05.745   -- File entry --
+2026-12-30 12:07:05.745   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\unins000.exe
+2026-12-30 12:07:05.745   Non-default bitness: 32-bit
+2026-12-30 12:07:05.845   Time stamp of our file: 2026-12-30 12:07:05.110
+2026-12-30 12:07:05.845   Installing the file.
+2026-12-30 12:07:05.857   Successfully installed the file.
+2026-12-30 12:07:05.857   -- File entry --
+2026-12-30 12:07:05.857   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\TF Traduz.exe
+2026-12-30 12:07:05.857   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:05.857   Installing the file.
+2026-12-30 12:07:05.927   Successfully installed the file.
+2026-12-30 12:07:05.927   -- File entry --
+2026-12-30 12:07:05.927   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\tf-traduz-diag.exe
+2026-12-30 12:07:05.927   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:05.927   Installing the file.
+2026-12-30 12:07:05.986   Successfully installed the file.
+2026-12-30 12:07:05.986   -- File entry --
+2026-12-30 12:07:05.986   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-console-l1-1-0.dll
+2026-12-30 12:07:05.986   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:05.986   Installing the file.
+2026-12-30 12:07:05.986   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal
+2026-12-30 12:07:05.986   Successfully installed the file.
+2026-12-30 12:07:05.988   -- File entry --
+2026-12-30 12:07:05.988   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-datetime-l1-1-0.dll
+2026-12-30 12:07:05.988   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:05.988   Installing the file.
+2026-12-30 12:07:05.988   Successfully installed the file.
+2026-12-30 12:07:05.988   -- File entry --
+2026-12-30 12:07:05.988   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-debug-l1-1-0.dll
+2026-12-30 12:07:05.988   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:05.988   Installing the file.
+2026-12-30 12:07:05.990   Successfully installed the file.
+2026-12-30 12:07:05.990   -- File entry --
+2026-12-30 12:07:05.990   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-errorhandling-l1-1-0.dll
+2026-12-30 12:07:05.990   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:05.990   Installing the file.
+2026-12-30 12:07:05.992   Successfully installed the file.
+2026-12-30 12:07:05.992   -- File entry --
+2026-12-30 12:07:05.992   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-fibers-l1-1-0.dll
+2026-12-30 12:07:05.992   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:05.992   Installing the file.
+2026-12-30 12:07:05.992   Successfully installed the file.
+2026-12-30 12:07:05.993   -- File entry --
+2026-12-30 12:07:05.993   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-fibers-l1-1-1.dll
+2026-12-30 12:07:05.993   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:05.993   Installing the file.
+2026-12-30 12:07:05.994   Successfully installed the file.
+2026-12-30 12:07:05.994   -- File entry --
+2026-12-30 12:07:05.994   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-file-l1-1-0.dll
+2026-12-30 12:07:05.994   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:05.994   Installing the file.
+2026-12-30 12:07:05.995   Successfully installed the file.
+2026-12-30 12:07:05.995   -- File entry --
+2026-12-30 12:07:05.995   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-file-l1-2-0.dll
+2026-12-30 12:07:05.996   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:05.996   Installing the file.
+2026-12-30 12:07:05.996   Successfully installed the file.
+2026-12-30 12:07:05.996   -- File entry --
+2026-12-30 12:07:05.996   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-file-l2-1-0.dll
+2026-12-30 12:07:05.996   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:05.996   Installing the file.
+2026-12-30 12:07:05.997   Successfully installed the file.
+2026-12-30 12:07:05.997   -- File entry --
+2026-12-30 12:07:05.997   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-handle-l1-1-0.dll
+2026-12-30 12:07:05.998   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:05.998   Installing the file.
+2026-12-30 12:07:05.998   Successfully installed the file.
+2026-12-30 12:07:05.998   -- File entry --
+2026-12-30 12:07:05.998   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-heap-l1-1-0.dll
+2026-12-30 12:07:05.998   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:05.998   Installing the file.
+2026-12-30 12:07:05.999   Successfully installed the file.
+2026-12-30 12:07:05.999   -- File entry --
+2026-12-30 12:07:06.000   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-interlocked-l1-1-0.dll
+2026-12-30 12:07:06.000   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.000   Installing the file.
+2026-12-30 12:07:06.000   Successfully installed the file.
+2026-12-30 12:07:06.000   -- File entry --
+2026-12-30 12:07:06.000   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-kernel32-legacy-l1-1-1.dll
+2026-12-30 12:07:06.000   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.000   Installing the file.
+2026-12-30 12:07:06.001   Successfully installed the file.
+2026-12-30 12:07:06.001   -- File entry --
+2026-12-30 12:07:06.001   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-libraryloader-l1-1-0.dll
+2026-12-30 12:07:06.002   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.002   Installing the file.
+2026-12-30 12:07:06.002   Successfully installed the file.
+2026-12-30 12:07:06.002   -- File entry --
+2026-12-30 12:07:06.002   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-localization-l1-2-0.dll
+2026-12-30 12:07:06.002   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.002   Installing the file.
+2026-12-30 12:07:06.004   Successfully installed the file.
+2026-12-30 12:07:06.004   -- File entry --
+2026-12-30 12:07:06.004   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-memory-l1-1-0.dll
+2026-12-30 12:07:06.004   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.004   Installing the file.
+2026-12-30 12:07:06.006   Successfully installed the file.
+2026-12-30 12:07:06.006   -- File entry --
+2026-12-30 12:07:06.006   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-namedpipe-l1-1-0.dll
+2026-12-30 12:07:06.006   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.006   Installing the file.
+2026-12-30 12:07:06.006   Successfully installed the file.
+2026-12-30 12:07:06.006   -- File entry --
+2026-12-30 12:07:06.006   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-processenvironment-l1-1-0.dll
+2026-12-30 12:07:06.008   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.008   Installing the file.
+2026-12-30 12:07:06.008   Successfully installed the file.
+2026-12-30 12:07:06.008   -- File entry --
+2026-12-30 12:07:06.008   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-processthreads-l1-1-0.dll
+2026-12-30 12:07:06.008   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.008   Installing the file.
+2026-12-30 12:07:06.009   Successfully installed the file.
+2026-12-30 12:07:06.009   -- File entry --
+2026-12-30 12:07:06.009   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-processthreads-l1-1-1.dll
+2026-12-30 12:07:06.009   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.009   Installing the file.
+2026-12-30 12:07:06.009   Successfully installed the file.
+2026-12-30 12:07:06.009   -- File entry --
+2026-12-30 12:07:06.009   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-profile-l1-1-0.dll
+2026-12-30 12:07:06.009   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.009   Installing the file.
+2026-12-30 12:07:06.011   Successfully installed the file.
+2026-12-30 12:07:06.011   -- File entry --
+2026-12-30 12:07:06.011   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-rtlsupport-l1-1-0.dll
+2026-12-30 12:07:06.011   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.011   Installing the file.
+2026-12-30 12:07:06.011   Successfully installed the file.
+2026-12-30 12:07:06.011   -- File entry --
+2026-12-30 12:07:06.011   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-string-l1-1-0.dll
+2026-12-30 12:07:06.011   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.011   Installing the file.
+2026-12-30 12:07:06.011   Successfully installed the file.
+2026-12-30 12:07:06.013   -- File entry --
+2026-12-30 12:07:06.013   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-synch-l1-1-0.dll
+2026-12-30 12:07:06.013   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.013   Installing the file.
+2026-12-30 12:07:06.013   Successfully installed the file.
+2026-12-30 12:07:06.013   -- File entry --
+2026-12-30 12:07:06.013   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-synch-l1-2-0.dll
+2026-12-30 12:07:06.013   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.013   Installing the file.
+2026-12-30 12:07:06.015   Successfully installed the file.
+2026-12-30 12:07:06.015   -- File entry --
+2026-12-30 12:07:06.015   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-sysinfo-l1-1-0.dll
+2026-12-30 12:07:06.015   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.015   Installing the file.
+2026-12-30 12:07:06.015   Successfully installed the file.
+2026-12-30 12:07:06.015   -- File entry --
+2026-12-30 12:07:06.015   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-sysinfo-l1-2-0.dll
+2026-12-30 12:07:06.015   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.015   Installing the file.
+2026-12-30 12:07:06.017   Successfully installed the file.
+2026-12-30 12:07:06.017   -- File entry --
+2026-12-30 12:07:06.017   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-timezone-l1-1-0.dll
+2026-12-30 12:07:06.017   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.017   Installing the file.
+2026-12-30 12:07:06.019   Successfully installed the file.
+2026-12-30 12:07:06.019   -- File entry --
+2026-12-30 12:07:06.019   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-core-util-l1-1-0.dll
+2026-12-30 12:07:06.019   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.019   Installing the file.
+2026-12-30 12:07:06.019   Successfully installed the file.
+2026-12-30 12:07:06.019   -- File entry --
+2026-12-30 12:07:06.019   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-crt-conio-l1-1-0.dll
+2026-12-30 12:07:06.019   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.019   Installing the file.
+2026-12-30 12:07:06.021   Successfully installed the file.
+2026-12-30 12:07:06.021   -- File entry --
+2026-12-30 12:07:06.021   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-crt-convert-l1-1-0.dll
+2026-12-30 12:07:06.021   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.021   Installing the file.
+2026-12-30 12:07:06.021   Successfully installed the file.
+2026-12-30 12:07:06.021   -- File entry --
+2026-12-30 12:07:06.021   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-crt-environment-l1-1-0.dll
+2026-12-30 12:07:06.021   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.021   Installing the file.
+2026-12-30 12:07:06.023   Successfully installed the file.
+2026-12-30 12:07:06.023   -- File entry --
+2026-12-30 12:07:06.023   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-crt-filesystem-l1-1-0.dll
+2026-12-30 12:07:06.023   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.023   Installing the file.
+2026-12-30 12:07:06.023   Successfully installed the file.
+2026-12-30 12:07:06.025   -- File entry --
+2026-12-30 12:07:06.025   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-crt-heap-l1-1-0.dll
+2026-12-30 12:07:06.025   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.025   Installing the file.
+2026-12-30 12:07:06.025   Successfully installed the file.
+2026-12-30 12:07:06.025   -- File entry --
+2026-12-30 12:07:06.025   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-crt-locale-l1-1-0.dll
+2026-12-30 12:07:06.025   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.025   Installing the file.
+2026-12-30 12:07:06.029   Successfully installed the file.
+2026-12-30 12:07:06.029   -- File entry --
+2026-12-30 12:07:06.029   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-crt-math-l1-1-0.dll
+2026-12-30 12:07:06.029   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.029   Installing the file.
+2026-12-30 12:07:06.031   Successfully installed the file.
+2026-12-30 12:07:06.031   -- File entry --
+2026-12-30 12:07:06.031   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-crt-private-l1-1-0.dll
+2026-12-30 12:07:06.031   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.031   Installing the file.
+2026-12-30 12:07:06.033   Successfully installed the file.
+2026-12-30 12:07:06.033   -- File entry --
+2026-12-30 12:07:06.033   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-crt-process-l1-1-0.dll
+2026-12-30 12:07:06.033   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.033   Installing the file.
+2026-12-30 12:07:06.034   Successfully installed the file.
+2026-12-30 12:07:06.034   -- File entry --
+2026-12-30 12:07:06.034   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-crt-runtime-l1-1-0.dll
+2026-12-30 12:07:06.034   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.034   Installing the file.
+2026-12-30 12:07:06.035   Successfully installed the file.
+2026-12-30 12:07:06.035   -- File entry --
+2026-12-30 12:07:06.035   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-crt-stdio-l1-1-0.dll
+2026-12-30 12:07:06.035   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.035   Installing the file.
+2026-12-30 12:07:06.040   Successfully installed the file.
+2026-12-30 12:07:06.040   -- File entry --
+2026-12-30 12:07:06.040   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-crt-string-l1-1-0.dll
+2026-12-30 12:07:06.040   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.040   Installing the file.
+2026-12-30 12:07:06.043   Successfully installed the file.
+2026-12-30 12:07:06.043   -- File entry --
+2026-12-30 12:07:06.043   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-crt-time-l1-1-0.dll
+2026-12-30 12:07:06.043   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.043   Installing the file.
+2026-12-30 12:07:06.043   Successfully installed the file.
+2026-12-30 12:07:06.043   -- File entry --
+2026-12-30 12:07:06.043   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\api-ms-win-crt-utility-l1-1-0.dll
+2026-12-30 12:07:06.043   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.043   Installing the file.
+2026-12-30 12:07:06.045   Successfully installed the file.
+2026-12-30 12:07:06.045   -- File entry --
+2026-12-30 12:07:06.045   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\base_library.zip
+2026-12-30 12:07:06.045   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.045   Installing the file.
+2026-12-30 12:07:06.075   Successfully installed the file.
+2026-12-30 12:07:06.075   -- File entry --
+2026-12-30 12:07:06.075   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\libcrypto-3-x64.dll
+2026-12-30 12:07:06.075   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.075   Installing the file.
+2026-12-30 12:07:06.217   Successfully installed the file.
+2026-12-30 12:07:06.217   -- File entry --
+2026-12-30 12:07:06.217   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\libcrypto-3.dll
+2026-12-30 12:07:06.217   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.217   Installing the file.
+2026-12-30 12:07:06.306   Successfully installed the file.
+2026-12-30 12:07:06.306   -- File entry --
+2026-12-30 12:07:06.308   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\libffi-8.dll
+2026-12-30 12:07:06.308   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.308   Installing the file.
+2026-12-30 12:07:06.314   Successfully installed the file.
+2026-12-30 12:07:06.314   -- File entry --
+2026-12-30 12:07:06.314   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\libssl-3-x64.dll
+2026-12-30 12:07:06.314   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.314   Installing the file.
+2026-12-30 12:07:06.344   Successfully installed the file.
+2026-12-30 12:07:06.344   -- File entry --
+2026-12-30 12:07:06.344   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\libssl-3.dll
+2026-12-30 12:07:06.344   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.344   Installing the file.
+2026-12-30 12:07:06.360   Successfully installed the file.
+2026-12-30 12:07:06.360   -- File entry --
+2026-12-30 12:07:06.360   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\pyexpat.pyd
+2026-12-30 12:07:06.360   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.360   Installing the file.
+2026-12-30 12:07:06.370   Successfully installed the file.
+2026-12-30 12:07:06.370   -- File entry --
+2026-12-30 12:07:06.370   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\python3.dll
+2026-12-30 12:07:06.371   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.371   Installing the file.
+2026-12-30 12:07:06.373   Successfully installed the file.
+2026-12-30 12:07:06.373   -- File entry --
+2026-12-30 12:07:06.373   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\python312.dll
+2026-12-30 12:07:06.373   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:06.373   Installing the file.
+2026-12-30 12:07:06.531   Successfully installed the file.
+2026-12-30 12:07:06.531   -- File entry --
+2026-12-30 12:07:06.531   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\select.pyd
+2026-12-30 12:07:06.533   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:06.533   Installing the file.
+2026-12-30 12:07:06.535   Successfully installed the file.
+2026-12-30 12:07:06.535   -- File entry --
+2026-12-30 12:07:06.535   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\ucrtbase.dll
+2026-12-30 12:07:06.535   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:06.535   Installing the file.
+2026-12-30 12:07:06.576   Successfully installed the file.
+2026-12-30 12:07:06.576   -- File entry --
+2026-12-30 12:07:06.576   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\unicodedata.pyd
+2026-12-30 12:07:06.577   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:06.577   Installing the file.
+2026-12-30 12:07:06.609   Successfully installed the file.
+2026-12-30 12:07:06.609   -- File entry --
+2026-12-30 12:07:06.609   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\VCRUNTIME140.dll
+2026-12-30 12:07:06.609   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.609   Installing the file.
+2026-12-30 12:07:06.617   Successfully installed the file.
+2026-12-30 12:07:06.617   -- File entry --
+2026-12-30 12:07:06.617   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\VCRUNTIME140_1.dll
+2026-12-30 12:07:06.618   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.618   Installing the file.
+2026-12-30 12:07:06.623   Successfully installed the file.
+2026-12-30 12:07:06.623   -- File entry --
+2026-12-30 12:07:06.623   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_asyncio.pyd
+2026-12-30 12:07:06.624   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.624   Installing the file.
+2026-12-30 12:07:06.626   Successfully installed the file.
+2026-12-30 12:07:06.626   -- File entry --
+2026-12-30 12:07:06.626   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_bz2.pyd
+2026-12-30 12:07:06.626   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.626   Installing the file.
+2026-12-30 12:07:06.633   Successfully installed the file.
+2026-12-30 12:07:06.633   -- File entry --
+2026-12-30 12:07:06.633   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_cffi_backend.cp312-win_amd64.pyd
+2026-12-30 12:07:06.633   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.633   Installing the file.
+2026-12-30 12:07:06.637   Successfully installed the file.
+2026-12-30 12:07:06.637   -- File entry --
+2026-12-30 12:07:06.637   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_ctypes.pyd
+2026-12-30 12:07:06.637   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.637   Installing the file.
+2026-12-30 12:07:06.644   Successfully installed the file.
+2026-12-30 12:07:06.644   -- File entry --
+2026-12-30 12:07:06.644   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_decimal.pyd
+2026-12-30 12:07:06.644   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.644   Installing the file.
+2026-12-30 12:07:06.652   Successfully installed the file.
+2026-12-30 12:07:06.652   -- File entry --
+2026-12-30 12:07:06.652   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_hashlib.pyd
+2026-12-30 12:07:06.652   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.652   Installing the file.
+2026-12-30 12:07:06.654   Successfully installed the file.
+2026-12-30 12:07:06.654   -- File entry --
+2026-12-30 12:07:06.654   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_lzma.pyd
+2026-12-30 12:07:06.654   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.654   Installing the file.
+2026-12-30 12:07:06.660   Successfully installed the file.
+2026-12-30 12:07:06.660   -- File entry --
+2026-12-30 12:07:06.660   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_multiprocessing.pyd
+2026-12-30 12:07:06.660   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.660   Installing the file.
+2026-12-30 12:07:06.662   Successfully installed the file.
+2026-12-30 12:07:06.662   -- File entry --
+2026-12-30 12:07:06.662   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_overlapped.pyd
+2026-12-30 12:07:06.662   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.662   Installing the file.
+2026-12-30 12:07:06.666   Successfully installed the file.
+2026-12-30 12:07:06.666   -- File entry --
+2026-12-30 12:07:06.666   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_queue.pyd
+2026-12-30 12:07:06.666   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.666   Installing the file.
+2026-12-30 12:07:06.668   Successfully installed the file.
+2026-12-30 12:07:06.668   -- File entry --
+2026-12-30 12:07:06.668   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_socket.pyd
+2026-12-30 12:07:06.668   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.668   Installing the file.
+2026-12-30 12:07:06.670   Successfully installed the file.
+2026-12-30 12:07:06.670   -- File entry --
+2026-12-30 12:07:06.670   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_ssl.pyd
+2026-12-30 12:07:06.670   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.670   Installing the file.
+2026-12-30 12:07:06.674   Successfully installed the file.
+2026-12-30 12:07:06.674   -- File entry --
+2026-12-30 12:07:06.674   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_uuid.pyd
+2026-12-30 12:07:06.674   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.674   Installing the file.
+2026-12-30 12:07:06.676   Successfully installed the file.
+2026-12-30 12:07:06.676   -- File entry --
+2026-12-30 12:07:06.676   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_wmi.pyd
+2026-12-30 12:07:06.676   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.676   Installing the file.
+2026-12-30 12:07:06.678   Successfully installed the file.
+2026-12-30 12:07:06.678   -- File entry --
+2026-12-30 12:07:06.678   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av\_bundle.pyd
+2026-12-30 12:07:06.678   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.678   Installing the file.
+2026-12-30 12:07:06.678   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av
+2026-12-30 12:07:06.725   Successfully installed the file.
+2026-12-30 12:07:06.725   -- File entry --
+2026-12-30 12:07:06.725   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\avcodec-63-251c7aada62e1dd0afeb0443db3533af.dll
+2026-12-30 12:07:06.725   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:06.725   Installing the file.
+2026-12-30 12:07:06.725   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs
+2026-12-30 12:07:07.231   Successfully installed the file.
+2026-12-30 12:07:07.231   -- File entry --
+2026-12-30 12:07:07.231   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\avdevice-63-e8a23dc28ecec7c13f392ee94eea143e.dll
+2026-12-30 12:07:07.231   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.231   Installing the file.
+2026-12-30 12:07:07.237   Successfully installed the file.
+2026-12-30 12:07:07.237   -- File entry --
+2026-12-30 12:07:07.237   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\avfilter-12-1333108996337a07e804cb9c80d8e2b2.dll
+2026-12-30 12:07:07.237   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.237   Installing the file.
+2026-12-30 12:07:07.396   Successfully installed the file.
+2026-12-30 12:07:07.396   -- File entry --
+2026-12-30 12:07:07.398   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\avformat-63-75f9cc2cce28377129c69547aedfd9e7.dll
+2026-12-30 12:07:07.398   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.398   Installing the file.
+2026-12-30 12:07:07.479   Successfully installed the file.
+2026-12-30 12:07:07.479   -- File entry --
+2026-12-30 12:07:07.479   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\avutil-61-d8393545a3386f1ec403fd360938bbc2.dll
+2026-12-30 12:07:07.479   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.479   Installing the file.
+2026-12-30 12:07:07.508   Successfully installed the file.
+2026-12-30 12:07:07.508   -- File entry --
+2026-12-30 12:07:07.508   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libdav1d-24f1241a0ee54d2000b3110fbbd7f0fa.dll
+2026-12-30 12:07:07.508   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.508   Installing the file.
+2026-12-30 12:07:07.562   Successfully installed the file.
+2026-12-30 12:07:07.562   -- File entry --
+2026-12-30 12:07:07.562   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libfreetype-89a3dcc5a78de2c8fe336149957b28d2.dll
+2026-12-30 12:07:07.562   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.562   Installing the file.
+2026-12-30 12:07:07.584   Successfully installed the file.
+2026-12-30 12:07:07.584   -- File entry --
+2026-12-30 12:07:07.584   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libfribidi-0-ea97fc562b20d7e86ef1f5da42eb4d5a.dll
+2026-12-30 12:07:07.584   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.584   Installing the file.
+2026-12-30 12:07:07.588   Successfully installed the file.
+2026-12-30 12:07:07.588   -- File entry --
+2026-12-30 12:07:07.588   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libgcc_s_seh-1-52bbf827c72889c7a9558ca412395cee.dll
+2026-12-30 12:07:07.588   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.588   Installing the file.
+2026-12-30 12:07:07.593   Successfully installed the file.
+2026-12-30 12:07:07.593   -- File entry --
+2026-12-30 12:07:07.593   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libharfbuzz-0-7ec9b2bd025f55e8d59421e83c169737.dll
+2026-12-30 12:07:07.593   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.593   Installing the file.
+2026-12-30 12:07:07.647   Successfully installed the file.
+2026-12-30 12:07:07.647   -- File entry --
+2026-12-30 12:07:07.647   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libiconv-2-7804f97767ef6038d70778b837971b2a.dll
+2026-12-30 12:07:07.647   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.647   Installing the file.
+2026-12-30 12:07:07.686   Successfully installed the file.
+2026-12-30 12:07:07.686   -- File entry --
+2026-12-30 12:07:07.686   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libopus-0-c2bd8d81f45bd5e3c5a21a9271c4ffdb.dll
+2026-12-30 12:07:07.686   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.686   Installing the file.
+2026-12-30 12:07:07.702   Successfully installed the file.
+2026-12-30 12:07:07.702   -- File entry --
+2026-12-30 12:07:07.702   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libsharpyuv-4ab8c1a64b3188706ce380d1516ddd28.dll
+2026-12-30 12:07:07.702   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.702   Installing the file.
+2026-12-30 12:07:07.704   Successfully installed the file.
+2026-12-30 12:07:07.704   -- File entry --
+2026-12-30 12:07:07.704   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libstdc++-6-5c01b80734d44988f72668507b9028e0.dll
+2026-12-30 12:07:07.704   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.704   Installing the file.
+2026-12-30 12:07:07.765   Successfully installed the file.
+2026-12-30 12:07:07.765   -- File entry --
+2026-12-30 12:07:07.765   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libSvtAv1Enc-799656d927b95334753e70f40f8de9f6.dll
+2026-12-30 12:07:07.765   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.765   Installing the file.
+2026-12-30 12:07:07.967   Successfully installed the file.
+2026-12-30 12:07:07.967   -- File entry --
+2026-12-30 12:07:07.967   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libunibreak-8-bebba5d07f24484fd1af3ba9061a67ea.dll
+2026-12-30 12:07:07.967   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.967   Installing the file.
+2026-12-30 12:07:07.975   Successfully installed the file.
+2026-12-30 12:07:07.975   -- File entry --
+2026-12-30 12:07:07.975   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libvmaf-00fba204674ee3eb82dbe0d97207c926.dll
+2026-12-30 12:07:07.975   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:07.975   Installing the file.
+2026-12-30 12:07:08.010   Successfully installed the file.
+2026-12-30 12:07:08.010   -- File entry --
+2026-12-30 12:07:08.010   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libvpl-e594364518723c8a3e1e742d72784995.dll
+2026-12-30 12:07:08.010   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.010   Installing the file.
+2026-12-30 12:07:08.022   Successfully installed the file.
+2026-12-30 12:07:08.022   -- File entry --
+2026-12-30 12:07:08.022   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libvpx-1-2d59c8afe47c0100cca97440eadef2ba.dll
+2026-12-30 12:07:08.022   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.022   Installing the file.
+2026-12-30 12:07:08.087   Successfully installed the file.
+2026-12-30 12:07:08.087   -- File entry --
+2026-12-30 12:07:08.087   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libwebp-9f913b3abc40788e9028d75fc2f96f4d.dll
+2026-12-30 12:07:08.087   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.087   Installing the file.
+2026-12-30 12:07:08.109   Successfully installed the file.
+2026-12-30 12:07:08.109   -- File entry --
+2026-12-30 12:07:08.109   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libwebpmux-6dc32796af1ede542ebcc707e76fc3ed.dll
+2026-12-30 12:07:08.109   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.109   Installing the file.
+2026-12-30 12:07:08.113   Successfully installed the file.
+2026-12-30 12:07:08.113   -- File entry --
+2026-12-30 12:07:08.113   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libwinpthread-1-2563ec9690e91111d7b5d9db5f397727.dll
+2026-12-30 12:07:08.113   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.113   Installing the file.
+2026-12-30 12:07:08.115   Successfully installed the file.
+2026-12-30 12:07:08.115   -- File entry --
+2026-12-30 12:07:08.115   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libx264-165-c7e23393c28c2687d94852ea95e77377.dll
+2026-12-30 12:07:08.115   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.115   Installing the file.
+2026-12-30 12:07:08.166   Successfully installed the file.
+2026-12-30 12:07:08.166   -- File entry --
+2026-12-30 12:07:08.166   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libx265-b6ce589a9447a92f155b07deef386dbb.dll
+2026-12-30 12:07:08.166   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.166   Installing the file.
+2026-12-30 12:07:08.484   Successfully installed the file.
+2026-12-30 12:07:08.484   -- File entry --
+2026-12-30 12:07:08.484   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\libz-1-5652c521083567dd5806967f6a916539.dll
+2026-12-30 12:07:08.484   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.484   Installing the file.
+2026-12-30 12:07:08.490   Successfully installed the file.
+2026-12-30 12:07:08.490   -- File entry --
+2026-12-30 12:07:08.490   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\swresample-7-2149a69dcc46352b585b3ab323279d76.dll
+2026-12-30 12:07:08.490   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.490   Installing the file.
+2026-12-30 12:07:08.494   Successfully installed the file.
+2026-12-30 12:07:08.494   -- File entry --
+2026-12-30 12:07:08.494   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\av.libs\swscale-10-b473d540f4391023891690b1fac8d86d.dll
+2026-12-30 12:07:08.496   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.496   Installing the file.
+2026-12-30 12:07:08.542   Successfully installed the file.
+2026-12-30 12:07:08.544   -- File entry --
+2026-12-30 12:07:08.544   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\certifi\cacert.pem
+2026-12-30 12:07:08.544   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.544   Installing the file.
+2026-12-30 12:07:08.544   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\certifi
+2026-12-30 12:07:08.553   Successfully installed the file.
+2026-12-30 12:07:08.553   -- File entry --
+2026-12-30 12:07:08.553   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\certifi\py.typed
+2026-12-30 12:07:08.553   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.553   Installing the file.
+2026-12-30 12:07:08.553   Successfully installed the file.
+2026-12-30 12:07:08.553   -- File entry --
+2026-12-30 12:07:08.553   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\click-8.5.1.dist-info\INSTALLER
+2026-12-30 12:07:08.553   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.553   Installing the file.
+2026-12-30 12:07:08.553   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\click-8.5.1.dist-info
+2026-12-30 12:07:08.560   Successfully installed the file.
+2026-12-30 12:07:08.560   -- File entry --
+2026-12-30 12:07:08.560   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\click-8.5.1.dist-info\METADATA
+2026-12-30 12:07:08.560   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.560   Installing the file.
+2026-12-30 12:07:08.560   Successfully installed the file.
+2026-12-30 12:07:08.560   -- File entry --
+2026-12-30 12:07:08.560   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\click-8.5.1.dist-info\RECORD
+2026-12-30 12:07:08.560   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.560   Installing the file.
+2026-12-30 12:07:08.566   Successfully installed the file.
+2026-12-30 12:07:08.566   -- File entry --
+2026-12-30 12:07:08.566   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\click-8.5.1.dist-info\WHEEL
+2026-12-30 12:07:08.566   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.566   Installing the file.
+2026-12-30 12:07:08.566   Successfully installed the file.
+2026-12-30 12:07:08.566   -- File entry --
+2026-12-30 12:07:08.566   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\click-8.5.1.dist-info\licenses\LICENSE.txt
+2026-12-30 12:07:08.566   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.566   Installing the file.
+2026-12-30 12:07:08.566   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\click-8.5.1.dist-info\licenses
+2026-12-30 12:07:08.566   Successfully installed the file.
+2026-12-30 12:07:08.566   -- File entry --
+2026-12-30 12:07:08.568   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\fft\_pocketfft_umath.cp312-win_amd64.pyd
+2026-12-30 12:07:08.568   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.568   Installing the file.
+2026-12-30 12:07:08.568   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy
+2026-12-30 12:07:08.568   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\fft
+2026-12-30 12:07:08.582   Successfully installed the file.
+2026-12-30 12:07:08.582   -- File entry --
+2026-12-30 12:07:08.582   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\linalg\_umath_linalg.cp312-win_amd64.pyd
+2026-12-30 12:07:08.582   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.582   Installing the file.
+2026-12-30 12:07:08.582   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\linalg
+2026-12-30 12:07:08.586   Successfully installed the file.
+2026-12-30 12:07:08.586   -- File entry --
+2026-12-30 12:07:08.586   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\random\bit_generator.cp312-win_amd64.pyd
+2026-12-30 12:07:08.586   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.586   Installing the file.
+2026-12-30 12:07:08.586   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\random
+2026-12-30 12:07:08.591   Successfully installed the file.
+2026-12-30 12:07:08.591   -- File entry --
+2026-12-30 12:07:08.591   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\random\mtrand.cp312-win_amd64.pyd
+2026-12-30 12:07:08.591   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.591   Installing the file.
+2026-12-30 12:07:08.605   Successfully installed the file.
+2026-12-30 12:07:08.605   -- File entry --
+2026-12-30 12:07:08.605   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\random\_bounded_integers.cp312-win_amd64.pyd
+2026-12-30 12:07:08.605   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.605   Installing the file.
+2026-12-30 12:07:08.611   Successfully installed the file.
+2026-12-30 12:07:08.611   -- File entry --
+2026-12-30 12:07:08.611   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\random\_common.cp312-win_amd64.pyd
+2026-12-30 12:07:08.611   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.611   Installing the file.
+2026-12-30 12:07:08.615   Successfully installed the file.
+2026-12-30 12:07:08.615   -- File entry --
+2026-12-30 12:07:08.615   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\random\_generator.cp312-win_amd64.pyd
+2026-12-30 12:07:08.615   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.615   Installing the file.
+2026-12-30 12:07:08.629   Successfully installed the file.
+2026-12-30 12:07:08.631   -- File entry --
+2026-12-30 12:07:08.631   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\random\_mt19937.cp312-win_amd64.pyd
+2026-12-30 12:07:08.631   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.631   Installing the file.
+2026-12-30 12:07:08.633   Successfully installed the file.
+2026-12-30 12:07:08.633   -- File entry --
+2026-12-30 12:07:08.633   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\random\_pcg64.cp312-win_amd64.pyd
+2026-12-30 12:07:08.633   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.633   Installing the file.
+2026-12-30 12:07:08.635   Successfully installed the file.
+2026-12-30 12:07:08.635   -- File entry --
+2026-12-30 12:07:08.635   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\random\_philox.cp312-win_amd64.pyd
+2026-12-30 12:07:08.635   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.635   Installing the file.
+2026-12-30 12:07:08.639   Successfully installed the file.
+2026-12-30 12:07:08.639   -- File entry --
+2026-12-30 12:07:08.639   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\random\_sfc64.cp312-win_amd64.pyd
+2026-12-30 12:07:08.639   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.639   Installing the file.
+2026-12-30 12:07:08.641   Successfully installed the file.
+2026-12-30 12:07:08.641   -- File entry --
+2026-12-30 12:07:08.641   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\_core\_multiarray_tests.cp312-win_amd64.pyd
+2026-12-30 12:07:08.641   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.641   Installing the file.
+2026-12-30 12:07:08.641   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\_core
+2026-12-30 12:07:08.643   Successfully installed the file.
+2026-12-30 12:07:08.643   -- File entry --
+2026-12-30 12:07:08.643   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy\_core\_multiarray_umath.cp312-win_amd64.pyd
+2026-12-30 12:07:08.643   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.643   Installing the file.
+2026-12-30 12:07:08.724   Successfully installed the file.
+2026-12-30 12:07:08.724   -- File entry --
+2026-12-30 12:07:08.725   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\DELVEWHEEL
+2026-12-30 12:07:08.725   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.725   Installing the file.
+2026-12-30 12:07:08.725   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info
+2026-12-30 12:07:08.726   Successfully installed the file.
+2026-12-30 12:07:08.726   -- File entry --
+2026-12-30 12:07:08.726   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\entry_points.txt
+2026-12-30 12:07:08.726   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.726   Installing the file.
+2026-12-30 12:07:08.726   Successfully installed the file.
+2026-12-30 12:07:08.726   -- File entry --
+2026-12-30 12:07:08.726   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\INSTALLER
+2026-12-30 12:07:08.726   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.726   Installing the file.
+2026-12-30 12:07:08.729   Successfully installed the file.
+2026-12-30 12:07:08.729   -- File entry --
+2026-12-30 12:07:08.729   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\METADATA
+2026-12-30 12:07:08.729   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.729   Installing the file.
+2026-12-30 12:07:08.732   Successfully installed the file.
+2026-12-30 12:07:08.732   -- File entry --
+2026-12-30 12:07:08.732   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\RECORD
+2026-12-30 12:07:08.732   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.732   Installing the file.
+2026-12-30 12:07:08.736   Successfully installed the file.
+2026-12-30 12:07:08.736   -- File entry --
+2026-12-30 12:07:08.736   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\REQUESTED
+2026-12-30 12:07:08.736   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.736   Installing the file.
+2026-12-30 12:07:08.736   Successfully installed the file.
+2026-12-30 12:07:08.736   -- File entry --
+2026-12-30 12:07:08.736   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\WHEEL
+2026-12-30 12:07:08.736   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.736   Installing the file.
+2026-12-30 12:07:08.737   Successfully installed the file.
+2026-12-30 12:07:08.737   -- File entry --
+2026-12-30 12:07:08.738   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\LICENSE.txt
+2026-12-30 12:07:08.738   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.738   Installing the file.
+2026-12-30 12:07:08.738   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses
+2026-12-30 12:07:08.745   Successfully installed the file.
+2026-12-30 12:07:08.745   -- File entry --
+2026-12-30 12:07:08.745   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\fft\pocketfft\LICENSE.md
+2026-12-30 12:07:08.745   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.745   Installing the file.
+2026-12-30 12:07:08.745   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy
+2026-12-30 12:07:08.745   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\fft
+2026-12-30 12:07:08.745   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\fft\pocketfft
+2026-12-30 12:07:08.747   Successfully installed the file.
+2026-12-30 12:07:08.747   -- File entry --
+2026-12-30 12:07:08.747   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\linalg\lapack_lite\LICENSE.txt
+2026-12-30 12:07:08.747   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.747   Installing the file.
+2026-12-30 12:07:08.747   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\linalg
+2026-12-30 12:07:08.747   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\linalg\lapack_lite
+2026-12-30 12:07:08.747   Successfully installed the file.
+2026-12-30 12:07:08.747   -- File entry --
+2026-12-30 12:07:08.747   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\ma\LICENSE
+2026-12-30 12:07:08.747   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.747   Installing the file.
+2026-12-30 12:07:08.747   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\ma
+2026-12-30 12:07:08.749   Successfully installed the file.
+2026-12-30 12:07:08.749   -- File entry --
+2026-12-30 12:07:08.749   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\LICENSE.md
+2026-12-30 12:07:08.749   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.749   Installing the file.
+2026-12-30 12:07:08.749   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random
+2026-12-30 12:07:08.749   Successfully installed the file.
+2026-12-30 12:07:08.749   -- File entry --
+2026-12-30 12:07:08.749   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\distributions\LICENSE.md
+2026-12-30 12:07:08.749   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.749   Installing the file.
+2026-12-30 12:07:08.749   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src
+2026-12-30 12:07:08.751   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\distributions
+2026-12-30 12:07:08.751   Successfully installed the file.
+2026-12-30 12:07:08.751   -- File entry --
+2026-12-30 12:07:08.751   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\mt19937\LICENSE.md
+2026-12-30 12:07:08.751   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.751   Installing the file.
+2026-12-30 12:07:08.751   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\mt19937
+2026-12-30 12:07:08.755   Successfully installed the file.
+2026-12-30 12:07:08.755   -- File entry --
+2026-12-30 12:07:08.755   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\pcg64\LICENSE.md
+2026-12-30 12:07:08.755   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.755   Installing the file.
+2026-12-30 12:07:08.755   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\pcg64
+2026-12-30 12:07:08.757   Successfully installed the file.
+2026-12-30 12:07:08.757   -- File entry --
+2026-12-30 12:07:08.757   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\philox\LICENSE.md
+2026-12-30 12:07:08.757   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.757   Installing the file.
+2026-12-30 12:07:08.757   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\philox
+2026-12-30 12:07:08.757   Successfully installed the file.
+2026-12-30 12:07:08.757   -- File entry --
+2026-12-30 12:07:08.757   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\sfc64\LICENSE.md
+2026-12-30 12:07:08.757   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.757   Installing the file.
+2026-12-30 12:07:08.757   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\sfc64
+2026-12-30 12:07:08.759   Successfully installed the file.
+2026-12-30 12:07:08.759   -- File entry --
+2026-12-30 12:07:08.759   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\splitmix64\LICENSE.md
+2026-12-30 12:07:08.759   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.759   Installing the file.
+2026-12-30 12:07:08.759   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\random\src\splitmix64
+2026-12-30 12:07:08.761   Successfully installed the file.
+2026-12-30 12:07:08.761   -- File entry --
+2026-12-30 12:07:08.761   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\include\numpy\libdivide\LICENSE.txt
+2026-12-30 12:07:08.761   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.761   Installing the file.
+2026-12-30 12:07:08.761   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core
+2026-12-30 12:07:08.761   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\include
+2026-12-30 12:07:08.763   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\include\numpy
+2026-12-30 12:07:08.763   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\include\numpy\libdivide
+2026-12-30 12:07:08.763   Successfully installed the file.
+2026-12-30 12:07:08.763   -- File entry --
+2026-12-30 12:07:08.763   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\common\pythoncapi-compat\COPYING
+2026-12-30 12:07:08.763   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.763   Installing the file.
+2026-12-30 12:07:08.763   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src
+2026-12-30 12:07:08.763   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\common
+2026-12-30 12:07:08.763   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\common\pythoncapi-compat
+2026-12-30 12:07:08.765   Successfully installed the file.
+2026-12-30 12:07:08.765   -- File entry --
+2026-12-30 12:07:08.765   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\highway\LICENSE
+2026-12-30 12:07:08.765   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.765   Installing the file.
+2026-12-30 12:07:08.765   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\highway
+2026-12-30 12:07:08.767   Successfully installed the file.
+2026-12-30 12:07:08.767   -- File entry --
+2026-12-30 12:07:08.767   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\multiarray\dragon4_LICENSE.txt
+2026-12-30 12:07:08.767   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.767   Installing the file.
+2026-12-30 12:07:08.767   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\multiarray
+2026-12-30 12:07:08.771   Successfully installed the file.
+2026-12-30 12:07:08.771   -- File entry --
+2026-12-30 12:07:08.771   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\npysort\x86-simd-sort\LICENSE.md
+2026-12-30 12:07:08.771   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.771   Installing the file.
+2026-12-30 12:07:08.771   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\npysort
+2026-12-30 12:07:08.771   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\npysort\x86-simd-sort
+2026-12-30 12:07:08.775   Successfully installed the file.
+2026-12-30 12:07:08.775   -- File entry --
+2026-12-30 12:07:08.775   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\umath\svml\LICENSE
+2026-12-30 12:07:08.777   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.777   Installing the file.
+2026-12-30 12:07:08.777   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\umath
+2026-12-30 12:07:08.781   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy-2.5.5.dist-info\licenses\numpy\_core\src\umath\svml
+2026-12-30 12:07:08.781   Successfully installed the file.
+2026-12-30 12:07:08.781   -- File entry --
+2026-12-30 12:07:08.781   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy.libs\libscipy_openblas64_-4e39871015dc1470c682dc512497ee22.dll
+2026-12-30 12:07:08.781   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:08.781   Installing the file.
+2026-12-30 12:07:08.781   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy.libs
+2026-12-30 12:07:09.158   Successfully installed the file.
+2026-12-30 12:07:09.158   -- File entry --
+2026-12-30 12:07:09.158   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\numpy.libs\msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll
+2026-12-30 12:07:09.159   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:09.159   Installing the file.
+2026-12-30 12:07:09.178   Successfully installed the file.
+2026-12-30 12:07:09.178   -- File entry --
+2026-12-30 12:07:09.178   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\packaging\icone.ico
+2026-12-30 12:07:09.178   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:09.178   Installing the file.
+2026-12-30 12:07:09.178   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\packaging
+2026-12-30 12:07:09.180   Successfully installed the file.
+2026-12-30 12:07:09.180   -- File entry --
+2026-12-30 12:07:09.180   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\packaging\icone.png
+2026-12-30 12:07:09.180   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:09.180   Installing the file.
+2026-12-30 12:07:09.182   Successfully installed the file.
+2026-12-30 12:07:09.182   -- File entry --
+2026-12-30 12:07:09.182   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\MSVCP140.dll
+2026-12-30 12:07:09.182   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:09.182   Installing the file.
+2026-12-30 12:07:09.182   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6
+2026-12-30 12:07:09.196   Successfully installed the file.
+2026-12-30 12:07:09.196   -- File entry --
+2026-12-30 12:07:09.196   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\MSVCP140_1.dll
+2026-12-30 12:07:09.196   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:09.196   Installing the file.
+2026-12-30 12:07:09.197   Successfully installed the file.
+2026-12-30 12:07:09.197   -- File entry --
+2026-12-30 12:07:09.197   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\MSVCP140_2.dll
+2026-12-30 12:07:09.197   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:09.197   Installing the file.
+2026-12-30 12:07:09.203   Successfully installed the file.
+2026-12-30 12:07:09.203   -- File entry --
+2026-12-30 12:07:09.203   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\opengl32sw.dll
+2026-12-30 12:07:09.203   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:09.203   Installing the file.
+2026-12-30 12:07:09.825   Successfully installed the file.
+2026-12-30 12:07:09.825   -- File entry --
+2026-12-30 12:07:09.825   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\pyside6.abi3.dll
+2026-12-30 12:07:09.825   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:09.825   Installing the file.
+2026-12-30 12:07:09.833   Successfully installed the file.
+2026-12-30 12:07:09.833   -- File entry --
+2026-12-30 12:07:09.833   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\Qt6Core.dll
+2026-12-30 12:07:09.833   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:09.833   Installing the file.
+2026-12-30 12:07:10.055   Successfully installed the file.
+2026-12-30 12:07:10.055   -- File entry --
+2026-12-30 12:07:10.055   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\Qt6Gui.dll
+2026-12-30 12:07:10.055   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.055   Installing the file.
+2026-12-30 12:07:10.302   Successfully installed the file.
+2026-12-30 12:07:10.302   -- File entry --
+2026-12-30 12:07:10.302   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\Qt6Network.dll
+2026-12-30 12:07:10.302   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.302   Installing the file.
+2026-12-30 12:07:10.344   Successfully installed the file.
+2026-12-30 12:07:10.344   -- File entry --
+2026-12-30 12:07:10.344   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\Qt6Svg.dll
+2026-12-30 12:07:10.344   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.344   Installing the file.
+2026-12-30 12:07:10.359   Successfully installed the file.
+2026-12-30 12:07:10.359   -- File entry --
+2026-12-30 12:07:10.359   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\Qt6Widgets.dll
+2026-12-30 12:07:10.359   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.359   Installing the file.
+2026-12-30 12:07:10.525   Successfully installed the file.
+2026-12-30 12:07:10.525   -- File entry --
+2026-12-30 12:07:10.525   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\QtCore.pyd
+2026-12-30 12:07:10.525   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.525   Installing the file.
+2026-12-30 12:07:10.605   Successfully installed the file.
+2026-12-30 12:07:10.605   -- File entry --
+2026-12-30 12:07:10.605   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\QtGui.pyd
+2026-12-30 12:07:10.605   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.605   Installing the file.
+2026-12-30 12:07:10.696   Successfully installed the file.
+2026-12-30 12:07:10.696   -- File entry --
+2026-12-30 12:07:10.696   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\QtNetwork.pyd
+2026-12-30 12:07:10.696   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.696   Installing the file.
+2026-12-30 12:07:10.718   Successfully installed the file.
+2026-12-30 12:07:10.718   -- File entry --
+2026-12-30 12:07:10.718   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\QtWidgets.pyd
+2026-12-30 12:07:10.718   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.718   Installing the file.
+2026-12-30 12:07:10.816   Successfully installed the file.
+2026-12-30 12:07:10.816   -- File entry --
+2026-12-30 12:07:10.816   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\VCRUNTIME140.dll
+2026-12-30 12:07:10.816   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.816   Installing the file.
+2026-12-30 12:07:10.824   Successfully installed the file.
+2026-12-30 12:07:10.824   -- File entry --
+2026-12-30 12:07:10.826   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\VCRUNTIME140_1.dll
+2026-12-30 12:07:10.826   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.826   Installing the file.
+2026-12-30 12:07:10.826   Successfully installed the file.
+2026-12-30 12:07:10.826   -- File entry --
+2026-12-30 12:07:10.826   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\generic\qtuiotouchplugin.dll
+2026-12-30 12:07:10.826   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.826   Installing the file.
+2026-12-30 12:07:10.826   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins
+2026-12-30 12:07:10.832   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\generic
+2026-12-30 12:07:10.834   Successfully installed the file.
+2026-12-30 12:07:10.834   -- File entry --
+2026-12-30 12:07:10.836   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\iconengines\qsvgicon.dll
+2026-12-30 12:07:10.836   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.836   Installing the file.
+2026-12-30 12:07:10.836   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\iconengines
+2026-12-30 12:07:10.838   Successfully installed the file.
+2026-12-30 12:07:10.838   -- File entry --
+2026-12-30 12:07:10.838   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\imageformats\qgif.dll
+2026-12-30 12:07:10.838   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.838   Installing the file.
+2026-12-30 12:07:10.838   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\imageformats
+2026-12-30 12:07:10.840   Successfully installed the file.
+2026-12-30 12:07:10.840   -- File entry --
+2026-12-30 12:07:10.840   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\imageformats\qicns.dll
+2026-12-30 12:07:10.840   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.840   Installing the file.
+2026-12-30 12:07:10.842   Successfully installed the file.
+2026-12-30 12:07:10.842   -- File entry --
+2026-12-30 12:07:10.842   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\imageformats\qico.dll
+2026-12-30 12:07:10.842   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.842   Installing the file.
+2026-12-30 12:07:10.842   Successfully installed the file.
+2026-12-30 12:07:10.842   -- File entry --
+2026-12-30 12:07:10.842   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\imageformats\qjpeg.dll
+2026-12-30 12:07:10.842   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.842   Installing the file.
+2026-12-30 12:07:10.856   Successfully installed the file.
+2026-12-30 12:07:10.856   -- File entry --
+2026-12-30 12:07:10.856   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\imageformats\qsvg.dll
+2026-12-30 12:07:10.856   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.856   Installing the file.
+2026-12-30 12:07:10.860   Successfully installed the file.
+2026-12-30 12:07:10.860   -- File entry --
+2026-12-30 12:07:10.860   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\imageformats\qtga.dll
+2026-12-30 12:07:10.860   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.860   Installing the file.
+2026-12-30 12:07:10.860   Successfully installed the file.
+2026-12-30 12:07:10.860   -- File entry --
+2026-12-30 12:07:10.860   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\imageformats\qtiff.dll
+2026-12-30 12:07:10.862   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.862   Installing the file.
+2026-12-30 12:07:10.879   Successfully installed the file.
+2026-12-30 12:07:10.879   -- File entry --
+2026-12-30 12:07:10.879   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\imageformats\qwbmp.dll
+2026-12-30 12:07:10.879   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.879   Installing the file.
+2026-12-30 12:07:10.879   Successfully installed the file.
+2026-12-30 12:07:10.879   -- File entry --
+2026-12-30 12:07:10.879   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\imageformats\qwebp.dll
+2026-12-30 12:07:10.879   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.879   Installing the file.
+2026-12-30 12:07:10.897   Successfully installed the file.
+2026-12-30 12:07:10.897   -- File entry --
+2026-12-30 12:07:10.897   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\networkinformation\qnetworklistmanager.dll
+2026-12-30 12:07:10.897   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.897   Installing the file.
+2026-12-30 12:07:10.897   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\networkinformation
+2026-12-30 12:07:10.901   Successfully installed the file.
+2026-12-30 12:07:10.901   -- File entry --
+2026-12-30 12:07:10.901   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\platforms\qdirect2d.dll
+2026-12-30 12:07:10.901   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.901   Installing the file.
+2026-12-30 12:07:10.901   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\platforms
+2026-12-30 12:07:10.929   Successfully installed the file.
+2026-12-30 12:07:10.929   -- File entry --
+2026-12-30 12:07:10.929   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\platforms\qminimal.dll
+2026-12-30 12:07:10.929   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.929   Installing the file.
+2026-12-30 12:07:10.931   Successfully installed the file.
+2026-12-30 12:07:10.931   -- File entry --
+2026-12-30 12:07:10.931   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\platforms\qoffscreen.dll
+2026-12-30 12:07:10.931   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.931   Installing the file.
+2026-12-30 12:07:10.935   Successfully installed the file.
+2026-12-30 12:07:10.935   -- File entry --
+2026-12-30 12:07:10.935   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\platforms\qwindows.dll
+2026-12-30 12:07:10.935   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.935   Installing the file.
+2026-12-30 12:07:10.951   Successfully installed the file.
+2026-12-30 12:07:10.951   -- File entry --
+2026-12-30 12:07:10.951   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\styles\qmodernwindowsstyle.dll
+2026-12-30 12:07:10.951   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.951   Installing the file.
+2026-12-30 12:07:10.951   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\styles
+2026-12-30 12:07:10.958   Successfully installed the file.
+2026-12-30 12:07:10.958   -- File entry --
+2026-12-30 12:07:10.958   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\tls\qcertonlybackend.dll
+2026-12-30 12:07:10.958   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.958   Installing the file.
+2026-12-30 12:07:10.958   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\tls
+2026-12-30 12:07:10.963   Successfully installed the file.
+2026-12-30 12:07:10.963   -- File entry --
+2026-12-30 12:07:10.963   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\tls\qopensslbackend.dll
+2026-12-30 12:07:10.963   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.963   Installing the file.
+2026-12-30 12:07:10.969   Successfully installed the file.
+2026-12-30 12:07:10.969   -- File entry --
+2026-12-30 12:07:10.969   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\plugins\tls\qschannelbackend.dll
+2026-12-30 12:07:10.969   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.969   Installing the file.
+2026-12-30 12:07:10.977   Successfully installed the file.
+2026-12-30 12:07:10.977   -- File entry --
+2026-12-30 12:07:10.977   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_ar.qm
+2026-12-30 12:07:10.977   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.977   Installing the file.
+2026-12-30 12:07:10.977   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations
+2026-12-30 12:07:10.981   Successfully installed the file.
+2026-12-30 12:07:10.981   -- File entry --
+2026-12-30 12:07:10.981   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_bg.qm
+2026-12-30 12:07:10.981   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.981   Installing the file.
+2026-12-30 12:07:10.985   Successfully installed the file.
+2026-12-30 12:07:10.985   -- File entry --
+2026-12-30 12:07:10.985   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_ca.qm
+2026-12-30 12:07:10.985   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.985   Installing the file.
+2026-12-30 12:07:10.990   Successfully installed the file.
+2026-12-30 12:07:10.990   -- File entry --
+2026-12-30 12:07:10.990   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_cs.qm
+2026-12-30 12:07:10.992   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.992   Installing the file.
+2026-12-30 12:07:10.998   Successfully installed the file.
+2026-12-30 12:07:10.998   -- File entry --
+2026-12-30 12:07:10.998   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_da.qm
+2026-12-30 12:07:10.998   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:10.998   Installing the file.
+2026-12-30 12:07:11.001   Successfully installed the file.
+2026-12-30 12:07:11.001   -- File entry --
+2026-12-30 12:07:11.001   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_de.qm
+2026-12-30 12:07:11.001   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.001   Installing the file.
+2026-12-30 12:07:11.005   Successfully installed the file.
+2026-12-30 12:07:11.005   -- File entry --
+2026-12-30 12:07:11.005   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_en.qm
+2026-12-30 12:07:11.006   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.006   Installing the file.
+2026-12-30 12:07:11.006   Successfully installed the file.
+2026-12-30 12:07:11.006   -- File entry --
+2026-12-30 12:07:11.006   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_es.qm
+2026-12-30 12:07:11.006   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.006   Installing the file.
+2026-12-30 12:07:11.010   Successfully installed the file.
+2026-12-30 12:07:11.010   -- File entry --
+2026-12-30 12:07:11.010   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_fa.qm
+2026-12-30 12:07:11.010   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.010   Installing the file.
+2026-12-30 12:07:11.014   Successfully installed the file.
+2026-12-30 12:07:11.014   -- File entry --
+2026-12-30 12:07:11.014   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_fi.qm
+2026-12-30 12:07:11.014   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.014   Installing the file.
+2026-12-30 12:07:11.016   Successfully installed the file.
+2026-12-30 12:07:11.016   -- File entry --
+2026-12-30 12:07:11.016   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_fr.qm
+2026-12-30 12:07:11.016   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.016   Installing the file.
+2026-12-30 12:07:11.020   Successfully installed the file.
+2026-12-30 12:07:11.020   -- File entry --
+2026-12-30 12:07:11.020   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_gd.qm
+2026-12-30 12:07:11.020   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.020   Installing the file.
+2026-12-30 12:07:11.024   Successfully installed the file.
+2026-12-30 12:07:11.024   -- File entry --
+2026-12-30 12:07:11.024   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_he.qm
+2026-12-30 12:07:11.024   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.024   Installing the file.
+2026-12-30 12:07:11.026   Successfully installed the file.
+2026-12-30 12:07:11.026   -- File entry --
+2026-12-30 12:07:11.026   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_hr.qm
+2026-12-30 12:07:11.026   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.026   Installing the file.
+2026-12-30 12:07:11.030   Successfully installed the file.
+2026-12-30 12:07:11.030   -- File entry --
+2026-12-30 12:07:11.030   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_hu.qm
+2026-12-30 12:07:11.030   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.030   Installing the file.
+2026-12-30 12:07:11.032   Successfully installed the file.
+2026-12-30 12:07:11.034   -- File entry --
+2026-12-30 12:07:11.034   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_it.qm
+2026-12-30 12:07:11.034   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.034   Installing the file.
+2026-12-30 12:07:11.036   Successfully installed the file.
+2026-12-30 12:07:11.036   -- File entry --
+2026-12-30 12:07:11.036   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_ja.qm
+2026-12-30 12:07:11.036   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.036   Installing the file.
+2026-12-30 12:07:11.039   Successfully installed the file.
+2026-12-30 12:07:11.039   -- File entry --
+2026-12-30 12:07:11.039   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_ka.qm
+2026-12-30 12:07:11.039   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.039   Installing the file.
+2026-12-30 12:07:11.043   Successfully installed the file.
+2026-12-30 12:07:11.043   -- File entry --
+2026-12-30 12:07:11.043   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_kk.qm
+2026-12-30 12:07:11.043   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.043   Installing the file.
+2026-12-30 12:07:11.047   Successfully installed the file.
+2026-12-30 12:07:11.047   -- File entry --
+2026-12-30 12:07:11.047   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_ko.qm
+2026-12-30 12:07:11.049   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.049   Installing the file.
+2026-12-30 12:07:11.051   Successfully installed the file.
+2026-12-30 12:07:11.051   -- File entry --
+2026-12-30 12:07:11.051   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_lg.qm
+2026-12-30 12:07:11.051   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.051   Installing the file.
+2026-12-30 12:07:11.057   Successfully installed the file.
+2026-12-30 12:07:11.057   -- File entry --
+2026-12-30 12:07:11.057   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_lv.qm
+2026-12-30 12:07:11.057   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.057   Installing the file.
+2026-12-30 12:07:11.060   Successfully installed the file.
+2026-12-30 12:07:11.060   -- File entry --
+2026-12-30 12:07:11.060   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_nl.qm
+2026-12-30 12:07:11.060   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.060   Installing the file.
+2026-12-30 12:07:11.064   Successfully installed the file.
+2026-12-30 12:07:11.064   -- File entry --
+2026-12-30 12:07:11.064   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_nn.qm
+2026-12-30 12:07:11.064   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.064   Installing the file.
+2026-12-30 12:07:11.068   Successfully installed the file.
+2026-12-30 12:07:11.068   -- File entry --
+2026-12-30 12:07:11.068   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_pl.qm
+2026-12-30 12:07:11.068   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.068   Installing the file.
+2026-12-30 12:07:11.071   Successfully installed the file.
+2026-12-30 12:07:11.071   -- File entry --
+2026-12-30 12:07:11.071   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_pt_BR.qm
+2026-12-30 12:07:11.071   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.071   Installing the file.
+2026-12-30 12:07:11.075   Successfully installed the file.
+2026-12-30 12:07:11.075   -- File entry --
+2026-12-30 12:07:11.075   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_ru.qm
+2026-12-30 12:07:11.075   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.075   Installing the file.
+2026-12-30 12:07:11.079   Successfully installed the file.
+2026-12-30 12:07:11.079   -- File entry --
+2026-12-30 12:07:11.079   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_sk.qm
+2026-12-30 12:07:11.079   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.079   Installing the file.
+2026-12-30 12:07:11.081   Successfully installed the file.
+2026-12-30 12:07:11.081   -- File entry --
+2026-12-30 12:07:11.081   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_sv.qm
+2026-12-30 12:07:11.081   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.081   Installing the file.
+2026-12-30 12:07:11.087   Successfully installed the file.
+2026-12-30 12:07:11.087   -- File entry --
+2026-12-30 12:07:11.087   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_tr.qm
+2026-12-30 12:07:11.087   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.087   Installing the file.
+2026-12-30 12:07:11.091   Successfully installed the file.
+2026-12-30 12:07:11.091   -- File entry --
+2026-12-30 12:07:11.091   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_uk.qm
+2026-12-30 12:07:11.091   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.091   Installing the file.
+2026-12-30 12:07:11.093   Successfully installed the file.
+2026-12-30 12:07:11.093   -- File entry --
+2026-12-30 12:07:11.093   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_zh_CN.qm
+2026-12-30 12:07:11.093   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.093   Installing the file.
+2026-12-30 12:07:11.097   Successfully installed the file.
+2026-12-30 12:07:11.097   -- File entry --
+2026-12-30 12:07:11.097   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qtbase_zh_TW.qm
+2026-12-30 12:07:11.099   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.099   Installing the file.
+2026-12-30 12:07:11.104   Successfully installed the file.
+2026-12-30 12:07:11.104   -- File entry --
+2026-12-30 12:07:11.104   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_ar.qm
+2026-12-30 12:07:11.105   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.105   Installing the file.
+2026-12-30 12:07:11.105   Successfully installed the file.
+2026-12-30 12:07:11.105   -- File entry --
+2026-12-30 12:07:11.105   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_bg.qm
+2026-12-30 12:07:11.106   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.106   Installing the file.
+2026-12-30 12:07:11.106   Successfully installed the file.
+2026-12-30 12:07:11.106   -- File entry --
+2026-12-30 12:07:11.106   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_ca.qm
+2026-12-30 12:07:11.106   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.106   Installing the file.
+2026-12-30 12:07:11.107   Successfully installed the file.
+2026-12-30 12:07:11.107   -- File entry --
+2026-12-30 12:07:11.107   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_cs.qm
+2026-12-30 12:07:11.107   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.107   Installing the file.
+2026-12-30 12:07:11.108   Successfully installed the file.
+2026-12-30 12:07:11.108   -- File entry --
+2026-12-30 12:07:11.108   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_da.qm
+2026-12-30 12:07:11.108   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.108   Installing the file.
+2026-12-30 12:07:11.109   Successfully installed the file.
+2026-12-30 12:07:11.109   -- File entry --
+2026-12-30 12:07:11.109   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_de.qm
+2026-12-30 12:07:11.109   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.109   Installing the file.
+2026-12-30 12:07:11.110   Successfully installed the file.
+2026-12-30 12:07:11.110   -- File entry --
+2026-12-30 12:07:11.110   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_en.qm
+2026-12-30 12:07:11.110   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.110   Installing the file.
+2026-12-30 12:07:11.110   Successfully installed the file.
+2026-12-30 12:07:11.110   -- File entry --
+2026-12-30 12:07:11.111   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_es.qm
+2026-12-30 12:07:11.111   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.111   Installing the file.
+2026-12-30 12:07:11.111   Successfully installed the file.
+2026-12-30 12:07:11.111   -- File entry --
+2026-12-30 12:07:11.111   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_fa.qm
+2026-12-30 12:07:11.111   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.111   Installing the file.
+2026-12-30 12:07:11.112   Successfully installed the file.
+2026-12-30 12:07:11.112   -- File entry --
+2026-12-30 12:07:11.112   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_fi.qm
+2026-12-30 12:07:11.112   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.112   Installing the file.
+2026-12-30 12:07:11.113   Successfully installed the file.
+2026-12-30 12:07:11.113   -- File entry --
+2026-12-30 12:07:11.113   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_fr.qm
+2026-12-30 12:07:11.113   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.113   Installing the file.
+2026-12-30 12:07:11.113   Successfully installed the file.
+2026-12-30 12:07:11.114   -- File entry --
+2026-12-30 12:07:11.114   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_gd.qm
+2026-12-30 12:07:11.114   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.114   Installing the file.
+2026-12-30 12:07:11.114   Successfully installed the file.
+2026-12-30 12:07:11.114   -- File entry --
+2026-12-30 12:07:11.114   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_gl.qm
+2026-12-30 12:07:11.114   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.114   Installing the file.
+2026-12-30 12:07:11.122   Successfully installed the file.
+2026-12-30 12:07:11.122   -- File entry --
+2026-12-30 12:07:11.122   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_he.qm
+2026-12-30 12:07:11.122   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.122   Installing the file.
+2026-12-30 12:07:11.122   Successfully installed the file.
+2026-12-30 12:07:11.122   -- File entry --
+2026-12-30 12:07:11.122   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_ar.qm
+2026-12-30 12:07:11.122   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.122   Installing the file.
+2026-12-30 12:07:11.123   Successfully installed the file.
+2026-12-30 12:07:11.123   -- File entry --
+2026-12-30 12:07:11.123   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_bg.qm
+2026-12-30 12:07:11.123   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.123   Installing the file.
+2026-12-30 12:07:11.130   Successfully installed the file.
+2026-12-30 12:07:11.130   -- File entry --
+2026-12-30 12:07:11.130   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_ca.qm
+2026-12-30 12:07:11.130   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.130   Installing the file.
+2026-12-30 12:07:11.131   Successfully installed the file.
+2026-12-30 12:07:11.131   -- File entry --
+2026-12-30 12:07:11.131   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_cs.qm
+2026-12-30 12:07:11.131   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.131   Installing the file.
+2026-12-30 12:07:11.131   Successfully installed the file.
+2026-12-30 12:07:11.132   -- File entry --
+2026-12-30 12:07:11.132   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_da.qm
+2026-12-30 12:07:11.132   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.132   Installing the file.
+2026-12-30 12:07:11.132   Successfully installed the file.
+2026-12-30 12:07:11.132   -- File entry --
+2026-12-30 12:07:11.132   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_de.qm
+2026-12-30 12:07:11.133   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.133   Installing the file.
+2026-12-30 12:07:11.134   Successfully installed the file.
+2026-12-30 12:07:11.134   -- File entry --
+2026-12-30 12:07:11.134   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_en.qm
+2026-12-30 12:07:11.134   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.134   Installing the file.
+2026-12-30 12:07:11.137   Successfully installed the file.
+2026-12-30 12:07:11.138   -- File entry --
+2026-12-30 12:07:11.138   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_es.qm
+2026-12-30 12:07:11.138   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.138   Installing the file.
+2026-12-30 12:07:11.142   Successfully installed the file.
+2026-12-30 12:07:11.142   -- File entry --
+2026-12-30 12:07:11.142   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_fr.qm
+2026-12-30 12:07:11.142   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.142   Installing the file.
+2026-12-30 12:07:11.143   Successfully installed the file.
+2026-12-30 12:07:11.143   -- File entry --
+2026-12-30 12:07:11.143   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_gl.qm
+2026-12-30 12:07:11.144   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.144   Installing the file.
+2026-12-30 12:07:11.148   Successfully installed the file.
+2026-12-30 12:07:11.148   -- File entry --
+2026-12-30 12:07:11.148   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_hr.qm
+2026-12-30 12:07:11.148   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.148   Installing the file.
+2026-12-30 12:07:11.148   Successfully installed the file.
+2026-12-30 12:07:11.148   -- File entry --
+2026-12-30 12:07:11.148   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_hu.qm
+2026-12-30 12:07:11.148   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.148   Installing the file.
+2026-12-30 12:07:11.148   Successfully installed the file.
+2026-12-30 12:07:11.148   -- File entry --
+2026-12-30 12:07:11.150   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_it.qm
+2026-12-30 12:07:11.150   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.150   Installing the file.
+2026-12-30 12:07:11.150   Successfully installed the file.
+2026-12-30 12:07:11.150   -- File entry --
+2026-12-30 12:07:11.150   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_ja.qm
+2026-12-30 12:07:11.150   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.150   Installing the file.
+2026-12-30 12:07:11.150   Successfully installed the file.
+2026-12-30 12:07:11.152   -- File entry --
+2026-12-30 12:07:11.152   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_ka.qm
+2026-12-30 12:07:11.152   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.152   Installing the file.
+2026-12-30 12:07:11.153   Successfully installed the file.
+2026-12-30 12:07:11.153   -- File entry --
+2026-12-30 12:07:11.153   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_kk.qm
+2026-12-30 12:07:11.153   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.153   Installing the file.
+2026-12-30 12:07:11.153   Successfully installed the file.
+2026-12-30 12:07:11.153   -- File entry --
+2026-12-30 12:07:11.153   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_ko.qm
+2026-12-30 12:07:11.153   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.153   Installing the file.
+2026-12-30 12:07:11.157   Successfully installed the file.
+2026-12-30 12:07:11.157   -- File entry --
+2026-12-30 12:07:11.157   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_nl.qm
+2026-12-30 12:07:11.157   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.157   Installing the file.
+2026-12-30 12:07:11.158   Successfully installed the file.
+2026-12-30 12:07:11.158   -- File entry --
+2026-12-30 12:07:11.158   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_nn.qm
+2026-12-30 12:07:11.158   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.158   Installing the file.
+2026-12-30 12:07:11.160   Successfully installed the file.
+2026-12-30 12:07:11.160   -- File entry --
+2026-12-30 12:07:11.160   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_pl.qm
+2026-12-30 12:07:11.160   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.160   Installing the file.
+2026-12-30 12:07:11.161   Successfully installed the file.
+2026-12-30 12:07:11.161   -- File entry --
+2026-12-30 12:07:11.161   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_pt_BR.qm
+2026-12-30 12:07:11.161   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.161   Installing the file.
+2026-12-30 12:07:11.388   Successfully installed the file.
+2026-12-30 12:07:11.388   -- File entry --
+2026-12-30 12:07:11.388   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_ru.qm
+2026-12-30 12:07:11.388   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.388   Installing the file.
+2026-12-30 12:07:11.388   Successfully installed the file.
+2026-12-30 12:07:11.388   -- File entry --
+2026-12-30 12:07:11.388   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_sk.qm
+2026-12-30 12:07:11.388   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.388   Installing the file.
+2026-12-30 12:07:11.394   Successfully installed the file.
+2026-12-30 12:07:11.394   -- File entry --
+2026-12-30 12:07:11.394   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_sl.qm
+2026-12-30 12:07:11.394   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.394   Installing the file.
+2026-12-30 12:07:11.394   Successfully installed the file.
+2026-12-30 12:07:11.394   -- File entry --
+2026-12-30 12:07:11.394   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_sv.qm
+2026-12-30 12:07:11.394   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.394   Installing the file.
+2026-12-30 12:07:11.394   Successfully installed the file.
+2026-12-30 12:07:11.394   -- File entry --
+2026-12-30 12:07:11.394   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_tr.qm
+2026-12-30 12:07:11.396   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.396   Installing the file.
+2026-12-30 12:07:11.396   Successfully installed the file.
+2026-12-30 12:07:11.396   -- File entry --
+2026-12-30 12:07:11.396   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_uk.qm
+2026-12-30 12:07:11.396   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.396   Installing the file.
+2026-12-30 12:07:11.396   Successfully installed the file.
+2026-12-30 12:07:11.396   -- File entry --
+2026-12-30 12:07:11.396   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_zh_CN.qm
+2026-12-30 12:07:11.396   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.396   Installing the file.
+2026-12-30 12:07:11.398   Successfully installed the file.
+2026-12-30 12:07:11.398   -- File entry --
+2026-12-30 12:07:11.398   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_help_zh_TW.qm
+2026-12-30 12:07:11.398   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.398   Installing the file.
+2026-12-30 12:07:11.398   Successfully installed the file.
+2026-12-30 12:07:11.398   -- File entry --
+2026-12-30 12:07:11.398   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_hr.qm
+2026-12-30 12:07:11.398   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.398   Installing the file.
+2026-12-30 12:07:11.419   Successfully installed the file.
+2026-12-30 12:07:11.419   -- File entry --
+2026-12-30 12:07:11.419   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_hu.qm
+2026-12-30 12:07:11.419   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.419   Installing the file.
+2026-12-30 12:07:11.419   Successfully installed the file.
+2026-12-30 12:07:11.419   -- File entry --
+2026-12-30 12:07:11.419   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_it.qm
+2026-12-30 12:07:11.419   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.419   Installing the file.
+2026-12-30 12:07:11.419   Successfully installed the file.
+2026-12-30 12:07:11.419   -- File entry --
+2026-12-30 12:07:11.419   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_ja.qm
+2026-12-30 12:07:11.419   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.419   Installing the file.
+2026-12-30 12:07:11.421   Successfully installed the file.
+2026-12-30 12:07:11.421   -- File entry --
+2026-12-30 12:07:11.421   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_ka.qm
+2026-12-30 12:07:11.421   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.421   Installing the file.
+2026-12-30 12:07:11.421   Successfully installed the file.
+2026-12-30 12:07:11.421   -- File entry --
+2026-12-30 12:07:11.421   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_kk.qm
+2026-12-30 12:07:11.421   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.421   Installing the file.
+2026-12-30 12:07:11.423   Successfully installed the file.
+2026-12-30 12:07:11.423   -- File entry --
+2026-12-30 12:07:11.423   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_ko.qm
+2026-12-30 12:07:11.423   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.423   Installing the file.
+2026-12-30 12:07:11.425   Successfully installed the file.
+2026-12-30 12:07:11.425   -- File entry --
+2026-12-30 12:07:11.425   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_lg.qm
+2026-12-30 12:07:11.425   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.425   Installing the file.
+2026-12-30 12:07:11.425   Successfully installed the file.
+2026-12-30 12:07:11.425   -- File entry --
+2026-12-30 12:07:11.425   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_lt.qm
+2026-12-30 12:07:11.425   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.425   Installing the file.
+2026-12-30 12:07:11.429   Successfully installed the file.
+2026-12-30 12:07:11.429   -- File entry --
+2026-12-30 12:07:11.429   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_lv.qm
+2026-12-30 12:07:11.429   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.429   Installing the file.
+2026-12-30 12:07:11.429   Successfully installed the file.
+2026-12-30 12:07:11.429   -- File entry --
+2026-12-30 12:07:11.429   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_nl.qm
+2026-12-30 12:07:11.429   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.429   Installing the file.
+2026-12-30 12:07:11.429   Successfully installed the file.
+2026-12-30 12:07:11.429   -- File entry --
+2026-12-30 12:07:11.429   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_nn.qm
+2026-12-30 12:07:11.429   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.429   Installing the file.
+2026-12-30 12:07:11.431   Successfully installed the file.
+2026-12-30 12:07:11.431   -- File entry --
+2026-12-30 12:07:11.431   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_pl.qm
+2026-12-30 12:07:11.431   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.431   Installing the file.
+2026-12-30 12:07:11.431   Successfully installed the file.
+2026-12-30 12:07:11.431   -- File entry --
+2026-12-30 12:07:11.431   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_pt_BR.qm
+2026-12-30 12:07:11.431   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.431   Installing the file.
+2026-12-30 12:07:11.433   Successfully installed the file.
+2026-12-30 12:07:11.433   -- File entry --
+2026-12-30 12:07:11.433   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_pt_PT.qm
+2026-12-30 12:07:11.433   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.433   Installing the file.
+2026-12-30 12:07:11.433   Successfully installed the file.
+2026-12-30 12:07:11.433   -- File entry --
+2026-12-30 12:07:11.433   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_ru.qm
+2026-12-30 12:07:11.435   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.435   Installing the file.
+2026-12-30 12:07:11.435   Successfully installed the file.
+2026-12-30 12:07:11.435   -- File entry --
+2026-12-30 12:07:11.435   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_sk.qm
+2026-12-30 12:07:11.435   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.435   Installing the file.
+2026-12-30 12:07:11.435   Successfully installed the file.
+2026-12-30 12:07:11.435   -- File entry --
+2026-12-30 12:07:11.435   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_sl.qm
+2026-12-30 12:07:11.435   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.435   Installing the file.
+2026-12-30 12:07:11.439   Successfully installed the file.
+2026-12-30 12:07:11.439   -- File entry --
+2026-12-30 12:07:11.439   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_sv.qm
+2026-12-30 12:07:11.439   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.439   Installing the file.
+2026-12-30 12:07:11.439   Successfully installed the file.
+2026-12-30 12:07:11.441   -- File entry --
+2026-12-30 12:07:11.441   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_tr.qm
+2026-12-30 12:07:11.441   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.441   Installing the file.
+2026-12-30 12:07:11.441   Successfully installed the file.
+2026-12-30 12:07:11.441   -- File entry --
+2026-12-30 12:07:11.441   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_uk.qm
+2026-12-30 12:07:11.441   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.441   Installing the file.
+2026-12-30 12:07:11.445   Successfully installed the file.
+2026-12-30 12:07:11.445   -- File entry --
+2026-12-30 12:07:11.445   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_zh_CN.qm
+2026-12-30 12:07:11.445   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.445   Installing the file.
+2026-12-30 12:07:11.445   Successfully installed the file.
+2026-12-30 12:07:11.445   -- File entry --
+2026-12-30 12:07:11.445   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\PySide6\translations\qt_zh_TW.qm
+2026-12-30 12:07:11.445   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:11.445   Installing the file.
+2026-12-30 12:07:11.447   Successfully installed the file.
+2026-12-30 12:07:11.447   -- File entry --
+2026-12-30 12:07:11.447   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\sherpa_onnx\lib\onnxruntime.dll
+2026-12-30 12:07:11.447   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:11.447   Installing the file.
+2026-12-30 12:07:11.447   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\sherpa_onnx
+2026-12-30 12:07:11.447   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\sherpa_onnx\lib
+2026-12-30 12:07:11.812   Successfully installed the file.
+2026-12-30 12:07:11.812   -- File entry --
+2026-12-30 12:07:11.812   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\sherpa_onnx\lib\sherpa-onnx-c-api.dll
+2026-12-30 12:07:11.812   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:11.812   Installing the file.
+2026-12-30 12:07:11.937   Successfully installed the file.
+2026-12-30 12:07:11.938   -- File entry --
+2026-12-30 12:07:11.938   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\sherpa_onnx\lib\sherpa-onnx-cxx-api.dll
+2026-12-30 12:07:11.938   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:11.938   Installing the file.
+2026-12-30 12:07:11.954   Successfully installed the file.
+2026-12-30 12:07:11.954   -- File entry --
+2026-12-30 12:07:11.954   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\sherpa_onnx\lib\_sherpa_onnx.cp312-win_amd64.pyd
+2026-12-30 12:07:11.954   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:11.954   Installing the file.
+2026-12-30 12:07:12.061   Successfully installed the file.
+2026-12-30 12:07:12.061   -- File entry --
+2026-12-30 12:07:12.061   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\shiboken6\MSVCP140.dll
+2026-12-30 12:07:12.061   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:12.061   Installing the file.
+2026-12-30 12:07:12.061   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\shiboken6
+2026-12-30 12:07:12.073   Successfully installed the file.
+2026-12-30 12:07:12.073   -- File entry --
+2026-12-30 12:07:12.073   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\shiboken6\Shiboken.pyd
+2026-12-30 12:07:12.073   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:12.073   Installing the file.
+2026-12-30 12:07:12.075   Successfully installed the file.
+2026-12-30 12:07:12.075   -- File entry --
+2026-12-30 12:07:12.075   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\shiboken6\shiboken6.abi3.dll
+2026-12-30 12:07:12.075   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:12.075   Installing the file.
+2026-12-30 12:07:12.087   Successfully installed the file.
+2026-12-30 12:07:12.087   -- File entry --
+2026-12-30 12:07:12.087   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\shiboken6\VCRUNTIME140.dll
+2026-12-30 12:07:12.087   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:12.087   Installing the file.
+2026-12-30 12:07:12.091   Successfully installed the file.
+2026-12-30 12:07:12.091   -- File entry --
+2026-12-30 12:07:12.091   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\shiboken6\VCRUNTIME140_1.dll
+2026-12-30 12:07:12.091   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:12.091   Installing the file.
+2026-12-30 12:07:12.093   Successfully installed the file.
+2026-12-30 12:07:12.093   -- File entry --
+2026-12-30 12:07:12.093   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\soxr\soxr_ext.pyd
+2026-12-30 12:07:12.093   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:12.093   Installing the file.
+2026-12-30 12:07:12.093   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\soxr
+2026-12-30 12:07:12.104   Successfully installed the file.
+2026-12-30 12:07:12.104   -- File entry --
+2026-12-30 12:07:12.104   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\soxr.libs\msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll
+2026-12-30 12:07:12.104   Time stamp of our file: 2026-12-28 06:09:10.000
+2026-12-30 12:07:12.104   Installing the file.
+2026-12-30 12:07:12.104   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\soxr.libs
+2026-12-30 12:07:12.114   Successfully installed the file.
+2026-12-30 12:07:12.114   -- File entry --
+2026-12-30 12:07:12.114   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_sounddevice_data\portaudio-binaries\libportaudio.dylib
+2026-12-30 12:07:12.114   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:12.114   Installing the file.
+2026-12-30 12:07:12.114   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_sounddevice_data
+2026-12-30 12:07:12.114   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_sounddevice_data\portaudio-binaries
+2026-12-30 12:07:12.120   Successfully installed the file.
+2026-12-30 12:07:12.120   -- File entry --
+2026-12-30 12:07:12.120   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_sounddevice_data\portaudio-binaries\libportaudio32bit-asio.dll
+2026-12-30 12:07:12.120   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:12.120   Installing the file.
+2026-12-30 12:07:12.130   Successfully installed the file.
+2026-12-30 12:07:12.130   -- File entry --
+2026-12-30 12:07:12.130   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_sounddevice_data\portaudio-binaries\libportaudio32bit.dll
+2026-12-30 12:07:12.130   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:12.130   Installing the file.
+2026-12-30 12:07:12.136   Successfully installed the file.
+2026-12-30 12:07:12.136   -- File entry --
+2026-12-30 12:07:12.136   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_sounddevice_data\portaudio-binaries\libportaudio64bit-asio.dll
+2026-12-30 12:07:12.136   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:12.136   Installing the file.
+2026-12-30 12:07:12.144   Successfully installed the file.
+2026-12-30 12:07:12.144   -- File entry --
+2026-12-30 12:07:12.144   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_sounddevice_data\portaudio-binaries\libportaudio64bit.dll
+2026-12-30 12:07:12.144   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:12.144   Installing the file.
+2026-12-30 12:07:12.150   Successfully installed the file.
+2026-12-30 12:07:12.150   -- File entry --
+2026-12-30 12:07:12.150   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_sounddevice_data\portaudio-binaries\libportaudioarm64-asio.dll
+2026-12-30 12:07:12.150   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:12.150   Installing the file.
+2026-12-30 12:07:12.158   Successfully installed the file.
+2026-12-30 12:07:12.158   -- File entry --
+2026-12-30 12:07:12.158   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_sounddevice_data\portaudio-binaries\libportaudioarm64.dll
+2026-12-30 12:07:12.158   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:12.158   Installing the file.
+2026-12-30 12:07:12.162   Successfully installed the file.
+2026-12-30 12:07:12.162   -- File entry --
+2026-12-30 12:07:12.162   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_sounddevice_data\portaudio-binaries\README.md
+2026-12-30 12:07:12.162   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:12.162   Installing the file.
+2026-12-30 12:07:12.162   Successfully installed the file.
+2026-12-30 12:07:12.162   -- File entry --
+2026-12-30 12:07:12.162   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_soundfile_data\COPYING
+2026-12-30 12:07:12.162   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:12.162   Installing the file.
+2026-12-30 12:07:12.162   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_soundfile_data
+2026-12-30 12:07:12.164   Successfully installed the file.
+2026-12-30 12:07:12.164   -- File entry --
+2026-12-30 12:07:12.164   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\_internal\_soundfile_data\libsndfile_x64.dll
+2026-12-30 12:07:12.164   Time stamp of our file: 2026-12-28 06:09:08.000
+2026-12-30 12:07:12.164   Installing the file.
+2026-12-30 12:07:12.223   Successfully installed the file.
+2026-12-30 12:07:12.223   -- File entry --
+2026-12-30 12:07:12.223   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\LICENCAS.txt
+2026-12-30 12:07:12.225   Time stamp of our file: 2026-12-28 06:07:22.000
+2026-12-30 12:07:12.225   Installing the file.
+2026-12-30 12:07:12.225   Successfully installed the file.
+2026-12-30 12:07:12.225   -- File entry --
+2026-12-30 12:07:12.225   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\AVISO-GEMMA.txt
+2026-12-30 12:07:12.225   Time stamp of our file: 2026-12-28 06:07:22.000
+2026-12-30 12:07:12.225   Installing the file.
+2026-12-30 12:07:12.225   Successfully installed the file.
+2026-12-30 12:07:12.225   -- File entry --
+2026-12-30 12:07:12.225   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\silero_vad_v5.onnx
+2026-12-30 12:07:12.225   Time stamp of our file: 2026-12-27 12:05:24.000
+2026-12-30 12:07:12.225   Installing the file.
+2026-12-30 12:07:12.225   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos
+2026-12-30 12:07:12.330   Successfully installed the file.
+2026-12-30 12:07:12.330   -- File entry --
+2026-12-30 12:07:12.330   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-whisper-turbo\turbo-decoder.int8.onnx
+2026-12-30 12:07:12.330   Time stamp of our file: 2024-10-02 09:53:30.000
+2026-12-30 12:07:12.330   Installing the file.
+2026-12-30 12:07:12.330   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-whisper-turbo
+2026-12-30 12:07:23.092   Successfully installed the file.
+2026-12-30 12:07:23.092   -- File entry --
+2026-12-30 12:07:23.092   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-whisper-turbo\turbo-encoder.int8.onnx
+2026-12-30 12:07:23.092   Time stamp of our file: 2024-10-02 09:53:14.000
+2026-12-30 12:07:23.092   Installing the file.
+2026-12-30 12:07:46.028   Successfully installed the file.
+2026-12-30 12:07:46.030   -- File entry --
+2026-12-30 12:07:46.030   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-whisper-turbo\turbo-tokens.txt
+2026-12-30 12:07:46.030   Time stamp of our file: 2024-10-02 09:50:18.000
+2026-12-30 12:07:46.030   Installing the file.
+2026-12-30 12:07:46.051   Successfully installed the file.
+2026-12-30 12:07:46.051   -- File entry --
+2026-12-30 12:07:46.052   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-ced-tiny-audio-tagging-2024-04-19\class_labels_indices.csv
+2026-12-30 12:07:46.052   Time stamp of our file: 2024-04-22 02:12:28.000
+2026-12-30 12:07:46.052   Installing the file.
+2026-12-30 12:07:46.052   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-ced-tiny-audio-tagging-2024-04-19
+2026-12-30 12:07:46.054   Successfully installed the file.
+2026-12-30 12:07:46.055   -- File entry --
+2026-12-30 12:07:46.055   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-ced-tiny-audio-tagging-2024-04-19\model.int8.onnx
+2026-12-30 12:07:46.055   Time stamp of our file: 2024-04-22 02:12:28.000
+2026-12-30 12:07:46.055   Installing the file.
+2026-12-30 12:07:46.328   Successfully installed the file.
+2026-12-30 12:07:46.328   -- File entry --
+2026-12-30 12:07:46.328   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-ced-tiny-audio-tagging-2024-04-19\README.md
+2026-12-30 12:07:46.328   Time stamp of our file: 2024-04-22 02:12:28.000
+2026-12-30 12:07:46.328   Installing the file.
+2026-12-30 12:07:46.330   Successfully installed the file.
+2026-12-30 12:07:46.330   -- File entry --
+2026-12-30 12:07:46.330   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-supertonic-3-tts-int8-2026-05-11\duration_predictor.int8.onnx
+2026-12-30 12:07:46.330   Time stamp of our file: 2026-05-13 01:37:06.000
+2026-12-30 12:07:46.330   Installing the file.
+2026-12-30 12:07:46.330   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-supertonic-3-tts-int8-2026-05-11
+2026-12-30 12:07:46.522   Successfully installed the file.
+2026-12-30 12:07:46.522   -- File entry --
+2026-12-30 12:07:46.522   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-supertonic-3-tts-int8-2026-05-11\LICENSE
+2026-12-30 12:07:46.522   Time stamp of our file: 2026-05-13 01:37:06.000
+2026-12-30 12:07:46.522   Installing the file.
+2026-12-30 12:07:46.524   Successfully installed the file.
+2026-12-30 12:07:46.524   -- File entry --
+2026-12-30 12:07:46.524   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-supertonic-3-tts-int8-2026-05-11\README.md
+2026-12-30 12:07:46.524   Time stamp of our file: 2026-05-13 01:37:06.000
+2026-12-30 12:07:46.524   Installing the file.
+2026-12-30 12:07:46.599   Successfully installed the file.
+2026-12-30 12:07:46.599   -- File entry --
+2026-12-30 12:07:46.599   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-supertonic-3-tts-int8-2026-05-11\text_encoder.int8.onnx
+2026-12-30 12:07:46.599   Time stamp of our file: 2026-05-13 01:37:06.000
+2026-12-30 12:07:46.599   Installing the file.
+2026-12-30 12:07:48.461   Successfully installed the file.
+2026-12-30 12:07:48.461   -- File entry --
+2026-12-30 12:07:48.461   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-supertonic-3-tts-int8-2026-05-11\tts.json
+2026-12-30 12:07:48.461   Time stamp of our file: 2026-05-13 01:37:08.000
+2026-12-30 12:07:48.461   Installing the file.
+2026-12-30 12:07:48.461   Successfully installed the file.
+2026-12-30 12:07:48.461   -- File entry --
+2026-12-30 12:07:48.461   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-supertonic-3-tts-int8-2026-05-11\unicode_indexer.bin
+2026-12-30 12:07:48.461   Time stamp of our file: 2026-05-13 01:37:08.000
+2026-12-30 12:07:48.461   Installing the file.
+2026-12-30 12:07:48.465   Successfully installed the file.
+2026-12-30 12:07:48.465   -- File entry --
+2026-12-30 12:07:48.465   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-supertonic-3-tts-int8-2026-05-11\vector_estimator.int8.onnx
+2026-12-30 12:07:48.465   Time stamp of our file: 2026-05-13 01:37:08.000
+2026-12-30 12:07:48.465   Installing the file.
+2026-12-30 12:07:52.259   Successfully installed the file.
+2026-12-30 12:07:52.259   -- File entry --
+2026-12-30 12:07:52.259   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-supertonic-3-tts-int8-2026-05-11\vocoder.int8.onnx
+2026-12-30 12:07:52.259   Time stamp of our file: 2026-05-13 01:37:08.000
+2026-12-30 12:07:52.259   Installing the file.
+2026-12-30 12:07:53.478   Successfully installed the file.
+2026-12-30 12:07:53.478   -- File entry --
+2026-12-30 12:07:53.478   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\sherpa-onnx-supertonic-3-tts-int8-2026-05-11\voice.bin
+2026-12-30 12:07:53.478   Time stamp of our file: 2026-05-13 01:37:08.000
+2026-12-30 12:07:53.478   Installing the file.
+2026-12-30 12:07:53.505   Successfully installed the file.
+2026-12-30 12:07:53.505   -- File entry --
+2026-12-30 12:07:53.505   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\kokoro-multi-lang-v1_0\date-zh.fst
+2026-12-30 12:07:53.505   Time stamp of our file: 2026-12-26 14:32:32.000
+2026-12-30 12:07:53.505   Installing the file.
+2026-12-30 12:07:53.505   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\kokoro-multi-lang-v1_0
+2026-12-30 12:07:53.505   Successfully installed the file.
+2026-12-30 12:07:53.505   -- File entry --
+2026-12-30 12:07:53.505   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\kokoro-multi-lang-v1_0\lexicon-us-en.txt
+2026-12-30 12:07:53.505   Time stamp of our file: 2026-12-26 14:32:32.000
+2026-12-30 12:07:53.505   Installing the file.
+2026-12-30 12:07:53.705   Successfully installed the file.
+2026-12-30 12:07:53.705   -- File entry --
+2026-12-30 12:07:53.705   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\kokoro-multi-lang-v1_0\lexicon-zh.txt
+2026-12-30 12:07:53.705   Time stamp of our file: 2026-12-26 14:32:32.000
+2026-12-30 12:07:53.705   Installing the file.
+2026-12-30 12:07:53.750   Successfully installed the file.
+2026-12-30 12:07:53.750   -- File entry --
+2026-12-30 12:07:53.750   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\kokoro-multi-lang-v1_0\LICENSE
+2026-12-30 12:07:53.753   Time stamp of our file: 2026-12-26 14:32:32.000
+2026-12-30 12:07:53.753   Installing the file.
+2026-12-30 12:07:53.753   Successfully installed the file.
+2026-12-30 12:07:53.753   -- File entry --
+2026-12-30 12:07:53.753   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\kokoro-multi-lang-v1_0\model.onnx
+2026-12-30 12:07:53.753   Time stamp of our file: 2026-12-26 14:32:32.000
+2026-12-30 12:07:53.753   Installing the file.
+2026-12-30 12:08:10.490   Successfully installed the file.
+2026-12-30 12:08:10.490   -- File entry --
+2026-12-30 12:08:10.490   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\kokoro-multi-lang-v1_0\number-zh.fst
+2026-12-30 12:08:10.490   Time stamp of our file: 2026-12-26 14:32:32.000
+2026-12-30 12:08:10.490   Installing the file.
+2026-12-30 12:08:10.492   Successfully installed the file.
+2026-12-30 12:08:10.492   -- File entry --
+2026-12-30 12:08:10.492   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\kokoro-multi-lang-v1_0\phone-zh.fst
+2026-12-30 12:08:10.492   Time stamp of our file: 2026-12-26 14:32:32.000
+2026-12-30 12:08:10.492   Installing the file.
+2026-12-30 12:08:10.494   Successfully installed the file.
+2026-12-30 12:08:10.494   -- File entry --
+2026-12-30 12:08:10.494   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\kokoro-multi-lang-v1_0\README.md
+2026-12-30 12:08:10.494   Time stamp of our file: 2026-12-26 14:32:32.000
+2026-12-30 12:08:10.494   Installing the file.
+2026-12-30 12:08:10.494   Successfully installed the file.
+2026-12-30 12:08:10.494   -- File entry --
+2026-12-30 12:08:10.494   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\kokoro-multi-lang-v1_0\tokens.txt
+2026-12-30 12:08:10.494   Time stamp of our file: 2026-12-26 14:32:32.000
+2026-12-30 12:08:10.494   Installing the file.
+2026-12-30 12:08:10.496   Successfully installed the file.
+2026-12-30 12:08:10.496   -- File entry --
+2026-12-30 12:08:10.496   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\kokoro-multi-lang-v1_0\voices.bin
+2026-12-30 12:08:10.496   Time stamp of our file: 2026-12-26 14:32:32.000
+2026-12-30 12:08:10.496   Installing the file.
+2026-12-30 12:08:11.721   Successfully installed the file.
+2026-12-30 12:08:11.721   -- File entry --
+2026-12-30 12:08:11.721   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\llama-server.exe
+2026-12-30 12:08:11.721   Time stamp of our file: 2026-12-28 01:44:56.000
+2026-12-30 12:08:11.721   Installing the file.
+2026-12-30 12:08:11.721   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama
+2026-12-30 12:08:11.723   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda
+2026-12-30 12:08:11.723   Successfully installed the file.
+2026-12-30 12:08:11.723   -- File entry --
+2026-12-30 12:08:11.723   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\cublas64_12.dll
+2026-12-30 12:08:11.723   Time stamp of our file: 2026-12-28 01:44:58.000
+2026-12-30 12:08:11.723   Installing the file.
+2026-12-30 12:08:14.937   Successfully installed the file.
+2026-12-30 12:08:14.937   -- File entry --
+2026-12-30 12:08:14.937   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\cublasLt64_12.dll
+2026-12-30 12:08:14.937   Time stamp of our file: 2026-12-28 01:45:02.000
+2026-12-30 12:08:14.937   Installing the file.
+2026-12-30 12:08:27.758   Successfully installed the file.
+2026-12-30 12:08:27.758   -- File entry --
+2026-12-30 12:08:27.758   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\cudart64_12.dll
+2026-12-30 12:08:27.758   Time stamp of our file: 2026-12-28 01:45:02.000
+2026-12-30 12:08:27.758   Installing the file.
+2026-12-30 12:08:27.769   Successfully installed the file.
+2026-12-30 12:08:27.769   -- File entry --
+2026-12-30 12:08:27.769   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-base.dll
+2026-12-30 12:08:27.771   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:27.771   Installing the file.
+2026-12-30 12:08:27.792   Successfully installed the file.
+2026-12-30 12:08:27.792   -- File entry --
+2026-12-30 12:08:27.792   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cpu-alderlake.dll
+2026-12-30 12:08:27.792   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:27.792   Installing the file.
+2026-12-30 12:08:27.827   Successfully installed the file.
+2026-12-30 12:08:27.827   -- File entry --
+2026-12-30 12:08:27.827   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cpu-cannonlake.dll
+2026-12-30 12:08:27.827   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:27.827   Installing the file.
+2026-12-30 12:08:27.860   Successfully installed the file.
+2026-12-30 12:08:27.860   -- File entry --
+2026-12-30 12:08:27.860   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cpu-cascadelake.dll
+2026-12-30 12:08:27.860   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:27.860   Installing the file.
+2026-12-30 12:08:27.884   Successfully installed the file.
+2026-12-30 12:08:27.884   -- File entry --
+2026-12-30 12:08:27.884   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cpu-cooperlake.dll
+2026-12-30 12:08:27.884   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:27.884   Installing the file.
+2026-12-30 12:08:27.904   Successfully installed the file.
+2026-12-30 12:08:27.906   -- File entry --
+2026-12-30 12:08:27.906   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cpu-haswell.dll
+2026-12-30 12:08:27.906   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:27.906   Installing the file.
+2026-12-30 12:08:27.925   Successfully installed the file.
+2026-12-30 12:08:27.925   -- File entry --
+2026-12-30 12:08:27.925   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cpu-icelake.dll
+2026-12-30 12:08:27.925   Time stamp of our file: 2026-12-28 01:44:56.000
+2026-12-30 12:08:27.925   Installing the file.
+2026-12-30 12:08:27.947   Successfully installed the file.
+2026-12-30 12:08:27.947   -- File entry --
+2026-12-30 12:08:27.947   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cpu-ivybridge.dll
+2026-12-30 12:08:27.947   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:27.947   Installing the file.
+2026-12-30 12:08:27.973   Successfully installed the file.
+2026-12-30 12:08:27.973   -- File entry --
+2026-12-30 12:08:27.973   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cpu-piledriver.dll
+2026-12-30 12:08:27.973   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:27.973   Installing the file.
+2026-12-30 12:08:27.993   Successfully installed the file.
+2026-12-30 12:08:27.993   -- File entry --
+2026-12-30 12:08:27.993   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cpu-sandybridge.dll
+2026-12-30 12:08:27.993   Time stamp of our file: 2026-12-28 01:44:56.000
+2026-12-30 12:08:27.993   Installing the file.
+2026-12-30 12:08:28.010   Successfully installed the file.
+2026-12-30 12:08:28.010   -- File entry --
+2026-12-30 12:08:28.010   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cpu-sapphirerapids.dll
+2026-12-30 12:08:28.010   Time stamp of our file: 2026-12-28 01:44:56.000
+2026-12-30 12:08:28.010   Installing the file.
+2026-12-30 12:08:28.038   Successfully installed the file.
+2026-12-30 12:08:28.038   -- File entry --
+2026-12-30 12:08:28.038   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cpu-skylakex.dll
+2026-12-30 12:08:28.038   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:28.038   Installing the file.
+2026-12-30 12:08:28.061   Successfully installed the file.
+2026-12-30 12:08:28.061   -- File entry --
+2026-12-30 12:08:28.061   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cpu-sse42.dll
+2026-12-30 12:08:28.063   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:28.063   Installing the file.
+2026-12-30 12:08:28.085   Successfully installed the file.
+2026-12-30 12:08:28.085   -- File entry --
+2026-12-30 12:08:28.085   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cpu-x64.dll
+2026-12-30 12:08:28.085   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:28.085   Installing the file.
+2026-12-30 12:08:28.103   Successfully installed the file.
+2026-12-30 12:08:28.103   -- File entry --
+2026-12-30 12:08:28.103   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cpu-zen4.dll
+2026-12-30 12:08:28.103   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:28.103   Installing the file.
+2026-12-30 12:08:28.123   Successfully installed the file.
+2026-12-30 12:08:28.123   -- File entry --
+2026-12-30 12:08:28.123   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-cuda.dll
+2026-12-30 12:08:28.123   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:28.123   Installing the file.
+2026-12-30 12:08:43.056   Successfully installed the file.
+2026-12-30 12:08:43.056   -- File entry --
+2026-12-30 12:08:43.056   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml-rpc.dll
+2026-12-30 12:08:43.056   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:43.056   Installing the file.
+2026-12-30 12:08:43.062   Successfully installed the file.
+2026-12-30 12:08:43.062   -- File entry --
+2026-12-30 12:08:43.062   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\ggml.dll
+2026-12-30 12:08:43.062   Time stamp of our file: 2026-12-28 01:44:56.000
+2026-12-30 12:08:43.062   Installing the file.
+2026-12-30 12:08:43.064   Successfully installed the file.
+2026-12-30 12:08:43.064   -- File entry --
+2026-12-30 12:08:43.064   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\libomp.dll
+2026-12-30 12:08:43.066   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:43.066   Installing the file.
+2026-12-30 12:08:43.087   Successfully installed the file.
+2026-12-30 12:08:43.087   -- File entry --
+2026-12-30 12:08:43.087   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\llama-batched-bench-impl.dll
+2026-12-30 12:08:43.087   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:43.087   Installing the file.
+2026-12-30 12:08:43.089   Successfully installed the file.
+2026-12-30 12:08:43.089   -- File entry --
+2026-12-30 12:08:43.089   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\llama-bench-impl.dll
+2026-12-30 12:08:43.089   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:43.089   Installing the file.
+2026-12-30 12:08:43.099   Successfully installed the file.
+2026-12-30 12:08:43.099   -- File entry --
+2026-12-30 12:08:43.099   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\llama-cli-impl.dll
+2026-12-30 12:08:43.099   Time stamp of our file: 2026-12-28 01:44:56.000
+2026-12-30 12:08:43.099   Installing the file.
+2026-12-30 12:08:43.178   Successfully installed the file.
+2026-12-30 12:08:43.178   -- File entry --
+2026-12-30 12:08:43.178   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\llama-common.dll
+2026-12-30 12:08:43.178   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:43.178   Installing the file.
+2026-12-30 12:08:43.327   Successfully installed the file.
+2026-12-30 12:08:43.327   -- File entry --
+2026-12-30 12:08:43.327   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\llama-completion-impl.dll
+2026-12-30 12:08:43.327   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:43.327   Installing the file.
+2026-12-30 12:08:43.331   Successfully installed the file.
+2026-12-30 12:08:43.331   -- File entry --
+2026-12-30 12:08:43.331   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\llama-fit-params-impl.dll
+2026-12-30 12:08:43.331   Time stamp of our file: 2026-12-28 01:44:56.000
+2026-12-30 12:08:43.331   Installing the file.
+2026-12-30 12:08:43.333   Successfully installed the file.
+2026-12-30 12:08:43.333   -- File entry --
+2026-12-30 12:08:43.333   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\llama-perplexity-impl.dll
+2026-12-30 12:08:43.333   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:43.333   Installing the file.
+2026-12-30 12:08:43.338   Successfully installed the file.
+2026-12-30 12:08:43.338   -- File entry --
+2026-12-30 12:08:43.338   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\llama-quantize-impl.dll
+2026-12-30 12:08:43.338   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:43.338   Installing the file.
+2026-12-30 12:08:43.342   Successfully installed the file.
+2026-12-30 12:08:43.342   -- File entry --
+2026-12-30 12:08:43.342   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\llama-server-impl.dll
+2026-12-30 12:08:43.342   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:43.342   Installing the file.
+2026-12-30 12:08:43.527   Successfully installed the file.
+2026-12-30 12:08:43.529   -- File entry --
+2026-12-30 12:08:43.529   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\llama.dll
+2026-12-30 12:08:43.529   Time stamp of our file: 2026-12-28 01:44:56.000
+2026-12-30 12:08:43.529   Installing the file.
+2026-12-30 12:08:43.622   Successfully installed the file.
+2026-12-30 12:08:43.622   -- File entry --
+2026-12-30 12:08:43.622   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\mtmd.dll
+2026-12-30 12:08:43.622   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:43.622   Installing the file.
+2026-12-30 12:08:43.699   Successfully installed the file.
+2026-12-30 12:08:43.699   -- File entry --
+2026-12-30 12:08:43.699   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cuda\LICENSE-LLVM-OpenMP
+2026-12-30 12:08:43.699   Time stamp of our file: 2026-12-28 01:44:54.000
+2026-12-30 12:08:43.699   Installing the file.
+2026-12-30 12:08:43.701   Successfully installed the file.
+2026-12-30 12:08:43.701   -- File entry --
+2026-12-30 12:08:43.701   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\llama-server.exe
+2026-12-30 12:08:43.701   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:43.701   Installing the file.
+2026-12-30 12:08:43.701   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan
+2026-12-30 12:08:43.701   Successfully installed the file.
+2026-12-30 12:08:43.701   -- File entry --
+2026-12-30 12:08:43.701   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-base.dll
+2026-12-30 12:08:43.701   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:43.701   Installing the file.
+2026-12-30 12:08:43.722   Successfully installed the file.
+2026-12-30 12:08:43.722   -- File entry --
+2026-12-30 12:08:43.722   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-alderlake.dll
+2026-12-30 12:08:43.722   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:43.722   Installing the file.
+2026-12-30 12:08:43.758   Successfully installed the file.
+2026-12-30 12:08:43.758   -- File entry --
+2026-12-30 12:08:43.758   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-cannonlake.dll
+2026-12-30 12:08:43.758   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:43.758   Installing the file.
+2026-12-30 12:08:43.792   Successfully installed the file.
+2026-12-30 12:08:43.792   -- File entry --
+2026-12-30 12:08:43.792   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-cascadelake.dll
+2026-12-30 12:08:43.792   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:43.792   Installing the file.
+2026-12-30 12:08:43.815   Successfully installed the file.
+2026-12-30 12:08:43.815   -- File entry --
+2026-12-30 12:08:43.815   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-cooperlake.dll
+2026-12-30 12:08:43.815   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:43.815   Installing the file.
+2026-12-30 12:08:43.837   Successfully installed the file.
+2026-12-30 12:08:43.837   -- File entry --
+2026-12-30 12:08:43.837   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-haswell.dll
+2026-12-30 12:08:43.837   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:43.837   Installing the file.
+2026-12-30 12:08:43.857   Successfully installed the file.
+2026-12-30 12:08:43.857   -- File entry --
+2026-12-30 12:08:43.857   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-icelake.dll
+2026-12-30 12:08:43.857   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:43.857   Installing the file.
+2026-12-30 12:08:43.878   Successfully installed the file.
+2026-12-30 12:08:43.878   -- File entry --
+2026-12-30 12:08:43.878   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-ivybridge.dll
+2026-12-30 12:08:43.878   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:43.878   Installing the file.
+2026-12-30 12:08:43.904   Successfully installed the file.
+2026-12-30 12:08:43.904   -- File entry --
+2026-12-30 12:08:43.904   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-piledriver.dll
+2026-12-30 12:08:43.904   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:43.904   Installing the file.
+2026-12-30 12:08:43.924   Successfully installed the file.
+2026-12-30 12:08:43.924   -- File entry --
+2026-12-30 12:08:43.924   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-sandybridge.dll
+2026-12-30 12:08:43.924   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:43.924   Installing the file.
+2026-12-30 12:08:43.942   Successfully installed the file.
+2026-12-30 12:08:43.942   -- File entry --
+2026-12-30 12:08:43.942   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-sapphirerapids.dll
+2026-12-30 12:08:43.942   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:43.942   Installing the file.
+2026-12-30 12:08:43.969   Successfully installed the file.
+2026-12-30 12:08:43.969   -- File entry --
+2026-12-30 12:08:43.969   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-skylakex.dll
+2026-12-30 12:08:43.969   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:43.969   Installing the file.
+2026-12-30 12:08:43.995   Successfully installed the file.
+2026-12-30 12:08:43.995   -- File entry --
+2026-12-30 12:08:43.995   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-sse42.dll
+2026-12-30 12:08:43.995   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:43.995   Installing the file.
+2026-12-30 12:08:44.303   Successfully installed the file.
+2026-12-30 12:08:44.303   -- File entry --
+2026-12-30 12:08:44.303   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-x64.dll
+2026-12-30 12:08:44.303   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:44.303   Installing the file.
+2026-12-30 12:08:44.320   Successfully installed the file.
+2026-12-30 12:08:44.320   -- File entry --
+2026-12-30 12:08:44.320   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-zen4.dll
+2026-12-30 12:08:44.321   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:44.321   Installing the file.
+2026-12-30 12:08:44.341   Successfully installed the file.
+2026-12-30 12:08:44.341   -- File entry --
+2026-12-30 12:08:44.341   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-rpc.dll
+2026-12-30 12:08:44.341   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:44.341   Installing the file.
+2026-12-30 12:08:44.349   Successfully installed the file.
+2026-12-30 12:08:44.349   -- File entry --
+2026-12-30 12:08:44.349   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-vulkan.dll
+2026-12-30 12:08:44.349   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:44.349   Installing the file.
+2026-12-30 12:08:45.024   Successfully installed the file.
+2026-12-30 12:08:45.024   -- File entry --
+2026-12-30 12:08:45.024   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml.dll
+2026-12-30 12:08:45.024   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:45.024   Installing the file.
+2026-12-30 12:08:45.026   Successfully installed the file.
+2026-12-30 12:08:45.026   -- File entry --
+2026-12-30 12:08:45.026   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\libomp.dll
+2026-12-30 12:08:45.026   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:45.026   Installing the file.
+2026-12-30 12:08:45.050   Successfully installed the file.
+2026-12-30 12:08:45.050   -- File entry --
+2026-12-30 12:08:45.050   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\llama-batched-bench-impl.dll
+2026-12-30 12:08:45.050   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:45.050   Installing the file.
+2026-12-30 12:08:45.052   Successfully installed the file.
+2026-12-30 12:08:45.052   -- File entry --
+2026-12-30 12:08:45.052   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\llama-bench-impl.dll
+2026-12-30 12:08:45.052   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:45.052   Installing the file.
+2026-12-30 12:08:45.062   Successfully installed the file.
+2026-12-30 12:08:45.062   -- File entry --
+2026-12-30 12:08:45.062   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\llama-cli-impl.dll
+2026-12-30 12:08:45.062   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:45.062   Installing the file.
+2026-12-30 12:08:45.143   Successfully installed the file.
+2026-12-30 12:08:45.143   -- File entry --
+2026-12-30 12:08:45.143   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\llama-common.dll
+2026-12-30 12:08:45.143   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:45.143   Installing the file.
+2026-12-30 12:08:45.293   Successfully installed the file.
+2026-12-30 12:08:45.293   -- File entry --
+2026-12-30 12:08:45.293   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\llama-completion-impl.dll
+2026-12-30 12:08:45.293   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:45.293   Installing the file.
+2026-12-30 12:08:45.297   Successfully installed the file.
+2026-12-30 12:08:45.297   -- File entry --
+2026-12-30 12:08:45.297   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\llama-fit-params-impl.dll
+2026-12-30 12:08:45.297   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:45.297   Installing the file.
+2026-12-30 12:08:45.305   Successfully installed the file.
+2026-12-30 12:08:45.305   -- File entry --
+2026-12-30 12:08:45.305   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\llama-perplexity-impl.dll
+2026-12-30 12:08:45.305   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:45.305   Installing the file.
+2026-12-30 12:08:45.309   Successfully installed the file.
+2026-12-30 12:08:45.309   -- File entry --
+2026-12-30 12:08:45.309   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\llama-quantize-impl.dll
+2026-12-30 12:08:45.311   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:45.311   Installing the file.
+2026-12-30 12:08:45.315   Successfully installed the file.
+2026-12-30 12:08:45.315   -- File entry --
+2026-12-30 12:08:45.315   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\llama-server-impl.dll
+2026-12-30 12:08:45.315   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:45.315   Installing the file.
+2026-12-30 12:08:45.501   Successfully installed the file.
+2026-12-30 12:08:45.501   -- File entry --
+2026-12-30 12:08:45.501   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\llama.dll
+2026-12-30 12:08:45.501   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:45.501   Installing the file.
+2026-12-30 12:08:45.728   Successfully installed the file.
+2026-12-30 12:08:45.728   -- File entry --
+2026-12-30 12:08:45.728   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\mtmd.dll
+2026-12-30 12:08:45.728   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:45.728   Installing the file.
+2026-12-30 12:08:45.791   Successfully installed the file.
+2026-12-30 12:08:45.791   -- File entry --
+2026-12-30 12:08:45.791   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\LICENSE-LLVM-OpenMP
+2026-12-30 12:08:45.791   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:08:45.791   Installing the file.
+2026-12-30 12:08:45.793   Successfully installed the file.
+2026-12-30 12:08:45.793   -- File entry --
+2026-12-30 12:08:45.793   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\llama-server.exe
+2026-12-30 12:08:45.793   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:45.793   Installing the file.
+2026-12-30 12:08:45.793   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu
+2026-12-30 12:08:45.880   Successfully installed the file.
+2026-12-30 12:08:45.880   -- File entry --
+2026-12-30 12:08:45.880   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-base.dll
+2026-12-30 12:08:45.880   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:45.880   Installing the file.
+2026-12-30 12:08:45.902   Successfully installed the file.
+2026-12-30 12:08:45.902   -- File entry --
+2026-12-30 12:08:45.902   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-cpu-alderlake.dll
+2026-12-30 12:08:45.902   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:45.902   Installing the file.
+2026-12-30 12:08:45.938   Successfully installed the file.
+2026-12-30 12:08:45.938   -- File entry --
+2026-12-30 12:08:45.938   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-cpu-cannonlake.dll
+2026-12-30 12:08:45.938   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:45.938   Installing the file.
+2026-12-30 12:08:45.973   Successfully installed the file.
+2026-12-30 12:08:45.973   -- File entry --
+2026-12-30 12:08:45.973   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-cpu-cascadelake.dll
+2026-12-30 12:08:45.973   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:45.973   Installing the file.
+2026-12-30 12:08:46.009   Successfully installed the file.
+2026-12-30 12:08:46.009   -- File entry --
+2026-12-30 12:08:46.009   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-cpu-cooperlake.dll
+2026-12-30 12:08:46.009   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.009   Installing the file.
+2026-12-30 12:08:46.029   Successfully installed the file.
+2026-12-30 12:08:46.030   -- File entry --
+2026-12-30 12:08:46.030   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-cpu-haswell.dll
+2026-12-30 12:08:46.030   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.030   Installing the file.
+2026-12-30 12:08:46.060   Successfully installed the file.
+2026-12-30 12:08:46.060   -- File entry --
+2026-12-30 12:08:46.060   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-cpu-icelake.dll
+2026-12-30 12:08:46.060   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.060   Installing the file.
+2026-12-30 12:08:46.082   Successfully installed the file.
+2026-12-30 12:08:46.082   -- File entry --
+2026-12-30 12:08:46.082   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-cpu-ivybridge.dll
+2026-12-30 12:08:46.082   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.082   Installing the file.
+2026-12-30 12:08:46.111   Successfully installed the file.
+2026-12-30 12:08:46.111   -- File entry --
+2026-12-30 12:08:46.111   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-cpu-piledriver.dll
+2026-12-30 12:08:46.111   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.111   Installing the file.
+2026-12-30 12:08:46.129   Successfully installed the file.
+2026-12-30 12:08:46.129   -- File entry --
+2026-12-30 12:08:46.129   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-cpu-sandybridge.dll
+2026-12-30 12:08:46.129   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.129   Installing the file.
+2026-12-30 12:08:46.149   Successfully installed the file.
+2026-12-30 12:08:46.149   -- File entry --
+2026-12-30 12:08:46.149   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-cpu-sapphirerapids.dll
+2026-12-30 12:08:46.149   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.149   Installing the file.
+2026-12-30 12:08:46.177   Successfully installed the file.
+2026-12-30 12:08:46.177   -- File entry --
+2026-12-30 12:08:46.177   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-cpu-skylakex.dll
+2026-12-30 12:08:46.177   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.177   Installing the file.
+2026-12-30 12:08:46.200   Successfully installed the file.
+2026-12-30 12:08:46.200   -- File entry --
+2026-12-30 12:08:46.200   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-cpu-sse42.dll
+2026-12-30 12:08:46.200   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.200   Installing the file.
+2026-12-30 12:08:46.220   Successfully installed the file.
+2026-12-30 12:08:46.220   -- File entry --
+2026-12-30 12:08:46.220   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-cpu-x64.dll
+2026-12-30 12:08:46.220   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.220   Installing the file.
+2026-12-30 12:08:46.238   Successfully installed the file.
+2026-12-30 12:08:46.238   -- File entry --
+2026-12-30 12:08:46.238   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-cpu-zen4.dll
+2026-12-30 12:08:46.238   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.238   Installing the file.
+2026-12-30 12:08:46.260   Successfully installed the file.
+2026-12-30 12:08:46.260   -- File entry --
+2026-12-30 12:08:46.260   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml-rpc.dll
+2026-12-30 12:08:46.260   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.260   Installing the file.
+2026-12-30 12:08:46.268   Successfully installed the file.
+2026-12-30 12:08:46.268   -- File entry --
+2026-12-30 12:08:46.268   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\ggml.dll
+2026-12-30 12:08:46.268   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.268   Installing the file.
+2026-12-30 12:08:46.270   Successfully installed the file.
+2026-12-30 12:08:46.270   -- File entry --
+2026-12-30 12:08:46.270   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\libomp.dll
+2026-12-30 12:08:46.270   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.270   Installing the file.
+2026-12-30 12:08:46.293   Successfully installed the file.
+2026-12-30 12:08:46.293   -- File entry --
+2026-12-30 12:08:46.293   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\llama-batched-bench-impl.dll
+2026-12-30 12:08:46.293   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.293   Installing the file.
+2026-12-30 12:08:46.295   Successfully installed the file.
+2026-12-30 12:08:46.295   -- File entry --
+2026-12-30 12:08:46.295   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\llama-bench-impl.dll
+2026-12-30 12:08:46.295   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.295   Installing the file.
+2026-12-30 12:08:46.303   Successfully installed the file.
+2026-12-30 12:08:46.303   -- File entry --
+2026-12-30 12:08:46.303   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\llama-cli-impl.dll
+2026-12-30 12:08:46.303   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.303   Installing the file.
+2026-12-30 12:08:46.384   Successfully installed the file.
+2026-12-30 12:08:46.384   -- File entry --
+2026-12-30 12:08:46.384   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\llama-common.dll
+2026-12-30 12:08:46.384   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.384   Installing the file.
+2026-12-30 12:08:46.532   Successfully installed the file.
+2026-12-30 12:08:46.532   -- File entry --
+2026-12-30 12:08:46.532   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\llama-completion-impl.dll
+2026-12-30 12:08:46.532   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.532   Installing the file.
+2026-12-30 12:08:46.536   Successfully installed the file.
+2026-12-30 12:08:46.536   -- File entry --
+2026-12-30 12:08:46.536   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\llama-fit-params-impl.dll
+2026-12-30 12:08:46.536   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.536   Installing the file.
+2026-12-30 12:08:46.536   Successfully installed the file.
+2026-12-30 12:08:46.536   -- File entry --
+2026-12-30 12:08:46.536   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\llama-perplexity-impl.dll
+2026-12-30 12:08:46.538   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.538   Installing the file.
+2026-12-30 12:08:46.542   Successfully installed the file.
+2026-12-30 12:08:46.542   -- File entry --
+2026-12-30 12:08:46.542   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\llama-quantize-impl.dll
+2026-12-30 12:08:46.542   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.542   Installing the file.
+2026-12-30 12:08:46.547   Successfully installed the file.
+2026-12-30 12:08:46.547   -- File entry --
+2026-12-30 12:08:46.547   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\llama-server-impl.dll
+2026-12-30 12:08:46.547   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.547   Installing the file.
+2026-12-30 12:08:46.750   Successfully installed the file.
+2026-12-30 12:08:46.750   -- File entry --
+2026-12-30 12:08:46.750   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\llama.dll
+2026-12-30 12:08:46.750   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.750   Installing the file.
+2026-12-30 12:08:46.844   Successfully installed the file.
+2026-12-30 12:08:46.844   -- File entry --
+2026-12-30 12:08:46.844   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\mtmd.dll
+2026-12-30 12:08:46.844   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.844   Installing the file.
+2026-12-30 12:08:46.907   Successfully installed the file.
+2026-12-30 12:08:46.907   -- File entry --
+2026-12-30 12:08:46.907   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-cpu\LICENSE-LLVM-OpenMP
+2026-12-30 12:08:46.907   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:08:46.907   Installing the file.
+2026-12-30 12:08:46.909   Successfully installed the file.
+2026-12-30 12:08:46.909   -- File entry --
+2026-12-30 12:08:46.909   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\tradutor\translategemma-4b-it-Q4_K_M.gguf
+2026-12-30 12:08:46.909   Time stamp of our file: 2026-12-27 12:06:44.000
+2026-12-30 12:08:46.909   Installing the file.
+2026-12-30 12:08:46.909   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\tradutor
+2026-12-30 12:09:09.080   Successfully installed the file.
+2026-12-30 12:09:09.080   -- File entry --
+2026-12-30 12:09:09.080   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\.ok-cudart
+2026-12-30 12:09:09.080   Time stamp of our file: 2026-12-28 01:45:02.000
+2026-12-30 12:09:09.080   Installing the file.
+2026-12-30 12:09:09.240   Successfully installed the file.
+2026-12-30 12:09:09.240   -- File entry --
+2026-12-30 12:09:09.240   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\.ok-llama-win-cpu
+2026-12-30 12:09:09.240   Time stamp of our file: 2026-12-27 12:06:30.000
+2026-12-30 12:09:09.240   Installing the file.
+2026-12-30 12:09:09.242   Successfully installed the file.
+2026-12-30 12:09:09.242   -- File entry --
+2026-12-30 12:09:09.242   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\.ok-llama-win-cuda
+2026-12-30 12:09:09.242   Time stamp of our file: 2026-12-28 01:44:56.000
+2026-12-30 12:09:09.242   Installing the file.
+2026-12-30 12:09:09.242   Successfully installed the file.
+2026-12-30 12:09:09.242   -- File entry --
+2026-12-30 12:09:09.242   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\.ok-llama-win-vulkan
+2026-12-30 12:09:09.242   Time stamp of our file: 2026-12-27 12:06:28.000
+2026-12-30 12:09:09.242   Installing the file.
+2026-12-30 12:09:09.244   Successfully installed the file.
+2026-12-30 12:09:09.244   -- File entry --
+2026-12-30 12:09:09.244   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\.ok-mt
+2026-12-30 12:09:09.244   Time stamp of our file: 2026-12-27 12:06:46.000
+2026-12-30 12:09:09.244   Installing the file.
+2026-12-30 12:09:09.244   Successfully installed the file.
+2026-12-30 12:09:09.244   -- File entry --
+2026-12-30 12:09:09.244   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\.ok-stt
+2026-12-30 12:09:09.244   Time stamp of our file: 2026-12-27 12:06:14.000
+2026-12-30 12:09:09.244   Installing the file.
+2026-12-30 12:09:09.246   Successfully installed the file.
+2026-12-30 12:09:09.246   -- File entry --
+2026-12-30 12:09:09.246   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\.ok-tagger
+2026-12-30 12:09:09.246   Time stamp of our file: 2026-12-27 12:06:18.000
+2026-12-30 12:09:09.246   Installing the file.
+2026-12-30 12:09:09.246   Successfully installed the file.
+2026-12-30 12:09:09.246   -- File entry --
+2026-12-30 12:09:09.246   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\.ok-vad
+2026-12-30 12:09:09.246   Time stamp of our file: 2026-12-27 12:05:24.000
+2026-12-30 12:09:09.246   Installing the file.
+2026-12-30 12:09:09.248   Successfully installed the file.
+2026-12-30 12:09:09.248   -- File entry --
+2026-12-30 12:09:09.248   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\.ok-voz
+2026-12-30 12:09:09.248   Time stamp of our file: 2026-12-27 12:06:26.000
+2026-12-30 12:09:09.248   Installing the file.
+2026-12-30 12:09:09.254   Successfully installed the file.
+2026-12-30 12:09:09.254   -- File entry --
+2026-12-30 12:09:09.254   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\.ok-voz_zh
+2026-12-30 12:09:09.254   Time stamp of our file: 2026-12-28 01:44:46.000
+2026-12-30 12:09:09.254   Installing the file.
+2026-12-30 12:09:09.319   Successfully installed the file.
+2026-12-30 12:09:09.319   -- Icon entry --
+2026-12-30 12:09:09.319   Dest filename: C:\Users\runneradmin\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\TF Traduz.lnk
+2026-12-30 12:09:09.319   Creating the icon.
+2026-12-30 12:09:10.313   Successfully created the icon.
+2026-12-30 12:09:10.316   -- Icon entry --
+2026-12-30 12:09:10.316   Dest filename: C:\Users\runneradmin\Desktop\TF Traduz.lnk
+2026-12-30 12:09:10.316   Creating the icon.
+2026-12-30 12:09:10.321   Successfully created the icon.
+2026-12-30 12:09:10.332   Saving uninstall information.
+2026-12-30 12:09:10.332   Creating new uninstall key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{994919A7-CD21-4653-BA88-F1A171CE6C92}_is1
+2026-12-30 12:09:10.332   Writing uninstall key values.
+2026-12-30 12:09:10.332   Detected previous administrative 64-bit install? No
+2026-12-30 12:09:10.332   Detected previous administrative 32-bit install? No
+2026-12-30 12:09:10.380   Installation process succeeded.
+2026-12-30 12:09:10.382   Need to restart Windows? No
+2026-12-30 12:09:10.384   Deinitializing Setup.
+2026-12-30 12:09:10.388   Log closed.

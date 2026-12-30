@@ -1,0 +1,110 @@
+# TF Traduz 0.3.0 — conversa de teste
+- sistema: Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 · Python 3.12.16
+- canais: pt, en · idiomas extras na entrada: —
+- relógio: virtual (processamento conta como instantâneo)
+2026-12-30 12:04:18,613 INFO tf_traduz.mt: subindo tradutor: /home/runner/tf-modelos/llama/linux-x64/llama-b12939/llama-server -m /home/runner/tf-modelos/tradutor/translategemma-4b-it-Q4_K_M.gguf --host 127.0.0.1 --port 47151 -c 2048 -np 2 --no-webui --offline --swa-full --cache-ram 0 -dev none --load-mode none -ub 128 -t 4 --log-file /home/runner/work/Tf_Traduz/Tf_Traduz/.tf-home/logs/tradutor.log
+2026-12-30 12:04:22,141 INFO tf_traduz.mt: tradutor no ar em 3.5 s (CPU)
+2026-12-30 12:04:25,953 INFO tf_traduz.session: tradutor: linux-x64, CPU , 1324 ms por frase curta
+- tradutor: CPU (subiu em 7.4 s) · 1324 ms por frase curta · Tradução no processador (escolhido nos Ajustes).
+## Português do Brasil — OK
+- 8 de 8 frases com palavras do Brasil (assistindo, celular, ônibus, trem, arquivo, tela, equipe, trabalhando, café da manhã, banheiro, mouse, registr, usuário, sorvete, calçada, comendo, metrô, te lig); formas de Portugal: 0
+- ✓ “I am watching the game on my cell phone.” → “Estou assistindo ao jogo no meu celular.”
+- ✓ “The bus leaves from the train station at seven.” → “O ônibus sai da estação de trem às sete horas.”
+- ✓ “Please save the file and turn off the screen.” → “Por favor, salve o arquivo e desligue a tela.”
+- ✓ “Our team is working on this project right now.” → “Nossa equipe está trabalhando neste projeto no momento.”
+- ✓ “We had breakfast and then went to the bathroom.” → “Tomamos o café da manhã e depois fomos ao banheiro.”
+- ✓ “Use the mouse to register your user name.” → “Utilize o mouse para registrar seu nome de usuário.”
+- ✓ “The kids are eating ice cream on the sidewalk.” → “As crianças estão comendo sorvete na calçada.”
+- ✓ “I am going to take the subway and call you later.” → “Vou pegar o metrô e te ligo mais tarde.”
+- Para comparar, as mesmas frases pedidas como português de Portugal (pt-PT), que o programa NÃO usa:
+- · “I am watching the game on my cell phone.” → “Estou assistindo ao jogo no meu telemóvel.”
+- · “The bus leaves from the train station at seven.” → “O autocarro sai da estação de comboios às sete da manhã.”
+- · “Please save the file and turn off the screen.” → “Por favor, salve o arquivo e desligue a tela.”
+- · “Our team is working on this project right now.” → “Nossa equipe está trabalhando neste projeto no momento.”
+- · “We had breakfast and then went to the bathroom.” → “Tomámos o pequeno-almoço e depois fomos ao banheiro.”
+2026-12-30 12:04:53,622 INFO tf_traduz.session: reconhecimento no processador; tentativas anteriores: [('placa', 'o reconhecimento novo não está instalado')]
+  Carregando o detector de voz masculina/feminina…
+  Carregando as vozes…
+  Carregando o detector de fala…
+## Entrada (Original)
+-   1.0–  5.6 s · Inglês · voz M · “Good morning everyone. Today we will talk about the results of the third quarter.”
+-   6.8– 11.1 s · Português · voz F · “Bom dia a todos. Eu vou apresentar os planos para o próximo ano.”
+-  12.3– 14.5 s · Inglês · voz M · “Thank you. Let us start with the numbers.”
+-  15.7– 20.2 s · Espanhol · voz F · “Muchas gracias por la invitación. Estoy muy contenta de estar aquí.”
+2026-12-30 12:05:02,688 INFO tf_traduz.engine: trecho 1: 1.4 s, pausa 99.00, en {'pt': 0.01, 'en': 0.97, 'es': 0.01}, pessoa 1 M (-2.6), ouvir 1532 ms, 22 letras
+2026-12-30 12:05:02,688 INFO tf_traduz.engine: trecho 1 dito em en: “Good morning everyone.”
+2026-12-30 12:05:04,797 INFO tf_traduz.engine: trecho 1 para pt (2109 ms): “Good morning everyone.” → “Bom dia a todos.”
+2026-12-30 12:05:05,145 INFO tf_traduz.engine: trecho 1 em pt: traduzir 2109 ms, falar 346 ms (1.2 s, velocidade 1.00), pronta 0.2 s depois da frase, 0.0 s na frente
+2026-12-30 12:05:11,125 INFO tf_traduz.engine: trecho 2: frase ouvida inteira desde o trecho 1 (4.9 s, 2456 ms): a frase anterior tinha acabado
+2026-12-30 12:05:11,125 INFO tf_traduz.engine: trecho 2: 3.5 s, pausa 0.38, en {'pt': 0.01, 'en': 0.97, 'es': 0.01}, pessoa 1 M (-3.2), ouvir 2086 ms, 58 letras
+2026-12-30 12:05:11,125 INFO tf_traduz.engine: trecho 2 dito em en: “Today we will talk about the results of the third quarter.”
+2026-12-30 12:05:12,845 INFO tf_traduz.engine: trecho 2 para pt (1719 ms): “Today we will talk about the results of the third quarter.” → “Hoje, vamos discutir os resultados do terceiro trimestre.”
+2026-12-30 12:05:13,445 INFO tf_traduz.engine: trecho 2 em pt: traduzir 1719 ms, falar 598 ms (3.4 s, velocidade 1.01), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:05:16,299 INFO tf_traduz.engine: trecho 3: 1.5 s, pausa 1.28, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01}, pessoa 2 F (+3.6), ouvir 1499 ms, 16 letras
+2026-12-30 12:05:16,299 INFO tf_traduz.engine: trecho 3 dito em pt: “Bom dia a todos!”
+2026-12-30 12:05:18,772 INFO tf_traduz.engine: trecho 3 para en (2473 ms): “Bom dia a todos!” → “Good morning everyone!”
+2026-12-30 12:05:19,154 INFO tf_traduz.engine: trecho 3 em en: traduzir 2473 ms, falar 381 ms (1.2 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:05:24,920 INFO tf_traduz.engine: trecho 4: frase ouvida inteira desde o trecho 3 (4.5 s, 2388 ms): a frase anterior tinha acabado
+2026-12-30 12:05:24,921 INFO tf_traduz.engine: trecho 4: 2.8 s, pausa 0.57, pt {'pt': 0.97, 'en': 0.01, 'es': 0.01}, pessoa 2 F (+4.4), ouvir 1980 ms, 47 letras
+2026-12-30 12:05:24,921 INFO tf_traduz.engine: trecho 4 dito em pt: “Eu vou apresentar os planos para o próximo ano.”
+2026-12-30 12:05:26,752 INFO tf_traduz.engine: trecho 4 para en (1831 ms): “Eu vou apresentar os planos para o próximo ano.” → “I will be presenting the plans for next year.”
+2026-12-30 12:05:27,244 INFO tf_traduz.engine: trecho 4 em en: traduzir 1831 ms, falar 491 ms (2.0 s, velocidade 1.00), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:05:27,283 INFO tf_traduz.engine: trecho 5: o idioma falado passou de pt para en
+2026-12-30 12:05:28,652 INFO tf_traduz.engine: trecho 5: 0.9 s, pausa 1.34, en {'pt': 0.01, 'en': 0.97, 'es': 0.01}, pessoa 1 M (-5.1), ouvir 1371 ms, 10 letras
+2026-12-30 12:05:28,652 INFO tf_traduz.engine: trecho 5 dito em en: “Thank you.”
+2026-12-30 12:05:29,496 INFO tf_traduz.engine: trecho 5 para pt (844 ms): “Thank you.” → “Obrigado.”
+2026-12-30 12:05:29,849 INFO tf_traduz.engine: trecho 5 em pt: traduzir 844 ms, falar 351 ms (0.7 s, velocidade 1.01), pronta 0.2 s depois da frase, 0.7 s na frente
+2026-12-30 12:05:34,656 INFO tf_traduz.engine: trecho 6: frase ouvida inteira desde o trecho 5 (2.6 s, 1816 ms): a frase anterior tinha acabado
+2026-12-30 12:05:34,656 INFO tf_traduz.engine: trecho 6: 1.7 s, pausa 0.25, en {'pt': 0.01, 'en': 0.97, 'es': 0.01}, pessoa 1 M (-4.7), ouvir 1610 ms, 30 letras
+2026-12-30 12:05:34,656 INFO tf_traduz.engine: trecho 6 dito em en: “Let us start with the numbers.”
+2026-12-30 12:05:35,993 INFO tf_traduz.engine: trecho 6 para pt (1337 ms): “Let us start with the numbers.” → “Vamos começar com os números.”
+2026-12-30 12:05:36,457 INFO tf_traduz.engine: trecho 6 em pt: traduzir 1337 ms, falar 464 ms (1.6 s, velocidade 1.09), pronta 0.0 s depois da frase, 1.0 s na frente
+2026-12-30 12:05:36,493 INFO tf_traduz.engine: trecho 7: o idioma falado passou de en para pt
+2026-12-30 12:05:39,534 INFO tf_traduz.engine: trecho 7: 2.3 s, pausa 1.31, es {'pt': 0.01, 'en': 0.01, 'es': 0.97}, pessoa 2 F (+4.6), ouvir 1710 ms, 33 letras
+2026-12-30 12:05:39,534 INFO tf_traduz.engine: trecho 7: o idioma falado passou de pt para es
+2026-12-30 12:05:39,534 INFO tf_traduz.engine: trecho 7 dito em es: “Muchas gracias por la invitación.”
+2026-12-30 12:05:44,492 INFO tf_traduz.engine: trecho 7 para pt (4958 ms): “Muchas gracias por la invitación.” → “Muito obrigado pelo convite.”
+2026-12-30 12:05:45,604 INFO tf_traduz.engine: trecho 7 em pt: traduzir 4958 ms, falar 1112 ms (1.9 s, velocidade 1.05), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:05:45,726 INFO tf_traduz.engine: trecho 7 para en (6191 ms): “Muchas gracias por la invitación.” → “Thank you very much for the invitation.”
+2026-12-30 12:05:46,205 INFO tf_traduz.engine: trecho 7 em en: traduzir 6191 ms, falar 479 ms (1.8 s, velocidade 1.00), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:05:51,578 INFO tf_traduz.engine: trecho 8: frase ouvida inteira desde o trecho 7 (4.7 s, 2296 ms): a frase anterior tinha acabado
+2026-12-30 12:05:51,578 INFO tf_traduz.engine: trecho 8: 2.2 s, pausa 0.60, es {'pt': 0.01, 'en': 0.01, 'es': 0.97}, pessoa 2 F (+4.5), ouvir 1716 ms, 33 letras
+2026-12-30 12:05:51,578 INFO tf_traduz.engine: trecho 8 dito em es: “Estoy muy contenta de estar aquí.”
+2026-12-30 12:05:54,254 INFO tf_traduz.engine: trecho 8 para pt (2675 ms): “Estoy muy contenta de estar aquí.” → “Estou muito feliz por estar aqui.”
+2026-12-30 12:05:54,257 INFO tf_traduz.engine: trecho 8 para en (2679 ms): “Estoy muy contenta de estar aquí.” → “I'm very happy to be here.”
+2026-12-30 12:05:54,723 INFO tf_traduz.engine: trecho 8 em pt: traduzir 2675 ms, falar 467 ms (2.3 s, velocidade 1.03), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:05:55,100 INFO tf_traduz.engine: trecho 8 em en: traduzir 2679 ms, falar 843 ms (1.4 s, velocidade 1.00), pronta 0.0 s depois da frase, 0.0 s na frente
+## Canal Português — OK
+- ✓ fala 1 (tradução, voz M): 2.5–9.1 s
+- ✓ fala 2 (original, voz F): 9.8–13.7 s
+- ✓ fala 3 (tradução, voz M): 15.1–17.2 s
+- ✓ fala 4 (tradução, voz F): 18.1–19.8 s
+| início | fim | idioma | voz | tom | o que saiu |
+|---|---|---|---|---|---|
+| 2.5 | 3.5 | pt | M | 103 Hz | Bom dia a todos! |
+| 5.8 | 9.1 | pt | M | 112 Hz | Hoje, vamos discutir os resultados do terceiro trimestre. |
+| 9.8 | 10.9 | pt | F | 186 Hz | Bom dia a todos! |
+| 11.3 | 13.7 | pt | F | 222 Hz | Eu vou apresentar os planos para o próximo ano. |
+| 15.1 | 17.2 | pt | M | 111 Hz | Obrigado! Vamos começar com os números. |
+| 18.1 | 19.8 | pt | F | 157 Hz | Muito obrigada pelo convite. |
+| 20.5 | 22.4 | pt | F | 172 Hz | Estou muito feliz por estar aqui. |
+## Canal Inglês — OK
+- ✓ fala 1 (original, voz M): 3.5–8.0 s
+- ✓ fala 2 (tradução, voz F): 9.7–13.2 s
+- ✓ fala 3 (original, voz M): 14.9–15.2 s
+- ✓ fala 4 (tradução, voz F): 15.6–21.7 s
+| início | fim | idioma | voz | tom | o que saiu |
+|---|---|---|---|---|---|
+| 3.5 | 4.5 | en | M | 94 Hz | Good morning everyone. |
+| 4.9 | 8.0 | en | M | 88 Hz | Today we will talk about the results of the third quarter. |
+| 9.7 | 10.7 | en | F | 215 Hz | Good morning everyone. |
+| 11.2 | 13.2 | en | F | 198 Hz | I will be presenting the plans for next year. |
+| 14.9 | 15.2 | en | M | 98 Hz | Thank you |
+| 15.6 | 16.9 | en | M | 82 Hz | Let us start with the numbers. |
+| 18.5 | 21.7 | en | F | 180 Hz | Thank you very much for the invitation. I'm very happy to be here. |
+## Medidas
+- áudio de entrada: 21.4 s · processado em 55.5 s
+- último trecho: ouvir 1663 ms · traduzir 3086 ms · falar 616 ms
+- trechos: 8 · traduções que falharam: 0 · frases descartadas: 0
+- avisos: nenhum
+**RESULTADO: PASSOU**

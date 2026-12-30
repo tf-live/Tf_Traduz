@@ -1,0 +1,2 @@
+load_backend: loaded RPC backend from C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\Users\runneradmin\AppData\Local\Programs\TF Traduz\modelos\llama\win-vulkan\ggml-cpu-zen4.dll

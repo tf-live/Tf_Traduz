@@ -1,0 +1,14 @@
+ENTRADAS
+  pulse [ALSA] · 32 canais · 44100 Hz
+  default [ALSA] · 32 canais · 44100 Hz
+  Default Source [PulseAudio] · 32 canais · 44100 Hz
+  CaboOriginal.monitor [PulseAudio] · 2 canais · 48000 Hz
+  CaboPT.monitor [PulseAudio] · 2 canais · 48000 Hz
+  CaboEN.monitor [PulseAudio] · 2 canais · 44100 Hz
+SAÍDAS
+  pulse [ALSA] · 32 canais · 44100 Hz
+  default [ALSA] · 32 canais · 44100 Hz
+  Default Sink [PulseAudio] · 32 canais · 44100 Hz
+  CaboOriginal [PulseAudio] · 2 canais · 48000 Hz
+  CaboPT [PulseAudio] · 2 canais · 48000 Hz
+  CaboEN [PulseAudio] · 2 canais · 44100 Hz

@@ -1,0 +1,72 @@
+# TF Traduz 0.3.0 — prova com cabos virtuais
+
+- sistema: Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 · executável: não
+- modo: lógica (fala de mentira, um tom por idioma)
+
+- saídas que o programa enxerga: pulse [ALSA]; default [ALSA]; Default Sink [PulseAudio]; CaboOriginal [PulseAudio]; CaboPT [PulseAudio]; CaboEN [PulseAudio]
+- entradas que o programa enxerga: pulse [ALSA]; default [ALSA]; Default Source [PulseAudio]; CaboOriginal.monitor [PulseAudio]; CaboPT.monitor [PulseAudio]; CaboEN.monitor [PulseAudio]
+
+- cabo A: toca em “CaboOriginal [PulseAudio]” (2 canais, 48000 Hz) · grava de “CaboOriginal.monitor [PulseAudio]” (2 canais, 48000 Hz)
+- cabo B: toca em “CaboPT [PulseAudio]” (2 canais, 48000 Hz) · grava de “CaboPT.monitor [PulseAudio]” (2 canais, 48000 Hz)
+- cabo C: toca em “CaboEN [PulseAudio]” (2 canais, 44100 Hz) · grava de “CaboEN.monitor [PulseAudio]” (2 canais, 44100 Hz)
+
+## Três cabos: a conversa entra pelo cabo A; Português sai no B e Inglês no C
+
+2026-12-30 12:02:54,708 INFO tf_traduz.engine: trecho 1: 2.9 s, pausa 99.00, en {'en': 1.0}, pessoa 1 M (-4.0), ouvir 4 ms, 20 letras
+2026-12-30 12:02:54,708 INFO tf_traduz.engine: trecho 1 dito em en: “frase em en de 2.9s.”
+2026-12-30 12:02:54,709 INFO tf_traduz.engine: trecho 1 para pt (0 ms): “frase em en de 2.9s.” → “[pt] frase em en de 2.9s.”
+2026-12-30 12:02:54,712 INFO tf_traduz.engine: trecho 1 em pt: traduzir 0 ms, falar 2 ms (1.5 s, velocidade 1.00), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:02:58,931 INFO tf_traduz.engine: trecho 2: 2.9 s, pausa 1.66, pt {'pt': 1.0}, pessoa 2 F (+4.0), ouvir 10 ms, 20 letras
+2026-12-30 12:02:58,931 INFO tf_traduz.engine: trecho 2 dito em pt: “frase em pt de 2.9s.”
+2026-12-30 12:02:58,931 INFO tf_traduz.engine: trecho 2 para en (0 ms): “frase em pt de 2.9s.” → “[en] frase em pt de 2.9s.”
+2026-12-30 12:02:58,936 INFO tf_traduz.engine: trecho 2 em en: traduzir 0 ms, falar 4 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:03:01,033 INFO tf_traduz.engine: trecho 3: o idioma falado passou de pt para en
+2026-12-30 12:03:02,559 INFO tf_traduz.engine: trecho 3: 2.3 s, pausa 1.66, en {'en': 1.0}, pessoa 1 M (-4.0), ouvir 5 ms, 20 letras
+2026-12-30 12:03:02,560 INFO tf_traduz.engine: trecho 3 dito em en: “frase em en de 2.3s.”
+2026-12-30 12:03:02,560 INFO tf_traduz.engine: trecho 3 para pt (0 ms): “frase em en de 2.3s.” → “[pt] frase em en de 2.3s.”
+2026-12-30 12:03:02,564 INFO tf_traduz.engine: trecho 3 em pt: traduzir 0 ms, falar 3 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+2026-12-30 12:03:04,624 INFO tf_traduz.engine: trecho 4: o idioma falado passou de en para pt
+2026-12-30 12:03:05,366 INFO tf_traduz.engine: trecho 4: o idioma falado passou de pt para es
+2026-12-30 12:03:06,716 INFO tf_traduz.engine: trecho 4: 2.9 s, pausa 1.69, es {'es': 1.0}, pessoa 2 F (+4.0), ouvir 5 ms, 20 letras
+2026-12-30 12:03:06,716 INFO tf_traduz.engine: trecho 4 dito em es: “frase em es de 2.9s.”
+2026-12-30 12:03:06,717 INFO tf_traduz.engine: trecho 4 para pt (0 ms): “frase em es de 2.9s.” → “[pt] frase em es de 2.9s.”
+2026-12-30 12:03:06,717 INFO tf_traduz.engine: trecho 4 para en (0 ms): “frase em es de 2.9s.” → “[en] frase em es de 2.9s.”
+2026-12-30 12:03:06,721 INFO tf_traduz.engine: trecho 4 em pt: traduzir 0 ms, falar 4 ms (1.5 s, velocidade 1.00), pronta 0.0 s depois da frase, 0.0 s na frente
+2026-12-30 12:03:06,722 INFO tf_traduz.engine: trecho 4 em en: traduzir 0 ms, falar 4 ms (1.5 s, velocidade 1.00), pronta 0.1 s depois da frase, 0.0 s na frente
+- ✓ o programa recebeu o Original pelo cabo (pico 0.30)
+- ✓ a luz do idioma falado acompanhou a conversa: Inglês → Português → Inglês → Espanhol
+- ✓ cada canal recebeu o que devia — Português: 1 originais e 3 traduções · Inglês: 2 originais e 2 traduções
+- ✓ nenhum dispositivo deu erro
+- ✓ nenhuma falha dentro do áudio (entrada: 0 blocos perdidos · saídas: pt 0 faltas, en 0 faltas · gravador da prova: 0 perdas)
+- ✓ a conversa chegou inteira ao cabo A (4 falas, tons [500, 300, 500, 700])
+- ✓ gravação do cabo B (canal Português) confere
+    - ✓ fala 1: tradução com a voz certa, começou 0.22 s depois do fim da fala
+    - ✓ fala 2: original, 2.19 s depois do ao vivo (alvo 2.0 s), duração 2.41 s (falada 2.40 s)
+    - ✓ fala 3: tradução com a voz certa, começou 0.38 s depois do fim da fala
+    - ✓ fala 4: tradução com a voz certa, começou 0.30 s depois do fim da fala
+- ✓ gravação do cabo C (canal Inglês) confere
+    - ✓ fala 1: original, 2.18 s depois do ao vivo (alvo 2.0 s), duração 2.41 s (falada 2.40 s)
+    - ✓ fala 2: tradução com a voz certa, começou 0.33 s depois do fim da fala
+    - ✓ fala 3: original, 2.11 s depois do ao vivo (alvo 2.0 s), duração 1.81 s (falada 1.80 s)
+    - ✓ fala 4: tradução com a voz certa, começou 0.31 s depois do fim da fala
+
+## Saída do ORIGINAL
+
+- ✓ a saída abriu
+- ✓ lado esquerdo chegou inteiro, sem INICIAR e sem piscar ao ligar e desligar a tradução: 12.0 s de som em 1 pedaço(s), 0 ms de buracos, 439 Hz, nível +0.0 dB
+- ✓ lado direito separado do esquerdo: 12.0 s de som em 1 pedaço(s), 0 ms de buracos, 659 Hz, nível +0.0 dB
+- ✓ atraso do cabo A até o cabo B: 189 ms (a ponte entre os relógios segura 136 ms; faltas de som: 4)
+
+## OUVIR no PC
+
+2026-12-30 12:03:37,174 INFO tf_traduz.engine: trecho 1: cortado sem pausa, ouvido de novo em 26 ms; “3.7s.” era palavra partida, e o próximo começa por “4.6s.”
+2026-12-30 12:03:37,175 INFO tf_traduz.engine: trecho 1: 3.7 s, pausa 99.00, es {'pt': 0.23, 'en': 0.06, 'es': 0.37, 'zh': 0.16, 'fr': 0.02, 'it': 0.02, 'de': 0.02, 'ja': 0.02, 'ko': 0.02, 'ru': 0.02, 'ar': 0.02, 'hi': 0.02, 'nl': 0.02}, pessoa 1 F (+4.0), ouvir 8 ms, 14 letras
+2026-12-30 12:03:37,175 INFO tf_traduz.engine: trecho 1 dito em es: “frase em es de”
+2026-12-30 12:03:40,204 INFO tf_traduz.engine: trecho 2: frase ouvida inteira desde o trecho 1 (8.0 s, 21 ms): “frase em es de 8.0s.”
+2026-12-30 12:03:40,204 INFO tf_traduz.engine: trecho 2: 4.4 s, pausa 0.00, es {'pt': 0.19, 'en': 0.13, 'es': 0.42, 'zh': 0.15, 'fr': 0.01, 'it': 0.01, 'de': 0.01, 'ja': 0.01, 'ko': 0.01, 'ru': 0.01, 'ar': 0.01, 'hi': 0.01, 'nl': 0.01}, pessoa 1 F (+4.0), ouvir 51 ms, 5 letras
+2026-12-30 12:03:40,204 INFO tf_traduz.engine: trecho 2 dito em es: “5.9s.”
+- ✓ o fone abriu
+- ✓ canal no MUDO, ouvido só no PC: 8.0 s de som em 1 pedaço(s), 0 ms de buracos, 439 Hz, nível +0.0 dB · faltas de som: 0
+- ✓ clicar de novo em OUVIR solta o fone
+
+**RESULTADO: PASSOU**

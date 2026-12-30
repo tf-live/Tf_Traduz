@@ -1,0 +1,14 @@
+Baixando 3.88 GB em D:\a\_temp\vazia …
+2026-12-30 12:10:31,109 WARNING tf_traduz.models: falha ao instalar vad de https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad_v5.onnx: <urlopen error [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions>
+2026-12-30 12:10:31,109 ERROR tf_traduz.selftest: falhou
+Traceback (most recent call last):
+  File "tf_traduz\selftest.py", line 673, in run
+    _ensure(md, langs, a.tradutor)
+  File "tf_traduz\selftest.py", line 175, in _ensure
+    models.install_all(falta, md, cb)
+  File "tf_traduz\models.py", line 344, in install_all
+    install(a, models_dir, cb, cancel)
+  File "tf_traduz\models.py", line 320, in install
+    raise RuntimeError(f"Não consegui baixar: {a.nome}. {erro}")
+RuntimeError: Não consegui baixar: Detector de fala. <urlopen error [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions>
+ERRO: RuntimeError: Não consegui baixar: Detector de fala. <urlopen error [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions>
