@@ -106,3 +106,15 @@ def tira_o_repetido(novo: str, dito: str, segue: str, lang: str, recuo_s: float)
         if s and (n[j] == s[0] or (len(s[0]) > 4 and SequenceMatcher(None, n[j], s[0]).ratio() >= 0.8)):
             return resto(j)
     return None
+
+
+def firme_ate(inteira: str, curta: str, lang: str) -> int:
+    """Duas traduções da mesma frase: com tudo o que foi ouvido e sem as últimas palavras. Devolve até que letra de `inteira` as
+    duas dizem o mesmo: essa parte não depende do que ainda vem."""
+    pa, pb = palavras(inteira, lang), palavras(curta, lang)
+    n = 0
+    while n < len(pa) and n < len(pb) and pa[n][0] == pb[n][0]:
+        n += 1
+    while n and n < len(pa) and pa[n][1] == pa[n - 1][1]:      # não parte um número escrito com algarismos
+        n -= 1
+    return pa[n - 1][2] if n else 0

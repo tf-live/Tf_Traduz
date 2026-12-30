@@ -388,10 +388,19 @@ class LlamaTranslator:
             timeout = max(2.0, timeout - (time.time() - t0))     # engoliu o pedaço (acontece): traduz ele sozinho
         return self._completa(build_prompt(texto, src, tgt, tgt_code), len(texto), tgt, timeout)
 
+    def continua(self, fonte: str, dito: str, src: str, tgt: str, timeout: float = 20.0) -> str:
+        """A tradução de `fonte`, obrigada a começar por `dito` (o que o público já ouviu). Devolve só o que vem depois.
+        É a base da tradução simultânea: a frase é traduzida de novo a cada pedaço, sem desdizer o que já foi dito."""
+        fonte, dito = (fonte or "").strip(), (dito or "").strip()
+        if not fonte or src == tgt:
+            return fonte
+        # sem espaço no fim: para o modelo o espaço faz parte da palavra seguinte, e com ele sobrando a continuação sai torta
+        return self._completa(build_prompt(fonte, src, tgt) + dito, len(fonte) - len(dito), tgt, timeout).lstrip(" ,;，；")
+
     def _completa(self, prompt: str, letras: int, tgt: str, timeout: float) -> str:
         body = {
             "prompt": prompt,
-            "n_predict": int(min(400, 60 + 3 * letras)),
+            "n_predict": int(min(400, 60 + 3 * max(0, letras))),
             "temperature": 0.0,
             "top_k": 1,
             "repeat_penalty": 1.05,
@@ -438,3 +447,7 @@ class FakeTranslator:
         if self.fail:
             raise RuntimeError("falha simulada do tradutor")
         return self.tabela.get((texto.strip(), tgt), f"[{tgt}] {texto.strip()}")
+
+    def continua(self, fonte: str, dito: str, src: str, tgt: str, timeout: float = 20.0) -> str:
+        inteiro = self.translate(fonte, src, tgt, timeout)
+        return inteiro[len(dito):].lstrip() if dito and inteiro.startswith(dito) else inteiro
