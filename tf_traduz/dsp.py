@@ -102,9 +102,42 @@ def speech_level(x: np.ndarray, sr: int) -> float:
     return float(np.sqrt(np.mean(np.square(act)))) if len(act) else 0.0
 
 
-def finish_tts(x: np.ndarray, sr: int, target_rms: float) -> np.ndarray:
+def aperta_pausas(x: np.ndarray, sr: int, maximo_s: float = 0.09) -> np.ndarray:
+    """Encurta as pausas do meio da fala gerada (as das vírgulas) até o máximo dado. O corte é dentro do silêncio."""
+    n = max(1, int(0.01 * sr))
+    m = len(x) // n
+    if m < 30:
+        return x
+    r = np.sqrt(np.mean(x[: m * n].reshape(m, n).astype(np.float64) ** 2, axis=1))
+    calado = r < max(1e-4, 0.04 * float(np.percentile(r, 95)))
+    k = max(2, int(round(maximo_s / 0.01)))
+    partes, ini, j = [], 0, 0
+    while j < m:
+        if not calado[j]:
+            j += 1
+            continue
+        f = j
+        while f < m and calado[f]:
+            f += 1
+        if f - j > k and j > 0 and f < m:        # pausa comprida no meio: ficam só o começo e o fim dela
+            partes.append(x[ini: (j + k // 2) * n])
+            ini = (f - (k - k // 2)) * n
+        j = f
+    if not partes:
+        return x
+    out = partes[0]
+    for p in partes[1:] + [x[ini:]]:
+        c = min(n // 2, len(out), len(p))
+        rampa = np.linspace(0.0, 1.0, c, dtype=np.float32)
+        out = np.concatenate([out[: len(out) - c], out[len(out) - c:] * (1.0 - rampa) + p[:c] * rampa, p[c:]])
+    return out
+
+
+def finish_tts(x: np.ndarray, sr: int, target_rms: float, aperta: bool = False) -> np.ndarray:
     """Acabamento da fala gerada: corta silêncio, leva a 48 kHz, iguala o volume e põe fades."""
     x = trim_silence(np.asarray(x, dtype=np.float32), sr)
+    if aperta:
+        x = aperta_pausas(x, sr)
     x = resample(x, sr, SR)
     lvl = speech_level(x, SR)
     if lvl > 1e-6:

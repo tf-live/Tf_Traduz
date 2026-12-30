@@ -104,19 +104,20 @@ def test_quando_a_frase_continua_e_quando_comeca_outra():
     from tf_traduz.engine import Segment, _Linha
     l = _Linha("en")
     s = lambda i, texto, pausa, lang="pt": Segment(id=i, onset16=0, contiguous=False, pausa=pausa, lang=lang, text=texto)     # noqa: E731
+
+    def ouviu(seg, origem):                  # o que o motor guarda depois de traduzir um trecho
+        l.origem, l.idioma, l.ultimo, l.quem = origem, seg.lang, seg.id, seg.quem
     a = s(1, "Na sala estava tudo perfeito,", 1.0)
-    assert l.frase_ate_aqui(a) == ("", "")
-    l.soma(a, "In the room everything was perfect,")
+    assert l.nova(a)
+    ouviu(a, a.text)
     b = s(2, "mas quem estava em casa", 0.3)
-    assert l.frase_ate_aqui(b) == ("Na sala estava tudo perfeito,", "In the room everything was perfect,")
-    l.soma(b, "but the people at home")
-    assert l.frase_ate_aqui(s(3, "não ouvia nada.", 0.1))[0] == "Na sala estava tudo perfeito, mas quem estava em casa"
+    assert not l.nova(b)
+    ouviu(b, f"{a.text} {b.text}")
+    assert not l.nova(s(3, "não ouvia nada.", 0.1))
     for outra in (s(3, "Olha,", 0.9), s(3, "Yes", 0.1, "en"), s(4, "pulou um", 0.1)):      # pausa de verdade, outro idioma, trecho perdido
-        l.soma(b, "x")
-        assert l.frase_ate_aqui(outra) == ("", "")
+        assert l.nova(outra)
     c = s(5, "Acabou a frase.", 0.1)
-    l.soma(c, "It is over.")
-    assert l.frase_ate_aqui(s(6, "Outra", 0.1))[0]                       # ponto sem respirar: o reconhecimento põe ponto em todo pedaço
-    l.soma(c, "It is over.")
-    assert l.frase_ate_aqui(s(6, "Outra", 0.3)) == ("", "")
+    ouviu(c, c.text)
+    assert not l.nova(s(6, "Outra", 0.1))                               # ponto sem respirar: o reconhecimento põe ponto em todo pedaço
+    assert l.nova(s(6, "Outra", 0.3))
     l.fecha()

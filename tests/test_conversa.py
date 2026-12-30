@@ -33,8 +33,8 @@ class SttNoTempo(FakeStt):
     def transcribe(self, x16, candidates=None, **k):
         time.sleep(self.texto_s / RITMO)
         o = super().transcribe(x16, candidates, **k)
-        if o.texto:
-            o.texto = "x" * max(1, int(round(letras_por_segundo(o.lang) * len(x16) / 16000)))
+        if o.texto:                          # palavras de quatro letras, no tanto que a pessoa diria nesse tempo
+            o.texto = " ".join(["xxxx"] * max(1, int(round(letras_por_segundo(o.lang) * len(x16) / 16000 / 5)))) + "."
         return o
 
 
@@ -46,7 +46,13 @@ class TradutorNoTempo(FakeTranslator):
     def translate(self, texto, src, tgt, timeout=20.0, antes=("", "")):
         self.calls.append((texto, src, tgt))
         time.sleep(self.s / RITMO)
-        return "y" * int(round(len(texto) / letras_por_segundo(src) * TAMANHO[tgt] / TAMANHO[src] * letras_por_segundo(tgt)))
+        n = int(round(len(texto) / letras_por_segundo(src) * TAMANHO[tgt] / TAMANHO[src] * letras_por_segundo(tgt) / 5))
+        return " ".join(["yyyy"] * max(1, n))
+
+    def continua(self, fonte, dito, src, tgt, timeout=20.0):
+        """A frase cresce e a tradução cresce junto, sem desdizer o começo."""
+        inteiro = self.translate(fonte, src, tgt, timeout)
+        return inteiro[len(dito):].strip() if inteiro.startswith(dito) else ""
 
 
 class VozNoTempo:
@@ -145,7 +151,7 @@ def test_conversa_sem_pausa_em_quatro_canais_nunca_volta_para_o_original_e_o_atr
     assert eng.stats["segs"] > 20 and not eng.errors
     for l in ("en", "es", "zh"):
         assert _tem_original(outs[l], l) == []                      # nem um décimo de segundo de português
-        assert chs[l].n_perdidas == 0 and chs[l].n_tts == eng.stats["segs"]
+        assert chs[l].n_perdidas == 0 and abs(chs[l].n_tts - eng.stats["segs"]) <= 4      # o fim de um trecho pode ir com o seguinte
         a = np.array(list(atrasos[l].values()))
         assert np.median(a) < 6.2 and np.percentile(a, 90) < 7.5, (l, np.median(a), a.max())
     # o canal português é o original inteiro, com o mesmo atraso do começo ao fim

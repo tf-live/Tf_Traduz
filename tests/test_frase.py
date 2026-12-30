@@ -1,0 +1,122 @@
+"""A frase em construção: a tradução acompanha a frase enquanto ela cresce e só é dito o que não muda mais."""
+import numpy as np
+import pytest
+
+from tf_traduz.emenda import firme_ate, palavras
+from tf_traduz.engine import ChannelCfg, Engine, EngineCfg
+from tf_traduz.fakes import FakeGender, FakeStt, fala, silencio, vad_energia
+from tf_traduz.mt import FakeTranslator
+from tf_traduz.offline import run_offline
+from tf_traduz.tts import FakeTts
+
+
+@pytest.mark.parametrize("inteira, curta, lang, firme", [
+    ("After that, we moved on.", "After that, we passed.", "en", "After that, we"),
+    ("Depois disso, passamos a ter sempre", "Depois disso, passamos a", "pt", "Depois disso, passamos a"),
+    ("Tudo diferente aqui", "Nada igual", "pt", ""),
+    ("vendeu 35 mil carros", "vendeu 30 carros", "pt", "vendeu"),           # o número não fica pela metade
+    ("我们去年在伦敦也遇到了", "我们去年在巴黎", "zh", "我们去年在"),
+    ("", "qualquer coisa", "pt", ""),
+])
+def test_ate_onde_duas_traducoes_dizem_o_mesmo(inteira, curta, lang, firme):
+    assert inteira[:firme_ate(inteira, curta, lang)] == firme
+
+
+class VozQueAnota(FakeTts):
+    def __init__(self):
+        self.ditos = []
+
+    def synth(self, texto, lang_code, sid, speed=1.0):
+        self.ditos.append(texto)
+        return super().synth(texto, lang_code, sid, speed)
+
+
+class SttDeTexto(FakeStt):
+    """Diz as palavras do roteiro na proporção do tempo ouvido. O ponto final só vem com a frase inteira."""
+
+    def __init__(self, texto, dur):
+        super().__init__()
+        self.pal, self.dur, self.de = texto.split(), dur, 0
+
+    def transcribe(self, x16, candidates=None, antes=None, vale=1.0, contexto="", lang=""):
+        o = super().transcribe(x16, candidates, antes, vale, contexto, lang)
+        a, b = (self.de / 16000 - 0.5) / self.dur, ((self.de + len(x16)) / 16000 - 0.5) / self.dur
+        i, j = max(0, round(a * len(self.pal))), min(len(self.pal), round(b * len(self.pal)))
+        o.texto = " ".join(self.pal[i:j]) + ("." if j == len(self.pal) else "")
+        return o
+
+
+class TradutorApressado(FakeTranslator):
+    """Como o tradutor de verdade diante de uma frase pela metade: inventa um fim para ela."""
+
+    def translate(self, texto, src, tgt, timeout=20.0, antes=("", "")):
+        self.calls.append((texto, src, tgt))
+        t = texto.strip()
+        return t.upper() if t.endswith(".") else f"{t.upper()} FIM INVENTADO."
+
+
+def _motor(stt, tr, voz, cfg=None):
+    eng = Engine(cfg or EngineCfg(), None, translator=tr, stt=stt, tts=voz, gender=FakeGender(), frame_fn=vad_energia)
+    eng.set_channels([ChannelCfg("p", "pt"), ChannelCfg("e", "en")])
+    eng.load()
+    eng.start()
+    ler = eng.ring16.read
+    eng.ring16.read = lambda pos, n: (setattr(stt, "de", pos), ler(pos, n))[1]
+    return eng
+
+
+FRASE = "depois disso a gente passou a ter sempre uma pessoa ouvindo a transmissão com fone do começo até o fim do evento"
+
+
+def test_fim_inventado_pelo_tradutor_nunca_e_dito_quando_a_frase_continua():
+    """Oito segundos sem respirar: o primeiro pedaço para no meio da oração. Até a 0.2.2 o público ouvia o fim que o tradutor
+    inventava para ele ("After that, we moved on."). Agora esse fim espera, e o que se ouve é a frase certa, inteira, uma vez."""
+    stt, tr, voz = SttDeTexto(FRASE, 8.0), TradutorApressado(), VozQueAnota()
+    eng = _motor(stt, tr, voz)
+    run_offline(eng, np.concatenate([silencio(0.5), fala("pt", 8.0), silencio(1.5)]))
+    eng.stop()
+    dito = " ".join(voz.ditos)
+    assert len(voz.ditos) >= 2 and "INVENTADO" not in dito
+    assert [p[0] for p in palavras(dito, "en")] == [p[0] for p in palavras(FRASE, "pt")]
+    assert eng.channel("e").n_perdidas == 0 and eng.channel("e").n_tts == len(voz.ditos)
+
+
+def test_quem_fala_para_no_meio_da_frase_e_o_fim_guardado_e_dito_como_esta():
+    """A pessoa parou sem terminar. Depois de 0,7 s de silêncio o que estava guardado sai, na ordem, e nada conta como pulado."""
+    class SttSemPonto(FakeStt):
+        def transcribe(self, x16, candidates=None, antes=None, vale=1.0, contexto="", lang=""):
+            o = super().transcribe(x16, candidates, antes, vale, contexto, lang)
+            o.texto = "um dois tres quatro cinco seis"
+            return o
+    tr, voz = FakeTranslator(), VozQueAnota()
+    eng = _motor(SttSemPonto(), tr, voz)
+    outs, _ = run_offline(eng, np.concatenate([silencio(0.5), fala("pt", 3.0), silencio(3.0)]))
+    eng.stop()
+    assert voz.ditos == ["[en] um dois tres quatro", "cinco seis"]
+    assert eng.channel("e").n_tts == 2 and eng.channel("e").n_perdidas == 0
+    assert len(tr.calls) == 2                                          # a frase toda, e sem as duas últimas palavras
+
+
+def test_computador_lento_nao_traduz_duas_vezes(monkeypatch):
+    monkeypatch.setattr("tf_traduz.engine.TRADUZIR_RAPIDO", -1.0)       # como se cada tradução levasse segundos
+    stt, tr, voz = SttDeTexto(FRASE, 8.0), FakeTranslator(), VozQueAnota()
+    eng = _motor(stt, tr, voz)
+    run_offline(eng, np.concatenate([silencio(0.5), fala("pt", 8.0), silencio(1.5)]))
+    eng.stop()
+    assert len(tr.calls) == eng.stats["segs"]                           # uma tradução por trecho, dita inteira, como até a 0.2.2
+    assert [p[0] for p in palavras(" ".join(voz.ditos), "en") if p[0] != "en"] == [p[0] for p in palavras(FRASE, "pt")]
+
+
+def test_outra_pessoa_entra_e_o_fim_guardado_da_primeira_sai_antes():
+    class SttDois(FakeStt):
+        def transcribe(self, x16, candidates=None, antes=None, vale=1.0, contexto="", lang=""):
+            o = super().transcribe(x16, candidates, antes, vale, contexto, lang)
+            o.texto = "primeira pessoa falando sem terminar" if o.lang == "pt" else "second person here."
+            return o
+    tr, voz = FakeTranslator(), VozQueAnota()
+    eng = _motor(SttDois(), tr, voz)
+    # ela para sem terminar e, meio segundo depois, um homem responde em inglês
+    run_offline(eng, np.concatenate([silencio(0.5), fala("pt", 3.0, fem=True), silencio(0.5), fala("en", 2.5), silencio(2.0)]))
+    eng.stop()
+    assert voz.ditos[:2] == ["[en] primeira pessoa falando", "sem terminar"] and "[pt] second person here." in voz.ditos
+    assert eng.channel("e").n_perdidas == 0 and eng.channel("p").n_perdidas == 0

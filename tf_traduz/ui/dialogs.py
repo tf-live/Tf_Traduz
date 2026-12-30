@@ -46,6 +46,8 @@ def abrir_pasta(path) -> None:
         pass
 
 
+OUVIR_VOZ = "Ouvir esta voz"
+
 class ChannelDialog(QDialog):
     """Adicionar ou editar um idioma (mesmo jeito de cadastrar uma câmera no TF PTZ)."""
 
@@ -94,7 +96,7 @@ class ChannelDialog(QDialog):
             h = QHBoxLayout(w)
             h.setContentsMargins(0, 0, 0, 0)
             h.addWidget(combo, 1)
-            b = QPushButton("▶ Ouvir")
+            b = QPushButton(OUVIR_VOZ)
             b.setEnabled(self._play is not None)
             b.setToolTip("Toca só no PC, no fone escolhido no alto da tela. Não vai para a saída deste canal."
                          if self._play is not None else

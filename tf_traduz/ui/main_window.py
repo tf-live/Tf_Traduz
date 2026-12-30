@@ -71,13 +71,13 @@ class MainWindow(QMainWindow):
         tl.setContentsMargins(18, 10, 18, 10)
         t1 = QLabel("TF")
         t1.setObjectName("title")
-        t2 = QLabel("TRADUZ")
+        t2 = QLabel("Traduz")
         t2.setObjectName("titleAccent")
         tl.addWidget(t1)
         tl.addWidget(t2)
         # onde se ouve no PC: vale para o botão OUVIR de qualquer cartão
         tl.addSpacing(16)
-        f = QLabel("🎧 Ouvir no PC em")
+        f = QLabel("Fone do PC")
         f.setObjectName("muted")
         tl.addWidget(f)
         self.fone_dev = QComboBox()
@@ -99,14 +99,14 @@ class MainWindow(QMainWindow):
         self.status.setObjectName("muted")
         tl.addWidget(self.status)
         tl.addSpacing(12)
-        self.b_dev = QPushButton("⟳ Dispositivos")
+        self.b_dev = QPushButton("Dispositivos")
         self.b_dev.setToolTip("Procurar de novo os dispositivos de áudio (cabo novo, interface plugada)")
         self.b_dev.clicked.connect(self._refresh_clicked)
         tl.addWidget(self.b_dev)
-        self.b_cfg = QPushButton("⚙ Ajustes")
+        self.b_cfg = QPushButton("Ajustes")
         self.b_cfg.clicked.connect(self._settings)
         tl.addWidget(self.b_cfg)
-        self.b_start = QPushButton("▶  INICIAR")
+        self.b_start = QPushButton("Iniciar")
         self.b_start.setObjectName("start")
         self.b_start.setCursor(Qt.PointingHandCursor)
         self.b_start.clicked.connect(self._start_stop)
@@ -119,8 +119,8 @@ class MainWindow(QMainWindow):
         holder = QWidget()
         holder.setObjectName("cards")
         self.row = QHBoxLayout(holder)
-        self.row.setContentsMargins(18, 16, 18, 16)
-        self.row.setSpacing(14)
+        self.row.setContentsMargins(0, 0, 0, 0)       # as faixas encostam uma na outra, como numa mesa
+        self.row.setSpacing(0)
         self.row.setAlignment(Qt.AlignLeft | Qt.AlignTop)
         self.scroll.setWidget(holder)
         root.addWidget(self.scroll, 1)
@@ -198,7 +198,7 @@ class MainWindow(QMainWindow):
         if self.session.fone.erro:
             self.sb_msg.setText(f"Ouvir no PC: {self.session.fone.erro}")
         elif quem != "original" and not self.session.running:
-            self.sb_msg.setText("Os idiomas só têm som depois do INICIAR.")
+            self.sb_msg.setText("Os idiomas só têm som depois de Iniciar.")
 
     def _mostra_ouvindo(self) -> None:
         for quem, b in (("original", self.original.b_ouvir), *((cid, c.b_ouvir) for cid, c in self.cards.items())):
@@ -246,7 +246,7 @@ class MainWindow(QMainWindow):
         if self.session.running or self._busy or self.cfg.input_file or not self.cfg.channels:
             return
         if audio_io.find(self.cfg.input_device, "input") is None or self.session.missing_assets():
-            self.sb_msg.setText("Não comecei sozinho: confira a entrada do Original e clique em INICIAR.")
+            self.sb_msg.setText("Não comecei sozinho: confira a entrada do Original e clique em Iniciar.")
             self._aquece()
             return
         self._start_stop()
@@ -393,7 +393,7 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------------ iniciar / parar
     def _set_running_ui(self, running: bool) -> None:
-        self.b_start.setText("■  PARAR" if running else "▶  INICIAR")
+        self.b_start.setText("Parar" if running else "Iniciar")
         self.b_start.setProperty("running", "true" if running else "false")
         self.b_start.style().unpolish(self.b_start)
         self.b_start.style().polish(self.b_start)
@@ -411,7 +411,7 @@ class MainWindow(QMainWindow):
             self.sb_msg.setText("Parado.")
             return
         if not self.cfg.channels:
-            QMessageBox.information(self, "TF Traduz", "Adicione pelo menos um idioma no botão +.")
+            QMessageBox.information(self, "TF Traduz", "Adicione pelo menos um idioma em “Adicionar idioma”.")
             return
         if not self.cfg.input_file and not self.cfg.input_device:
             QMessageBox.information(self, "TF Traduz", "Escolha a entrada do Original (ou use “Testar com arquivo”).")
@@ -423,7 +423,7 @@ class MainWindow(QMainWindow):
                 return
         self._busy = True
         self.b_start.setEnabled(False)
-        self.b_start.setText("PREPARANDO…")
+        self.b_start.setText("Preparando…")
         self.status.setText("Preparando…")
         if not self._aquecendo:               # se já estava preparando em segundo plano, é só esperar terminar
             self._roda_preparo()
@@ -433,9 +433,9 @@ class MainWindow(QMainWindow):
         self._pronto = err is None
         if aquecia and not self._busy:
             if err is None:
-                self.sb_msg.setText(self.session.mt_note or "Tudo pronto: INICIAR entra no ar na hora.")
+                self.sb_msg.setText(self.session.mt_note or "Tudo pronto: Iniciar entra no ar na hora.")
             else:
-                self.sb_msg.setText(f"O preparo não terminou ({texto_erro(err)}). Vou tentar de novo no INICIAR.")
+                self.sb_msg.setText(f"O preparo não terminou ({texto_erro(err)}). Vou tentar de novo em Iniciar.")
             return
         if aquecia:
             self._roda_preparo()              # clicou no meio do preparo: confere o que mudou (rápido) e entra no ar

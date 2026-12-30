@@ -106,7 +106,7 @@ def test_tela_inicia_para_e_edita_canais(tmp_path, monkeypatch):
     assert [c.title.text() for c in w.cards.values()] == ["Português", "Inglês"]
     w._start_stop()                                        # botão INICIAR
     roda(5, lambda: s.running)
-    assert s.running and w.b_start.text().strip().endswith("PARAR")
+    assert s.running and w.b_start.text().strip().endswith("Parar")
     # bafinho no ar, pelo botão e pelo volume do cartão: vale na hora e não reabre a saída (não corta o som)
     pt = w.cards[cfg.channels[0].id]
     saidas = dict(s.outs)
@@ -124,7 +124,7 @@ def test_tela_inicia_para_e_edita_canais(tmp_path, monkeypatch):
     roda(7, lambda: olha() or not s.running)               # roda até o arquivo acabar (a tela para sozinha)
     assert falados == {"Português", "Inglês"}              # a luz verde acendeu em cada idioma na sua vez
     roda(8, lambda: not s.running)
-    assert not s.running and w.b_start.text().strip().endswith("INICIAR")
+    assert not s.running and w.b_start.text().strip().endswith("Iniciar")
     # adiciona espanhol, como no botão +
     cfg.channels.append(ChannelCfg(id="novo", lang="es"))
     w._after_structure_change()

@@ -15,8 +15,9 @@ from ..langs import LANGS, nome
 from . import style
 from .widgets import Badge, LedLabel, Meter, elide
 
-CARD_W = 268
-BOTAO_W = 82            # MUDO e BAFINHO com a mesma largura: os dois volumes ficam alinhados
+CARD_W = 264
+BOTAO_W = 84            # Mudo e Bafinho com a mesma largura: os dois volumes ficam alinhados
+EDITAR, REMOVER = "Editar", "Tirar"       # os dois botões pequenos do alto de cada idioma
 
 
 def _combo_devices(combo: QComboBox, devs: list, atual: str, vazio: str) -> None:
@@ -25,11 +26,11 @@ def _combo_devices(combo: QComboBox, devs: list, atual: str, vazio: str) -> None
     combo.addItem(vazio, "")
     achou = not atual
     for d in devs:
-        combo.addItem(("🔌 " if d.is_vac else "") + d.label, d.label)
+        combo.addItem(d.label, d.label)
         if d.label == atual:
             achou = True
     if not achou:
-        combo.addItem(f"⚠ ausente: {atual}", atual)
+        combo.addItem(f"Ausente: {atual}", atual)
     i = combo.findData(atual)
     combo.setCurrentIndex(max(0, i))
     combo.blockSignals(False)
@@ -68,7 +69,7 @@ DICA_OUVIR = ("Ouve este canal no fone ou na caixa do PC (escolha qual no alto d
 
 
 def _botao_ouvir() -> QPushButton:
-    b = QPushButton("🎧 OUVIR")
+    b = QPushButton("Ouvir")
     b.setObjectName("ouvir")
     b.setCheckable(True)
     b.setFixedWidth(BOTAO_W)
@@ -87,7 +88,7 @@ def _linha_volume() -> tuple[QHBoxLayout, QSlider, QLabel, QPushButton]:
     lbl.setFixedWidth(44)
     lbl.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
     row.addWidget(lbl)
-    mudo = QPushButton("MUDO")
+    mudo = QPushButton("Mudo")
     mudo.setObjectName("mute")
     mudo.setCheckable(True)
     mudo.setFixedWidth(BOTAO_W)
@@ -118,8 +119,8 @@ class OriginalCard(QFrame):
         lay.setSpacing(7)
 
         top = QHBoxLayout()
-        t = QLabel("ORIGINAL")
-        t.setObjectName("cardTitle")
+        t = QLabel("Original")
+        t.setObjectName("big")
         top.addWidget(t)
         top.addStretch(1)
         self.sinal = LedLabel("sem sinal")
@@ -147,7 +148,7 @@ class OriginalCard(QFrame):
         lay.addSpacing(2)
         so = self._lbl("Saída (leva o original para outro cabo)")
         so.setToolTip("O original passa direto e em estéreo, sem o atraso dos idiomas,\n"
-                      "desde que o programa abre: não depende do INICIAR.")
+                      "desde que o programa abre: não depende de Iniciar.")
         lay.addWidget(so)
         self.out_dev = QComboBox()
         self.out_dev.currentIndexChanged.connect(self._saida_mudou)
@@ -175,7 +176,7 @@ class OriginalCard(QFrame):
         lay.addLayout(orow)
 
         lay.addSpacing(4)
-        lay.addWidget(self._lbl("IDIOMA FALADO AGORA"))
+        lay.addWidget(self._lbl("Idioma falado agora"))
         self.lang = QLabel("—")
         self.lang.setObjectName("big")
         lay.addWidget(self.lang)
@@ -201,7 +202,7 @@ class OriginalCard(QFrame):
                                  "Usa no máximo os primeiros 20 minutos.")
         self.file_btn.clicked.connect(self._pick_file)
         row.addWidget(self.file_btn, 1)
-        self.file_clear = QPushButton("✕")
+        self.file_clear = QPushButton("Tirar")
         self.file_clear.setObjectName("icon")
         self.file_clear.setToolTip("Voltar a usar a entrada de áudio")
         self.file_clear.clicked.connect(self._clear_file)
@@ -303,10 +304,10 @@ class OriginalCard(QFrame):
                                AVISO_CABO if d is not None and d.is_vac else AVISO_ENTRADA)
             self.aviso.setVisible(mudo)
         lang = snap.get("lang")
-        self.lang.setText(nome(lang).upper() if lang else "—")
+        self.lang.setText(nome(lang) if lang else "—")
         self.lang.setStyleSheet(f"color: {style.GREEN if lang else style.MUTED};")
         g = snap.get("gender")
-        self.gender.setText({"M": "♂ voz masculina", "F": "♀ voz feminina"}.get(g, " "))
+        self.gender.setText({"M": "Voz masculina", "F": "Voz feminina"}.get(g, " "))
         self.text.setText(elide(snap.get("text", ""), 150))
         self.err.setText(snap.get("in_err", ""))
         self.err.setVisible(bool(snap.get("in_err")))
@@ -326,34 +327,39 @@ class ChannelCard(QFrame):
         self.setObjectName("card")
         self.setFixedWidth(CARD_W)
         self._spoken = None
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(14, 12, 14, 12)
+        faixa = QHBoxLayout(self)             # como a régua de uma mesa: os controles e, na borda, o medidor em pé
+        faixa.setContentsMargins(14, 10, 0, 12)
+        faixa.setSpacing(12)
+        lay = QVBoxLayout()
+        lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(7)
+        faixa.addLayout(lay, 1)
 
         top = QHBoxLayout()
-        self.pill = QLabel("")
+        top.setSpacing(2)
+        self.pill = QLabel("")                # a sigla do idioma, grande: é por ela que se acha o canal de longe
         self.pill.setObjectName("pill")
-        top.addWidget(self.pill)
+        top.addWidget(self.pill, 1)
+        b_edit = QPushButton(EDITAR)
+        b_edit.setObjectName("icon")
+        b_edit.setToolTip("Voz e saída deste idioma")
+        b_edit.clicked.connect(lambda: self.edit.emit(self.cfg.id))
+        top.addWidget(b_edit, 0, Qt.AlignTop)
+        b_del = QPushButton(REMOVER)
+        b_del.setObjectName("icon")
+        b_del.setToolTip("Tirar este idioma da tela")
+        b_del.clicked.connect(lambda: self.remove.emit(self.cfg.id))
+        top.addWidget(b_del, 0, Qt.AlignTop)
+        lay.addLayout(top)
         self.title = QLabel("")
         self.title.setObjectName("cardTitle")
-        top.addWidget(self.title, 1)
-        b_edit = QPushButton("✎")
-        b_edit.setObjectName("icon")
-        b_edit.setToolTip("Editar este idioma (voz e saída)")
-        b_edit.clicked.connect(lambda: self.edit.emit(self.cfg.id))
-        top.addWidget(b_edit)
-        b_del = QPushButton("✕")
-        b_del.setObjectName("icon")
-        b_del.setToolTip("Remover este idioma")
-        b_del.clicked.connect(lambda: self.remove.emit(self.cfg.id))
-        top.addWidget(b_del)
-        lay.addLayout(top)
+        lay.addWidget(self.title)
 
-        self.spoken = LedLabel("Este idioma está sendo falado", style.GREEN)
-        lay.addWidget(self.spoken)
+        self.spoken = LedLabel("Sendo falado agora", style.GREEN, self)
+        self.spoken.hide()                    # quem mostra é o friso verde no alto da faixa
         row = QHBoxLayout()
         row.setSpacing(8)
-        self.feed = LedLabel("Recebendo o Original", style.GREEN)
+        self.feed = LedLabel("Recebendo o original", style.GREEN)
         row.addWidget(self.feed, 1)
         self.feed_meter = Meter(height=6)
         self.feed_meter.setFixedWidth(64)
@@ -373,8 +379,8 @@ class ChannelCard(QFrame):
         self.ch.currentIndexChanged.connect(self._ch_changed)
         lay.addWidget(self.ch)
 
-        self.meter = Meter(height=12)
-        lay.addWidget(self.meter)
+        self.meter = Meter(height=9, vertical=True)
+        faixa.addWidget(self.meter)
 
         vrow, self.vol, self.vol_lbl, self.mute = _linha_volume()
         self.vol.valueChanged.connect(self._vol_changed)
@@ -392,7 +398,7 @@ class ChannelCard(QFrame):
         self.bed_lbl.setFixedWidth(44)
         self.bed_lbl.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         brow.addWidget(self.bed_lbl)
-        self.bed_on = QPushButton("BAFINHO")
+        self.bed_on = QPushButton("Bafinho")
         self.bed_on.setObjectName("bafo")
         self.bed_on.setCheckable(True)
         self.bed_on.setFixedWidth(BOTAO_W)
@@ -402,7 +408,7 @@ class ChannelCard(QFrame):
         brow.addWidget(self.bed_on)
         lay.addLayout(brow)
 
-        self.force = QPushButton("FORÇAR ORIGINAL")
+        self.force = QPushButton("Forçar original")
         self.force.setObjectName("toggle")
         self.force.setCheckable(True)
         self.force.setToolTip("Botão de pânico: este canal passa o áudio original direto, sem tradução, até você soltar.")
@@ -534,7 +540,7 @@ class AddCard(QWidget):
         self.setFixedWidth(150)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
-        b = QPushButton("+\nAdicionar\nidioma")
+        b = QPushButton("Adicionar idioma")
         b.setObjectName("add")
         b.setMinimumHeight(220)
         b.setCursor(Qt.PointingHandCursor)

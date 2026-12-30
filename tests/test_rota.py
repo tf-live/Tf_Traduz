@@ -235,7 +235,7 @@ def test_ouvir_e_um_canal_por_vez_so_no_fone(app, saidas, tmp_path, monkeypatch,
     assert roda(app, 3, lambda: fone.pico > 0.25)
     en.b_ouvir.click()                                                      # trocar de canal troca o som, na mesma saída
     assert [b.isChecked() for b in (o.b_ouvir, pt.b_ouvir, en.b_ouvir)] == [False, False, True]
-    assert "INICIAR" in w.sb_msg.text()                                     # parado, idioma não tem som: avisa
+    assert "Iniciar" in w.sb_msg.text()                                     # parado, idioma não tem som: avisa
     assert _em(saidas, SAIDAS[3]) == [fone] and roda(app, 2, lambda: fone.pico < 0.01)
     # no ar, em MUDO: nada sai para o cabo, e o PC ouve
     en.dev.setCurrentIndex(en.dev.findData(SAIDAS[1].label))

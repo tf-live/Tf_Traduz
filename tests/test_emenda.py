@@ -72,17 +72,26 @@ class SttDeRoteiro(FakeStt):
         return o
 
 
+class VozQueAnota(FakeTts):
+    def __init__(self):
+        self.ditos = []
+
+    def synth(self, texto, lang_code, sid, speed=1.0):
+        self.ditos.append(texto)
+        return super().synth(texto, lang_code, sid, speed)
+
+
 @pytest.mark.parametrize("rapido", [True, False])
 def test_corte_a_forca_nao_inventa_nem_repete_palavra(monkeypatch, rapido):
-    """Doze segundos sem respirar. No computador rápido a tradução recebe todas as palavras, uma vez cada. No lento, em que ouvir de
+    """Doze segundos sem respirar. No computador rápido o público ouve todas as palavras, uma vez cada. No lento, em que ouvir de
     novo atrasaria tudo, fica como sai do corte."""
     if not rapido:
         monkeypatch.setattr("tf_traduz.engine.OUVIR_RAPIDO", -1.0)
     ditas = ("então quando gente começou fazer transmissão vivo havia nada disso agora tudo mudou muito porque chegou internet rápida "
              "câmera boa barata qualquer pessoa consegue montar estúdio casa").split()
     passo = 12.0 / len(ditas)
-    stt, tr = SttDeRoteiro([(0.5 + k * passo, 0.5 + (k + 1) * passo, p) for k, p in enumerate(ditas)]), FakeTranslator()
-    eng = Engine(EngineCfg(), None, translator=tr, stt=stt, tts=FakeTts(), gender=FakeGender(), frame_fn=vad_energia)
+    stt, voz = SttDeRoteiro([(0.5 + k * passo, 0.5 + (k + 1) * passo, p) for k, p in enumerate(ditas)]), VozQueAnota()
+    eng = Engine(EngineCfg(), None, translator=FakeTranslator(), stt=stt, tts=voz, gender=FakeGender(), frame_fn=vad_energia)
     eng.set_channels([ChannelCfg("p", "pt"), ChannelCfg("e", "en")])
     eng.load()
     eng.start()
@@ -90,9 +99,9 @@ def test_corte_a_forca_nao_inventa_nem_repete_palavra(monkeypatch, rapido):
     eng.ring16.read = lambda pos, n: (setattr(stt, "de", pos), ler(pos, n))[1]
     run_offline(eng, np.concatenate([silencio(0.5), fala("pt", 12.0), silencio(1.0)]))
     eng.stop()
-    ouvidas = [p[0] for c in tr.calls for p in palavras(c[0], "pt")]
-    assert len(tr.calls) >= 3
+    ouvidas = [p[0] for d in voz.ditos for p in palavras(d, "pt") if p[0] != "en"]       # "[en]" é a marca do tradutor de mentira
+    assert eng.stats["segs"] >= 3 and eng.channel("e").n_perdidas == 0
     if rapido:
         assert ouvidas == ditas
     else:
-        assert stt.pedidos == len(tr.calls) and ouvidas != ditas
+        assert stt.pedidos == eng.stats["segs"] and ouvidas != ditas

@@ -114,7 +114,7 @@ def test_original_e_idiomas_recebem_o_som_sem_iniciar(app, cabo, tmp_path, monke
     cabo.volume = 0.3
     assert roda(app, 2, lambda: w.original.sinal.isOn() and all(c.feed.isOn() for c in w.cards.values()))
     assert w.original.sinal.label.text() == "com sinal" and w.original.meter._db > -15
-    assert not s.running and w.b_start.text().endswith("INICIAR")
+    assert not s.running and w.b_start.text().endswith("Iniciar")
     cabo.volume = 0.0
     assert roda(app, 3, lambda: not w.original.sinal.isOn() and not pt.feed.isOn())
     # INICIAR: a escuta dá lugar à entrada de verdade (uma abertura só); PARAR devolve
@@ -195,7 +195,7 @@ def test_prepara_sozinho_ao_abrir_e_iniciar_no_meio_espera_e_entra_no_ar(app, ca
     liberar, vezes = threading.Event(), []
     w, s, cfg = _janela(tmp_path, monkeypatch, prepara=_preparo_lento(liberar, vezes))
     assert roda(app, 3, lambda: vezes and "segundo plano" in w.sb_msg.text())
-    assert w.b_start.isEnabled() and w.b_start.text().endswith("INICIAR")
+    assert w.b_start.isEnabled() and w.b_start.text().endswith("Iniciar")
     t0 = time.time()                                                  # com o preparo segurando a sessão, nada trava
     pt = next(iter(w.cards.values()))
     pt.vol.setValue(-9)
@@ -207,7 +207,7 @@ def test_prepara_sozinho_ao_abrir_e_iniciar_no_meio_espera_e_entra_no_ar(app, ca
     assert time.time() - t0 < 1.0
     w.b_start.click()
     roda(app, 0.3)
-    assert w.b_start.text() == "PREPARANDO…" and not s.running
+    assert w.b_start.text() == "Preparando…" and not s.running
     liberar.set()
     assert roda(app, 5, lambda: s.running) and len(vezes) == 2
     ch = s.engine.channel(pt.cfg.id)
