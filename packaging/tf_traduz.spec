@@ -13,6 +13,8 @@ ico = os.path.join(root, "packaging", "icone.ico")
 binaries = collect_dynamic_libs("sherpa_onnx")
 hidden = collect_submodules("sherpa_onnx") + collect_submodules("tf_traduz") + collect_submodules("num2words")
 datas = [(ico, "packaging")] + [(os.path.join(root, "packaging", f), "packaging") for f in ("icone.png", "prova.wav", "voz_genero.npz")]
+datas += [(os.path.join(root, "packaging", "fontes", f), "packaging/fontes")           # a letra da tela (Sora, OFL)
+          for f in ("Sora-Light.ttf", "Sora-Regular.ttf", "Sora-SemiBold.ttf", "OFL-Sora.txt")]
 if sys.platform == "win32":
     # o reconhecimento na placa de vídeo, montado antes daqui (nativo/ouvido). Vai como dado: as bibliotecas dele são as do
     # tradutor, que ficam na pasta dos modelos

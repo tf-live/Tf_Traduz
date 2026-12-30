@@ -134,7 +134,7 @@ def test_fala_longa_sem_pausa_continua_no_mesmo_canal():
     rp = _regioes(outs["p"])
     assert len(rp) == 1                               # original contínuo, sem buraco no corte forçado
     assert abs((rp[0][1] - rp[0][0]) - 20.0) < 0.6
-    assert 4 <= len(tr.calls) <= 6                    # cortada em pedaços de 4 a 5 s: a tradução não espera os 20 s
+    assert 4 <= eng.stats["segs"] <= 6 <= len(tr.calls)   # cortada em pedaços de 4 a 5 s: a tradução não espera os 20 s
 
 
 def test_ruido_curto_nao_vira_traducao():

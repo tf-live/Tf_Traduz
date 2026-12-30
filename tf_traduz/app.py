@@ -87,6 +87,8 @@ def run_gui(tela_teste: str = "", robo: str = "", tradutor: str = "auto", comple
 
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
+    from .ui.style import carrega_fontes
+    carrega_fontes()
     app.setStyleSheet(QSS)
     ico = resource_path("packaging/icone.ico")
     if ico.exists():

@@ -63,25 +63,34 @@ e guarda o resultado. Nas vezes seguintes é rápido. Abra o programa uma vez an
 
 ## A tela
 
-- **ORIGINAL** (à esquerda): escolha a entrada e os canais dela. O programa **escuta desde que abre**, sem precisar do
-  INICIAR: o medidor já se mexe. Mostra também o **idioma falado agora** e se a voz é masculina ou feminina. Se nada
-  estiver chegando, o aviso amarelo diz o que conferir.
-  - **Saída do original**: leva o som para outro cabo ou interface, com volume e **MUDO** (veja abaixo).
-- **INICIAR**: liga a tradução e as saídas dos idiomas. Sem ele, os canais de idioma ficam em silêncio.
-- **🎧 OUVIR**, em cada cartão: escuta aquele canal só no PC, no fone ou na caixa escolhida no alto da tela (veja abaixo).
-- **Um cartão por idioma**: abre com Português e Inglês. Em cada um:
-  - luz **“Este idioma está sendo falado”** e borda verde quando o original está nesse idioma;
-  - luz **“Recebendo o Original”** com um medidor pequeno: prova de que o sinal chega ao tradutor;
-  - etiqueta do que o canal está tocando: **ORIGINAL**, **TRADUZINDO**, **PREPARANDO** ou **EM SILÊNCIO**;
-  - **Saída** (linha do VAC ou interface de áudio) e os canais dela, medidor, volume e **MUDO**;
-  - **BAFINHO** e o volume dele: o original baixinho por baixo da tradução (veja abaixo);
-  - **FORÇAR ORIGINAL**: botão de pânico, passa o original direto até você soltar;
-  - o último texto falado e o atraso do canal.
-- **+ Adicionar idioma**: abre o cadastro (idioma, saída, vozes). O lápis edita e o ✕ remove.
-- **⚙ Ajustes**: atraso dos canais, pausa que fecha a frase, idiomas que podem ser falados, motor de tradução e começar
-  a traduzir sozinho ao abrir.
-- **Testar com arquivo…**: toca uma gravação (MP4, MOV, MKV, WAV, MP3…) como se fosse a entrada, para ouvir o resultado
-  sem evento. Usa no máximo os primeiros 20 minutos.
+Cada voz é uma faixa, uma embaixo da outra, na mesma régua de tempo: o Original em cima e um idioma em cada faixa de baixo.
+No meio de cada faixa corre a **esteira**: os riscos são o som passando, o agora fica na direita e o que já passou anda para
+a esquerda. Dá para ver a fala entrar no Original e, segundos depois, sair traduzida em cada idioma.
+
+Cada idioma tem a sua cor, sempre a mesma. Quando a faixa está passando o original (é o idioma falado), os riscos ficam
+claros, como os do Original. Vermelho é só no ar e **Mudo**; âmbar é aviso e **Forçar original**.
+
+- **Original** (a faixa de cima): o programa **escuta desde que abre**, sem precisar do Iniciar, e a esteira já se mexe.
+  Mostra o **idioma falado agora**, se a voz é masculina ou feminina e o que foi ouvido. Se nada estiver chegando, o aviso
+  amarelo diz o que conferir.
+- **Iniciar**: liga a tradução e as saídas dos idiomas. No ar, a luz vermelha acende e o botão vira **Parar**.
+- **Uma faixa por idioma**: abre com Português e Inglês. Em cada uma:
+  - o nome do idioma e o que o canal está tocando: **Original**, **Traduzindo**, **Preparando** ou **Em silêncio**;
+  - o **atraso** do canal e, em amarelo, as **frases puladas** (se o número crescer, o computador não está dando conta);
+  - **“Falado agora”** quando o original está sendo falado nesse idioma;
+  - **“Recebendo o original”**: prova de que o sinal chega ao tradutor;
+  - a esteira, com o medidor de nível na ponta, e o último texto falado;
+  - **Ouvir**: escuta aquele canal só no PC, no fone ou na caixa escolhida no alto da tela (veja abaixo);
+  - **Mudo** e **Forçar original**, o botão de pânico: passa o original direto até você soltar.
+- **Ajustar**, em cada faixa: abre a gaveta com o que se acerta uma vez. No Original, a entrada e os canais dela, a
+  **saída do original** com volume (veja abaixo) e o **Testar com arquivo…**. Num idioma, a **saída** (linha do VAC ou
+  interface de áudio) e os canais dela, o volume e o **Bafinho** com o volume dele (veja abaixo). A gaveta já vem aberta
+  quando falta escolher o cabo. Fechada, a faixa mostra o nome do cabo ao lado do botão.
+- **Adicionar idioma**: abre o cadastro (idioma, saída, vozes). Em cada faixa, **Editar** muda e **Tirar** remove.
+- **Ajustes** (no alto): atraso dos canais, pausa que fecha a frase, idiomas que podem ser falados, motor de tradução e
+  começar a traduzir sozinho ao abrir.
+- **Testar com arquivo…** (na gaveta do Original): toca uma gravação (MP4, MOV, MKV, WAV, MP3…) como se fosse a entrada,
+  para ouvir o resultado sem evento. Usa no máximo os primeiros 20 minutos.
 
 ## Ligando com o Virtual Audio Cable (VAC) e o vMix
 
@@ -111,7 +120,7 @@ Cuidados tirados do manual do VAC:
 - Por área de trabalho remota (RDP) os cabos podem não aparecer. Use o programa direto na máquina.
 - O Windows pode calar qualquer programa que grava, inclusive de um cabo virtual, se este acesso estiver desligado:
   Configurações → Privacidade e segurança → Microfone → “Permitir que aplicativos da área de trabalho acessem o
-  microfone”. O TF Traduz percebe e avisa no cartão do ORIGINAL.
+  microfone”. O TF Traduz percebe e avisa na faixa do Original.
 
 ### Prova dos cabos no seu PC (1 minuto)
 
@@ -131,21 +140,21 @@ usar o mesmo cabo ao mesmo tempo.
 
 ## Rotear o original e ouvir no PC
 
-**Saída do ORIGINAL.** No cartão do ORIGINAL, escolha a saída: o som passa direto para ela, em estéreo e sem o atraso dos
-idiomas. Funciona desde que o programa abre, com ou sem INICIAR, e ligar ou desligar a tradução não interrompe. O volume e
-o MUDO dali valem só para essa saída: os idiomas continuam recebendo o original normalmente.
+**Saída do Original.** Na faixa do Original, clique em **Ajustar** e escolha a saída: o som passa direto para ela, em estéreo e sem o atraso dos
+idiomas. Funciona desde que o programa abre, com ou sem Iniciar, e ligar ou desligar a tradução não interrompe. O volume e
+o Mudo dali valem só para essa saída: os idiomas continuam recebendo o original normalmente.
 
 - Escolhendo a entrada como “Canais 1+2 somados”, os dois lados saem separados, em estéreo. Com “Só canal 3”, por exemplo,
   aquele canal sai igual nos dois lados.
 - O programa não deixa sair pelo **mesmo cabo da entrada**: o som voltaria em círculo. Isso vale também para os idiomas.
 - Fechar o programa corta essa saída. Se ela estiver em uso, ele pergunta antes.
 
-**🎧 OUVIR.** O botão de cada cartão toca aquele canal só no PC, sem mudar nada no que sai para os cabos. É um canal por
+**Ouvir.** O botão de cada faixa toca aquele canal só no PC, sem mudar nada no que sai para os cabos. É um canal por
 vez: clicar em outro troca, clicar de novo desliga.
 
 - Escolha o fone ou a caixa no alto da tela, com o volume ao lado. O começo é a saída padrão do Windows.
-- Funciona com o canal no **MUDO** e até sem saída nenhuma escolhida: dá para conferir uma tradução antes de mandar para o ar.
-- O ORIGINAL pode ser ouvido a qualquer momento; os idiomas, depois do INICIAR.
+- Funciona com o canal no **Mudo** e até sem saída nenhuma escolhida: dá para conferir uma tradução antes de mandar para o ar.
+- O Original pode ser ouvido a qualquer momento; os idiomas, depois do Iniciar.
 - O programa não deixa ouvir por uma saída que já leva algum canal, nem pela saída padrão do Windows se ela for um cabo
   virtual (o VAC costuma virar a padrão quando é instalado): o público ouviria junto.
 
@@ -160,7 +169,7 @@ vez: clicar em outro troca, clicar de novo desliga.
 - **Erros**: a tradução automática erra nome próprio, sigla e termo técnico, e se perde quando duas pessoas
   falam juntas. Em evento crítico, intérprete humano continua sendo o plano principal.
 - **Se uma tradução falhar ou atrasar demais**, a frase é pulada e o canal continua na tradução. O original só entra no lugar
-  dela pelo botão **FORÇAR ORIGINAL**. O cartão conta as frases puladas: se o número crescer, o computador não está dando conta.
+  dela pelo botão **Forçar original**. A faixa conta as frases puladas: se o número crescer, o computador não está dando conta.
 - **Idioma falado**: um palpite errado sozinho não troca os canais. Se a mesma pessoa mudar de idioma no meio da fala, a troca
   pode levar uma frase; quando quem muda é outra pessoa, é na hora.
 - **Um canal só**: sem saber o que pode ser falado, o programa considera todos os idiomas da lista. Marque nos
@@ -168,7 +177,7 @@ vez: clicar em outro troca, clicar de novo desliga.
 
 ## Bafinho: o original por baixo da tradução
 
-Quando o produtor pedir a voz original fazendo a base, aperte **BAFINHO** no cartão do idioma. Cada idioma tem o seu
+Quando o produtor pedir a voz original fazendo a base, aperte **Bafinho** na faixa do idioma. Cada idioma tem o seu
 botão e o seu volume, e tudo pode ser mexido no ar, sem estalo e sem cortar o som.
 
 - **Volume**: de −40 a 0 dB, medido em relação ao original em volume normal. Vem em −18 dB; para base debaixo de voz o
@@ -177,7 +186,7 @@ botão e o seu volume, e tudo pode ser mexido no ar, sem estalo e sem cortar o s
   risos, música).
 - **Quando ele se cala sozinho**: nas falas que este canal já toca em volume normal, por estarem no idioma dele. Assim
   a mesma frase nunca é ouvida duas vezes.
-- O volume do canal e o MUDO valem para tudo, bafinho incluído. O **FORÇAR ORIGINAL** passa por cima dele.
+- O volume do canal e o Mudo valem para tudo, bafinho incluído. O **Forçar original** passa por cima dele.
 
 ## Português do Brasil
 
@@ -186,7 +195,7 @@ O canal Português é o do **Brasil**:
 - a tradução é pedida como `pt-BR` (celular, ônibus, tela, equipe, “estou assistindo”), e cada montagem confere
   isso sozinha com oito frases em que Brasil e Portugal falam diferente;
 - as vozes padrão são a **M4** e a **F3**, escolhidas por medição como as de sotaque mais brasileiro entre as dez
-  do modelo ([docs/MEDICOES.md](docs/MEDICOES.md)). No lápis do canal dá para ouvir e trocar;
+  do modelo ([docs/MEDICOES.md](docs/MEDICOES.md)). Em **Editar**, na faixa do idioma, dá para ouvir e trocar;
 - números, dinheiro, horas, datas e porcentagens são escritos por extenso antes da voz (“R$ 250,00” vira
   “duzentos e cinquenta reais”); vale também para inglês e espanhol;
 - voz feminina agradece com “obrigada” e masculina com “obrigado”.
@@ -206,7 +215,7 @@ de usar em evento.
 
 Testado a cada montagem, por programa: a lógica dos canais, o reconhecimento, a tradução para o português do Brasil, as
 vozes e **a instalação num Windows limpo**: o completo, a atualização por cima, a internet cortada, e um robô que clica em todos os
-botões enquanto um cabo de áudio virtual (VB-CABLE) grava o que sai: a saída do ORIGINAL, os idiomas e o OUVIR. No fim é
+botões enquanto um cabo de áudio virtual (VB-CABLE) grava o que sai: a saída do Original, os idiomas e o Ouvir. No fim é
 desinstalado. A versão só ganha a etiqueta **Latest** se passar em tudo.
 
 Cada montagem também passa uma conversa corrida, com respiradas curtas e um convidado que fala inglês, em quatro idiomas ao
@@ -240,10 +249,13 @@ tf-traduz-diag.exe --cabos --cabo-a "Line 1" --cabo-b "Line 2" --cabo-c "Line 3"
 
 1. **Detector de fala** (Silero) corta o original em trechos: quanto mais comprido o trecho, menor a pausa que o fecha.
 2. **Whisper turbo** descobre o idioma e transcreve. Na placa de vídeo, pelo `tf-ouvido` (`nativo/ouvido`, feito com o
-   whisper.cpp); sem placa, pelo sherpa-onnx no processador.
+   whisper.cpp); sem placa, pelo sherpa-onnx no processador. Na placa, quando um trecho continua uma frase, ela é ouvida
+   de novo inteira, do começo até ali: é desse texto que a tradução sai.
 3. **Quem fala**: a assinatura da voz (CAM++) diz se é a mesma pessoa, e um classificador, se é homem ou mulher
    (`gender.py`). O idioma só troca com prova que pese mais do que a chance de nada ter mudado (`decisao.py`).
-4. **TranslateGemma 4B** (modelo aberto do Google, rodando no llama.cpp) traduz, com o começo da frase à vista.
+4. **TranslateGemma 4B** (modelo aberto do Google, rodando no llama.cpp) traduz a frase em construção: a cada trecho, a
+   frase inteira até ali, obrigada a começar pelo que o público já ouviu. Só é dito o que não muda mais; o fim espera o
+   próximo trecho, ou 0,7 s de silêncio. As medidas estão em [docs/MEDICOES.md](docs/MEDICOES.md).
 5. **Supertonic 3** fala a tradução (Kokoro no mandarim). Cada idioma tem a sua fila de tradução e de voz.
 6. Cada canal toca, na ordem em que foi dito, o original ou a tradução, nunca os dois e nunca um no lugar do outro (`channel.py`).
 

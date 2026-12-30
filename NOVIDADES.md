@@ -1,5 +1,47 @@
 # Novidades
 
+## 0.3.0
+
+Feita a partir do teste com a palestra em inglês: a tradução para o português saía ruim e, em certos momentos, parava e voltava.
+
+- **A tradução acompanha a frase.** Antes, cada pedaço de fala (2 a 5 segundos) era traduzido sozinho e dito na hora. Se a pessoa
+  ainda não tinha terminado, o tradutor inventava um fim, e o pedaço seguinte começava outra frase. Agora, a cada pedaço, a frase
+  inteira até ali é traduzida de novo, continuando do que o público já ouviu, e só é dito o que não vai mais mudar. O fim espera o
+  próximo pedaço, ou 0,7 segundo de silêncio.
+- **A frase é ouvida de novo inteira.** O reconhecimento erra mais nas pontas de cada pedaço, porque falta a ele o que veio antes.
+  Quando o pedaço continua uma frase, ela é ouvida de novo do começo até ali, e a tradução sai desse texto. É também assim que o
+  programa sabe se uma respirada era fim de frase ou não. Usa mais a placa de vídeo; se o computador não der conta, ele mesmo
+  desliga isso.
+
+  Medido com 80 gravações de gente de verdade por idioma, com nota de 0 a 100 contra tradução profissional:
+
+  | Sentido | 0.2.2 | 0.3.0 | Ganho |
+  |---|---|---|---|
+  | Inglês → português | 83,3 | **86,0** | +2,7 |
+  | Inglês → espanhol | 80,5 | **84,2** | +3,7 |
+  | Português → inglês | 81,9 | **84,7** | +2,8 |
+  | Português → espanhol | 79,3 | **83,5** | +4,2 |
+  | Espanhol → inglês | 79,8 | **83,8** | +4,0 |
+  | Espanhol → português | 80,8 | **84,7** | +3,9 |
+
+  Exemplo de espanhol para inglês. Antes: “Aircraft accidents are the most common type of accident. They are frequently reported
+  in Iran, where... the country has an aging fleet of aircraft. it doesn't receive proper maintenance”. Agora: “Plane crashes are
+  common in Iran, which has an aging fleet that receives inadequate maintenance”.
+- **A tradução não para mais no meio.** A voz podia correr até 1,35 vez; com tradução mais comprida que a fala (o português é
+  mais comprido que o inglês) ela não alcançava quem fala sem parar, e frases eram puladas. Agora corre até 1,5 e encurta as
+  pausas dela mesma. Uma espera escondida, de até 10 segundos, na medida de voz de homem ou de mulher, caiu para meio segundo.
+- **Tradutor que falha 4 vezes seguidas é ligado de novo sozinho.**
+- **Tela nova.** Cada voz é uma faixa de luz na mesma régua de tempo: o Original em cima e cada idioma embaixo, na sua cor.
+  Dá para ver a fala entrar e, segundos depois, sair traduzida. No ao vivo ficam só os botões do ao vivo (Ouvir, Mudo, Forçar
+  original); cabo, canais, volume e bafinho vão para a gaveta **Ajustar** de cada faixa, que já vem aberta quando falta escolher
+  o cabo. A letra vai junto com o programa, e a tela fica igual em qualquer Windows. Com silêncio, ela não redesenha nada.
+- **O registro conta o que houve.** Cada trecho fica anotado com o que foi ouvido e o que foi dito, e a cada minuto sai uma linha
+  com os tempos, as frases puladas e como estava a memória da placa de vídeo. O botão “logs” fica no rodapé.
+- Corrigido um erro da 0.2.2 na prova automática de conversa, que impediu aquela versão de sair como oficial.
+
+**Ainda não foi medido numa placa de vídeo de verdade:** as notas acima saíram do processador, sem relógio. Num evento, o que
+mostra se o computador acompanha são as “frases puladas” e o “atraso” de cada canal, e a linha de resumo do registro.
+
 ## 0.2.2
 
 - **Corrigido:** quando alguém falava mais de 5 segundos sem respirar, o programa cortava a fala à força, às vezes no meio de uma

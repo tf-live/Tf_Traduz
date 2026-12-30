@@ -17,6 +17,7 @@ terceiros, confira cada licença no site oficial: algumas pedem aviso de autoria
 | TranslateGemma 4B (Google) | tradução | Gemma Terms of Use |
 | llama.cpp | roda o tradutor | MIT |
 | Qt / PySide6 | tela | LGPL 3 |
+| Sora (The Sora Project Authors) | a letra da tela; vai junto, com a licença em `packaging/fontes/OFL-Sora.txt` | SIL Open Font License 1.1 |
 | PortAudio / sounddevice | entradas e saídas de áudio | MIT |
 | libsndfile / soundfile | leitura de arquivos de áudio | LGPL 2.1 / BSD |
 | soxr | conversão de taxa de amostragem | LGPL 2.1 |

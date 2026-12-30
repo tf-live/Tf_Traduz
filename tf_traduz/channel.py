@@ -158,7 +158,10 @@ class ChannelOut:
                 if m[0] == seg_id:
                     m[2] = end
 
-    def set_tts(self, seg_id: int, audio: np.ndarray, text: str, velocidade: float = 1.0, quem: object = None) -> bool:
+    def set_tts(self, seg_id: int, audio: np.ndarray, text: str, velocidade: float = 1.0, quem: object = None,
+                mais: bool = False) -> bool:
+        """A tradução falada do trecho. mais=True: é o fim dela, que ficou esperando; se o trecho já falou a sua parte, entra
+        logo depois, antes do trecho seguinte."""
         with self._lock:
             for it in self.items:
                 if it.seg_id == seg_id and it.kind == "pending":
@@ -169,7 +172,21 @@ class ChannelOut:
                     it.pos = 0
                     it.kind = "tts" if len(audio) else "skip"
                     return True
+            if mais and len(audio):
+                fim = next((m[2] for m in self._mapa if m[0] == seg_id and m[2] is not None), self.ring.write_pos)
+                novo = Item(seg_id=seg_id, onset=fim, end=fim, kind="tts", contiguous=True, audio=audio, text=text, pausa=0.0,
+                            outro=True, velocidade=velocidade, quem=quem)
+                k = next((i for i, it in enumerate(self.items) if it.seg_id > seg_id), len(self.items))
+                self.items.insert(k, novo)
+                return True
         return False
+
+    def adia(self, seg_id: int) -> None:
+        """Nada firme para dizer neste trecho ainda: a tradução dele vai junto com a do próximo. Não é frase pulada."""
+        with self._lock:
+            for it in self.items:
+                if it.seg_id == seg_id and it.kind == "pending":
+                    it.kind = "skip"
 
     def desiste(self, seg_id: int) -> bool:
         """A tradução deste trecho falhou ou vai chegar tarde demais: pula a frase. Devolve se havia o que pular."""

@@ -106,3 +106,45 @@ def tira_o_repetido(novo: str, dito: str, segue: str, lang: str, recuo_s: float)
         if s and (n[j] == s[0] or (len(s[0]) > 4 and SequenceMatcher(None, n[j], s[0]).ratio() >= 0.8)):
             return resto(j)
     return None
+
+
+def firme_ate(inteira: str, curta: str, lang: str) -> int:
+    """Duas traduções da mesma frase: com tudo o que foi ouvido e sem as últimas palavras. Devolve até que letra de `inteira` as
+    duas dizem o mesmo: essa parte não depende do que ainda vem."""
+    pa, pb = palavras(inteira, lang), palavras(curta, lang)
+    n = 0
+    while n < len(pa) and n < len(pb) and pa[n][0] == pb[n][0]:
+        n += 1
+    while n and n < len(pa) and pa[n][1] == pa[n - 1][1]:      # não parte um número escrito com algarismos
+        n -= 1
+    return pa[n - 1][2] if n else 0
+
+
+def confere_a_frase(junto: str, soma: str, partida: str, lang: str) -> str:
+    """A frase ouvida de novo inteira (`junto`) contra a soma dos pedaços dela (`soma`). Devolve a frase que vale, ou "" quando
+    a escuta inteira não serve: veio vazia, ou curta ou comprida demais para ser a mesma fala. `partida` é a palavra que o corte
+    partiu no fim do último pedaço: se a escuta inteira termina por ela, sai daqui também, e volta inteira com o próximo."""
+    pj, ps = palavras(junto, lang), palavras(soma, lang)
+    if not pj or not ps or not 0.6 * len(ps) <= len(pj) <= 1.5 * len(ps) + 2:
+        return ""
+    pp = [p[0] for p in palavras(partida, lang)]
+    n = len(pp)
+    if n and len(pj) > n + 2 and [p[0] for p in pj[-n:]] == pp and pj[-n][1] != pj[-n - 1][1]:
+        antes = pj[-n - 1]
+        junto = junto[:antes[2] - len(_pontuacao(junto, antes))]     # sem ponto: cortada ali, toda frase parece ter acabado
+    return junto.strip()
+
+
+def acaba_antes(junto: str, anterior: str, lang: str) -> bool:
+    """`junto` é a escuta de uma frase que já estava escrita (`anterior`) mais o trecho que veio depois dela. True se, ouvindo
+    junto, a frase anterior acaba mesmo onde acabava (há ponto final ali), ou se não dá para saber. False: é uma frase só."""
+    pa, pj = palavras(anterior, lang), palavras(junto, lang)
+    a = [p[0] for p in pa]
+    fa, fb, n = _iguais(a, [p[0] for p in pj])
+    if not n or n < 0.5 * len(a) or len(a) - fa > 3:
+        return True                       # diferentes demais para achar onde uma termina dentro da outra
+    j = fb + len(a) - fa                  # onde a frase anterior termina, dentro da escuta inteira
+    if j < 1 or j >= len(pj):
+        return True                       # a escuta inteira não foi além dela
+    fim = _pontuacao(junto, pj[j - 1])
+    return re.search(r"[.!?。！？]", fim) is not None and re.search(r"\.\.+|…", fim) is None

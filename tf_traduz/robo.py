@@ -22,6 +22,8 @@ from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 from . import __version__
 from .dsp import SR
 from .langs import LANGS
+from .ui.cards import EDITAR, REMOVER
+from .ui.dialogs import OUVIR_VOZ
 
 log = logging.getLogger("tf_traduz.robo")
 
@@ -193,9 +195,9 @@ class Robo(QObject):
         # esta prova confere os botões e o caminho do som, não a velocidade: num computador lento, espera a tradução
         s.engine.cfg.timeout_s = s.engine.cfg.max_lag_s = 180.0
         yield 0.5
-        self.exige(w.b_start.text().endswith("PARAR"), "o botão virou PARAR")
+        self.exige(w.b_start.text().endswith("Parar"), "o botão virou PARAR")
         yield self.ate(lambda: not s.running, 40, "o arquivo curto não terminou")
-        self.exige(w.b_start.text().endswith("INICIAR"), "terminou o arquivo e voltou para INICIAR")
+        self.exige(w.b_start.text().endswith("Iniciar"), "terminou o arquivo e voltou para INICIAR")
 
         # conversa de verdade, num MP4, com os controles mexidos no ar
         video, dur, conversa = self._conversa()
@@ -274,7 +276,7 @@ class Robo(QObject):
             self._confere_o_fone(novo, ouvido)
             yield from self._amostra_no_fone(next(iter(w.cards.values())))
         self._caixa_esperada = True
-        self.clica(_botao(novo, "✕"))
+        self.clica(_botao(novo, REMOVER))
         cx = yield self.janela(QMessageBox)
         QTimer.singleShot(0, cx.button(QMessageBox.Yes).click)
         yield self.ate(lambda: len(w.cards) == 2, 10, "não removeu o idioma")
@@ -433,9 +435,9 @@ class Robo(QObject):
         from .ui.dialogs import ChannelDialog
         g = GravaFora(self.cabo, self.out / "cabo.npy")
         yield self.ate(g.pronto, 30, "o gravador da prova não começou")
-        self.clica(_botao(card, "✎"))
+        self.clica(_botao(card, EDITAR))
         d = yield self.janela(ChannelDialog)
-        self.clica(_botao(d, "▶ Ouvir"))
+        self.clica(_botao(d, OUVIR_VOZ))
         yield self.ate(lambda: "Tocando" in d.aviso.text() or "não" in d.aviso.text().lower(), 60, "a amostra não ficou pronta")
         self.exige("só no PC" in d.aviso.text(), f"▶ Ouvir uma voz no lápis: “{d.aviso.text()}”")
         yield self.ate(lambda: self.w.session._amostra is None, 30, "a amostra não terminou")
@@ -448,7 +450,7 @@ class Robo(QObject):
 
     def _lapis(self, card):
         from .ui.dialogs import ChannelDialog
-        self.clica(_botao(card, "✎"))
+        self.clica(_botao(card, EDITAR))
         d = yield self.janela(ChannelDialog)
         i = (d.vm.currentIndex() + 1) % d.vm.count()
         d.vm.setCurrentIndex(i)

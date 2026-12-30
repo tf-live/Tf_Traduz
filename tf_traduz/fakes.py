@@ -78,7 +78,7 @@ class FakeStt:
         code = lang or max(p, key=p.get)
         if float(np.max(np.abs(x16), initial=0.0)) < 0.01:
             return Ouvida(code, "", p)
-        return Ouvida(code, f"frase em {code} de {len(x16) / 16000:.1f}s", p, self._apoio(p, antes, len(x16)))
+        return Ouvida(code, f"frase em {code} de {len(x16) / 16000:.1f}s.", p, self._apoio(p, antes, len(x16)))
 
 
 class FakeGender:

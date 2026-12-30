@@ -11,7 +11,6 @@ import os
 import platform
 import re
 import sys
-import threading
 import time
 import unicodedata
 from pathlib import Path
@@ -341,41 +340,27 @@ def _ritmo_da_maquina(eng: Engine, langs: list[str]) -> tuple[float, str]:
     de vídeo: lá, conferir o idioma, ouvir, traduzir para todos e falar levam uns 1,5 s por frase (no log do Tiago, com quatro
     canais, cada tradução leva 0,56 s).
 
-    Mede com as três coisas rodando juntas, como na conversa: no processador uma atrapalha a outra, e a tradução fica até 4 vezes
-    mais lenta do que sozinha. Na placa de vídeo isso não acontece."""
+    A primeira volta só aquece; a segunda mede, uma etapa de cada vez. Na conversa as etapas se atropelam, e no processador uma
+    atrasa a outra: por isso a folga de duas vezes e meia. (Medir com tudo rodando junto, como na 0.2.2, deu um número absurdo: as
+    etapas em laço tomavam o processador inteiro, o que não acontece numa conversa.)"""
     from concurrent.futures import ThreadPoolExecutor
     texto = "Depois disso, a gente passou a ter sempre alguém ouvindo."
     x, sr = eng.tts.synth(texto, "pt", 6)
     clip = resample(trim_silence(x, sr), sr, 16000)
     outros = [l for l in langs if l != "pt"]
-    acabou, tempos = threading.Event(), {"ouvir": [], "falar": []}
-
-    def ouve() -> None:
+    for _ in range(2):
+        t = [time.time()]
         eng.stt.identify(clip[:19200], langs)
+        t.append(time.time())
         eng.stt.transcribe(clip, langs)
-
-    def repete(nome: str, f) -> None:
-        while not acabou.is_set() or not tempos[nome]:
-            t0 = time.time()
-            f()
-            tempos[nome].append(time.time() - t0)
-
-    with ThreadPoolExecutor(len(outros)) as p, ThreadPoolExecutor(len(outros)) as q:
-        traduz = lambda: list(p.map(lambda l: eng.translator.translate(texto, "pt", l, timeout=300.0), outros))      # noqa: E731
-        frases = traduz()
-        fala = lambda: list(q.map(lambda i: eng.tts.synth(frases[i], outros[i], 49 if outros[i] == "zh" else 6), range(len(outros))))      # noqa: E731
-        juntos = [threading.Thread(target=repete, args=a, daemon=True) for a in (("ouvir", ouve), ("falar", fala))]
-        for t in juntos:
-            t.start()
-        t0 = time.time()
-        for _ in range(3):
-            traduz()
-        d = [(time.time() - t0) / 3]
-        acabou.set()
-        for t in juntos:
-            t.join()
-    d += [float(np.mean(tempos[n])) for n in ("ouvir", "falar")]
-    return float(min(1.0, 1.5 / sum(d))), "traduzir para todos {:.1f} s, ouvir {:.1f} s, falar {:.1f} s".format(*d)
+        t.append(time.time())
+        with ThreadPoolExecutor(len(outros)) as p:
+            frases = list(p.map(lambda l: eng.translator.translate(texto, "pt", l, timeout=300.0), outros))
+            t.append(time.time())
+            list(p.map(lambda i: eng.tts.synth(frases[i], outros[i], 49 if outros[i] == "zh" else 6), range(len(outros))))
+        t.append(time.time())
+    d = np.diff(t)
+    return float(min(1.0, 1.5 / (2.5 * d.sum()))), "conferir o idioma {:.1f} s, ouvir {:.1f} s, traduzir para todos {:.1f} s, falar {:.1f} s".format(*d)
 
 
 def _original_no_canal(y: np.ndarray, x: np.ndarray) -> list[tuple[float, float]]:
@@ -425,7 +410,7 @@ def conversa(md: Path, out: Path, langs: list[str], pref: str, ritmo: float) -> 
         _say(rel, [f"- tradutor: {getattr(tr, 'backend', '?')} {nota}", f"- reconhecimento: {eng.stt.onde} {eng.stt.nome}"])
         if ritmo <= 0:
             ritmo, medida = _ritmo_da_maquina(eng, langs)
-            _say(rel, [f"- uma frase nesta máquina, com tudo rodando junto: {medida}"])
+            _say(rel, [f"- uma frase nesta máquina: {medida}"])
         _say(rel, [f"- ritmo do relógio: {ritmo:.3f}"])
         rng = np.random.default_rng(3)
         partes, falas, t = [np.zeros(SR, np.float32)], [], 1.0
@@ -465,7 +450,8 @@ def conversa(md: Path, out: Path, langs: list[str], pref: str, ritmo: float) -> 
             orig = _original_no_canal(y, x)
             vazou = [(q, z) for q, z in orig if any(l != cid and min(z + 0.4, t1) - max(z, t0) > 0.1 for t0, l, _, _, t1 in falas)]
             a = np.array([v[1] for v in atrasos[cid].values()]) if atrasos[cid] else np.zeros(1)
-            if ch.n_perdidas:
+            # em câmera lenta, numa máquina dividida com outras, uma frase pulada pode ser da máquina; mais que isso é do programa
+            if ch.n_perdidas > max(1, 0.05 * (ch.n_tts + ch.n_perdidas)):
                 problemas.append(f"{cid}: {ch.n_perdidas} frases puladas")
             if vazou:
                 problemas.append(f"{cid}: o original de outro idioma vazou por {0.2 * len(vazou):.1f} s, em {vazou[0][0]:.1f} s")

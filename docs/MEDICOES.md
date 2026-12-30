@@ -346,8 +346,130 @@ fica desligada: atrasaria tudo.
 na montagem 14, mas estava como “continue mesmo com erro”. Agora ela reprova a montagem.
 
 **O ritmo da câmera lenta** era medido com a máquina parada. Com tudo rodando junto, a tradução no processador fica até 4 vezes mais
-lenta, e a prova apertava mais do que um computador de evento apertaria (1 a 3 frases puladas na montagem 16). Agora mede com tudo
-rodando.
+lenta, e a prova apertava mais do que um computador de evento apertaria (1 a 3 frases puladas na montagem 16). A 0.2.2 passou a medir
+com tudo rodando junto, e isso foi erro: no servidor de montagem, com dois núcleos, a medida deu 93 s por tradução, o ritmo caiu para
+0,013 e a prova não terminou em 45 minutos (montagem 17). A 0.3.0 voltou a medir uma coisa de cada vez, com margem de 2,5 vezes.
+
+## 30/12/2026 — fidelidade em fala corrida: português, inglês e espanhol nos seis sentidos
+
+Teste do Tiago com uma palestra em inglês: a tradução para o português saiu ruim, e em certos momentos parava e voltava. Sem o
+registro desse teste, as duas coisas foram reproduzidas aqui.
+
+### A tradução parava e voltava
+
+Palestra simulada de 5 minutos, sem pausa, com os tempos do notebook dele tirados do registro de 28/12 (tradução: mediana 0,56 s,
+pior caso 2,0 s). A tradução falada em português é mais comprida que a fala em inglês; quanto mais comprida, mais a voz precisa
+correr, e quando o atraso passa de 9 s a frase é pulada: é o buraco que se ouve.
+
+| Tradução falada, em relação à fala | Frases puladas (de 66) | Velocidade média da voz |
+|---|---|---|
+| igual | 0 | 1,12 |
+| 25% mais comprida | 0 | 1,28 |
+| 45% mais comprida | 7 | 1,34 (o teto era 1,35) |
+
+Achado junto: a medida da voz de quem fala (homem ou mulher) podia segurar o reconhecimento por até 10 s quando demorava. Agora
+espera 0,5 s e, sem resposta, fica com a voz de quem já falava.
+
+Até onde a voz pode correr, medido com as vozes de português (homem e mulher), 12 frases, o Whisper contando as palavras erradas:
+
+| Velocidade pedida | 1,0 | 1,2 | 1,35 | 1,45 | 1,55 | 1,7 |
+|---|---|---|---|---|---|---|
+| Palavras erradas | 6,3% | 5,9% | 6,8% | 8,1% | 8,1% | 7,2% |
+| Letras por segundo | 14,6 | 17,6 | 19,4 | 20,4 | 21,2 | 21,2 |
+
+A voz não passa de 1,45 de verdade, e segue inteligível: o teto subiu de 1,35 para 1,5, e as pausas dentro da fala apressada são
+encurtadas para 0,09 s.
+
+### A tradução saía ruim
+
+80 gravações do FLEURS por idioma de origem (gente lendo notícias, 8 a 45 palavras), passadas pelo detector de fala e pelo
+reconhecimento do programa, e traduzidas com o tradutor do programa (TranslateGemma 4B) no processador. A nota é o COMET-22 contra a
+tradução profissional do próprio FLEURS (0 a 100; 1 ponto já se percebe). Em 8 de cada 10 gravações a fala chega ao tradutor em mais
+de um pedaço. Repetindo a mesma medição, a média muda até 0,2 ponto: diferença menor que isso não quer dizer nada.
+
+| Sentido | 0.2.2: cada pedaço sozinho | Frase em construção | E ouvida de novo inteira (0.3.0) | Esperando a frase acabar | Fala ouvida toda de uma vez | Texto perfeito |
+|---|---|---|---|---|---|---|
+| Inglês → português | 83,26 | 85,31 | **86,04** | 85,38 | 88,83 | 89,67 |
+| Inglês → espanhol | 80,47 | 83,06 | **84,18** | 83,01 | 86,96 | 87,81 |
+| Português → inglês | 81,91 | 83,97 | **84,69** | 83,72 | 87,72 | 89,53 |
+| Português → espanhol | 79,27 | 82,32 | **83,48** | 81,80 | 86,87 | 88,08 |
+| Espanhol → inglês | 79,81 | 82,99 | **83,82** | 83,55 | 86,30 | 87,16 |
+| Espanhol → português | 80,81 | 83,43 | **84,67** | 83,51 | 87,39 | 88,19 |
+
+Na média dos seis sentidos: 80,9 na 0.2.2, 83,5 com a frase em construção e 84,5 ouvindo de novo; 87,3 é o teto de quem não
+traduz ao vivo.
+
+O que é cada coluna:
+
+- **0.2.2**: cada pedaço (2 a 5 s) traduzido sozinho e dito na hora.
+- **Frase em construção**: o método dos sistemas mais bem colocados na prova de tradução simultânea do IWSLT 2026. A cada pedaço a
+  frase inteira até ali é traduzida de novo, obrigada a começar pelo que o público já ouviu, e só é dito o que não muda quando as
+  duas últimas palavras ouvidas são tiradas. O fim espera o próximo pedaço, ou 0,7 s de silêncio (acontece em cerca de 4 de cada 10
+  pedaços). Tirar três palavras em vez de duas deu 0,2 ponto: ficou em duas.
+- **E ouvida de novo inteira**: além disso, a cada pedaço o reconhecimento ouve de novo a frase desde o começo, e a tradução sai
+  desse texto. É a 0.3.0.
+- **Esperando a frase acabar**: o que se teria sem ouvir de novo, esperando cada pedaço que termina em ponto. Atrasa mais.
+- **Fala ouvida toda de uma vez**: a gravação inteira ouvida e traduzida de uma vez só. É o teto de quem não traduz ao vivo.
+- **Texto perfeito**: o texto oficial da gravação, traduzido inteiro. O que sobra daí até 100 é do tradutor.
+
+Ouvir de novo passou por quatro medições antes de valer a pena. Na primeira deu empate com a frase em construção (+0,2 na média,
+pior em três sentidos), e os exemplos mostraram por quê. Com os quatro consertos abaixo ficou melhor nos seis sentidos, de 0,7 a
+1,2 ponto:
+
+1. O reconhecimento põe ponto final em quase todo pedaço que termina numa pausa. O programa tomava isso por fim de frase, e o
+   resto era traduzido solto (“antes de o show começar.” → “before the show began.”). Agora, numa pausa de 0,25 a 0,7 s depois de
+   um ponto, os dois pedaços são ouvidos juntos: se o ponto some, é uma frase só. Passou a valer em 9 de cada 10 pedaços de
+   continuação (eram 7 a 8).
+2. Com um ponto final já dito, o tradutor, obrigado a continuar depois dele, dava a frase por encerrada. Agora ele segue do que
+   foi dito sem o ponto, e põe o ponto de volta se a frase tinha acabado mesmo.
+3. Um pedaço que sozinho parecia fechar a oração era dito inteiro, mesmo quando a frase ouvida junta terminava pela metade (“…
+   patient in understanding the”). O fim inventado pelo tradutor escapava. Agora os dois textos têm de fechar a oração.
+4. Depois de um primeiro pedaço curto demais para medir, o seguinte saía inteiro, sem ser medido. Agora é medido também.
+
+Exemplos da medição final (espanhol e inglês de verdade, como o reconhecimento entregou):
+
+| Pedaços ouvidos | 0.2.2 | 0.3.0 |
+|---|---|---|
+| Los accidentes de avión son los accidentes · Son habituales en Irán que... · tienen una flota antigua que · no recibe buen mantenimiento · ya sea para operaciones civiles o militares. | Aircraft accidents are the most common type of accident. They are frequently reported in Iran, where... the country has an aging fleet of aircraft. it doesn't receive proper maintenance whether for civilian or military operations. | Plane crashes are common in Iran, which has an aging fleet that receives inadequate maintenance, whether for civilian or military operations. |
+| Many common formats EPS family of formats for example · are equal to or closely approximate this · aspect ratio. | Vários formatos comuns, como os arquivos EPS da família EPS, por exemplo. são equivalentes ou muito próximos a este. proporção da imagem. | Muitos formatos comuns, como a família de formatos EPS, são equivalentes ou muito próximos a essa proporção. |
+| Major can cuisine like that of similar zones in Mediterranean is · based on bread, vegetables, and meat, specifically pork, and uses olive oil throughout. | A culinária local, semelhante à de outras regiões do Mediterrâneo, inclui pratos como... Baseado em pão, vegetais e carne, especificamente porco, e utiliza azeite de oliva em todas as etapas. | A culinária típica, como a de regiões semelhantes no Mediterrâneo, é baseada em pão, vegetais e carne, especialmente porco, e utiliza azeite de oliva em todas as preparações. |
+
+O que continua errado, e não tem conserto sem esperar mais: quando o primeiro pedaço é mal ouvido e já foi dito (“Since students
+are often the most critical audience.” dito como frase fechada; “Javanese” ouvido como “Japanese”), a continuação sai certa, mas o
+começo já foi. É a diferença que sobra até a coluna “fala ouvida toda de uma vez”.
+
+**Custo.** Uma escuta a mais por pedaço que continua uma frase, na placa de vídeo. Só é feita quando a escuta do pedaço levou
+menos de 0,7 s e não há outra na fila; se uma escuta inteira passar de 1 s, as 20 seguintes ficam sem. No processador fica
+desligada. **Não foi medido numa placa de vídeo de verdade**: o registro do programa anota quantas vezes ouviu de novo e quanto
+levou, a cada minuto.
+
+**Atraso.** Na conversa de teste sem pausa, em câmera lenta, com tudo de verdade (montagem de ensaio de 30/12): nenhuma frase
+pulada nos quatro canais, atraso mediano de 3,6 a 5,2 s e máximo de 6,6 s. Antes de ouvir de novo: 3,8 a 4,2 s, máximo de 6,8 s.
+
+### O tradutor
+
+O mesmo texto perfeito, frase inteira, em quatro tradutores (COMET-22; 80 frases por origem, 30 no de 12B):
+
+| Sentido | TranslateGemma 4B (o do programa, 2,5 GB) | Hy-MT2 7B (4,6 GB) | Hy-MT2 1.8B (1,1 GB) | TranslateGemma 12B (7,3 GB) |
+|---|---|---|---|---|
+| Inglês → português | 90,49 | 91,01 | 90,57 | 89,12 |
+| Inglês → espanhol | 87,97 | 88,43 | 87,91 | 87,26 |
+| Português → inglês | 89,29 | 90,21 | 89,71 | 89,10 |
+| Português → espanhol | 87,69 | 88,41 | 87,60 | 87,63 |
+| Espanhol → inglês | 87,18 | 88,01 | 87,38 | 87,06 |
+| Espanhol → português | 88,38 | 89,42 | 89,21 | 88,86 |
+
+O Hy-MT2 7B (Tencent, maio de 2026) ganha de 0,5 a 1,0 ponto nos seis sentidos e ocupa quase o dobro da placa de vídeo. O de
+12B, medido em só 30 dessas frases, ficou na mesma faixa: não há salto que pague o triplo de memória. O tradutor fica: o ponto
+fraco não era ele.
+
+## 30/12/2026 — a tela nova (a esteira) e o que ela gasta
+
+Cada faixa desenha a fala passando: um risco a cada 50 ms, guardados numa imagem; entre um risco e outro a imagem só desliza
+(30 vezes por segundo). Medido no computador de desenvolvimento, que é lento (ARM, 2 núcleos), com a esteira cheia e 900 px de
+largura: 0,9 ms para desenhar um risco novo e 0,08 ms para deslizar. Com o Original e três idiomas falando sem parar, dá perto
+de 7% de um núcleo ali. Com silêncio na janela inteira, nada é desenhado (o teste `test_esteira.py` conta os pedidos de
+desenho). **Não foi medido no Windows**: o esperado, num processador de notebook atual, é ficar em torno de 2% de um núcleo.
 
 ## Falta medir
 

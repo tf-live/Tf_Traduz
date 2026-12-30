@@ -20,6 +20,7 @@ from ..session import Session
 from ..vigia import BASTA_GB, POUCA_GB, memoria_gb
 from .cards import AddCard, ChannelCard, OriginalCard, _combo_devices
 from .dialogs import ChannelDialog, DownloadDialog, SettingsDialog, abrir_pasta
+from .widgets import Marca, Tally
 
 log = logging.getLogger("tf_traduz.ui")
 
@@ -57,9 +58,10 @@ class MainWindow(QMainWindow):
         self._out_devs: list = []
         self.setWindowTitle(f"TF Traduz {__version__}")
         tela = self.screen().availableGeometry() if self.screen() is not None else None
-        h = max(int(cfg.window.get("h", 0)), 720)          # altura em que os cartões cabem inteiros
+        h = max(int(cfg.window.get("h", 0)), 760)          # altura em que o Original e quatro idiomas cabem inteiros
         self.resize(int(cfg.window.get("w", 1180)), min(h, tela.height() - 40) if tela is not None else h)
 
+        self.setMinimumWidth(1000)            # abaixo disso a esteira fica curta demais para mostrar o atraso
         central = QWidget()
         root = QVBoxLayout(central)
         root.setContentsMargins(0, 0, 0, 0)
@@ -68,21 +70,25 @@ class MainWindow(QMainWindow):
         top = QFrame()
         top.setObjectName("topbar")
         tl = QHBoxLayout(top)
-        tl.setContentsMargins(18, 10, 18, 10)
+        tl.setContentsMargins(26, 11, 18, 11)
+        tl.setSpacing(8)
+        tl.addWidget(Marca())
+        tl.addSpacing(2)
         t1 = QLabel("TF")
         t1.setObjectName("title")
-        t2 = QLabel("TRADUZ")
+        t2 = QLabel("Traduz")
         t2.setObjectName("titleAccent")
         tl.addWidget(t1)
+        tl.addSpacing(-3)
         tl.addWidget(t2)
-        # onde se ouve no PC: vale para o botão OUVIR de qualquer cartão
-        tl.addSpacing(16)
-        f = QLabel("🎧 Ouvir no PC em")
+        tl.addStretch(1)
+        # onde se ouve no PC: vale para o botão Ouvir de qualquer faixa
+        f = QLabel("Fone do PC")
         f.setObjectName("muted")
         tl.addWidget(f)
         self.fone_dev = QComboBox()
         self.fone_dev.setMinimumWidth(150)
-        self.fone_dev.setMaximumWidth(300)
+        self.fone_dev.setMaximumWidth(260)
         self.fone_dev.setToolTip("O fone ou a caixa onde VOCÊ ouve o canal do botão OUVIR.\n"
                                  "É só para o PC: não interfere no que sai para os cabos.")
         self.fone_dev.currentIndexChanged.connect(self._fone_mudou)
@@ -94,19 +100,22 @@ class MainWindow(QMainWindow):
         self.fone_vol.setToolTip("Volume do que você ouve no PC")
         self.fone_vol.valueChanged.connect(self._fone_mudou)
         tl.addWidget(self.fone_vol)
-        tl.addStretch(1)
-        self.status = QLabel("Parado")
-        self.status.setObjectName("muted")
-        tl.addWidget(self.status)
-        tl.addSpacing(12)
-        self.b_dev = QPushButton("⟳ Dispositivos")
+        tl.addSpacing(10)
+        self.b_dev = QPushButton("Dispositivos")
         self.b_dev.setToolTip("Procurar de novo os dispositivos de áudio (cabo novo, interface plugada)")
         self.b_dev.clicked.connect(self._refresh_clicked)
         tl.addWidget(self.b_dev)
-        self.b_cfg = QPushButton("⚙ Ajustes")
+        self.b_cfg = QPushButton("Ajustes")
         self.b_cfg.clicked.connect(self._settings)
         tl.addWidget(self.b_cfg)
-        self.b_start = QPushButton("▶  INICIAR")
+        tl.addSpacing(14)
+        self.tally = Tally()                  # a luz de no ar
+        tl.addWidget(self.tally)
+        self.status = QLabel("Parado")
+        self.status.setObjectName("status")
+        self.status.setMinimumWidth(96)
+        tl.addWidget(self.status)
+        self.b_start = QPushButton("Iniciar")
         self.b_start.setObjectName("start")
         self.b_start.setCursor(Qt.PointingHandCursor)
         self.b_start.clicked.connect(self._start_stop)
@@ -116,12 +125,13 @@ class MainWindow(QMainWindow):
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         holder = QWidget()
         holder.setObjectName("cards")
-        self.row = QHBoxLayout(holder)
-        self.row.setContentsMargins(18, 16, 18, 16)
-        self.row.setSpacing(14)
-        self.row.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+        self.row = QVBoxLayout(holder)        # uma faixa embaixo da outra, todas na mesma régua de tempo
+        self.row.setContentsMargins(0, 0, 0, 0)
+        self.row.setSpacing(0)
+        self.row.setAlignment(Qt.AlignTop)
         self.scroll.setWidget(holder)
         root.addWidget(self.scroll, 1)
         self.setCentralWidget(central)
@@ -156,9 +166,13 @@ class MainWindow(QMainWindow):
         sb.addPermanentWidget(QLabel(f"v{__version__}"))
 
         self._refresh_devices()
+        self.b_start.setFocus()               # o Enter é do botão principal, não de uma caixa de escolha
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._tick)
         self.timer.start(50)
+        self.desliza = QTimer(self)           # entre um risco e o outro, as esteiras andam: é só uma cópia de imagem por faixa
+        self.desliza.timeout.connect(self._desliza)
+        self.desliza.start(33)
         self._n_tick = 0
         self.session.escuta()                 # já abre escutando a entrada escolhida, sem INICIAR
         QTimer.singleShot(800, self._auto_inicia if cfg.auto_iniciar else self._aquece)
@@ -198,7 +212,7 @@ class MainWindow(QMainWindow):
         if self.session.fone.erro:
             self.sb_msg.setText(f"Ouvir no PC: {self.session.fone.erro}")
         elif quem != "original" and not self.session.running:
-            self.sb_msg.setText("Os idiomas só têm som depois do INICIAR.")
+            self.sb_msg.setText("Os idiomas só têm som depois de Iniciar.")
 
     def _mostra_ouvindo(self) -> None:
         for quem, b in (("original", self.original.b_ouvir), *((cid, c.b_ouvir) for cid, c in self.cards.items())):
@@ -246,7 +260,7 @@ class MainWindow(QMainWindow):
         if self.session.running or self._busy or self.cfg.input_file or not self.cfg.channels:
             return
         if audio_io.find(self.cfg.input_device, "input") is None or self.session.missing_assets():
-            self.sb_msg.setText("Não comecei sozinho: confira a entrada do Original e clique em INICIAR.")
+            self.sb_msg.setText("Não comecei sozinho: confira a entrada do Original e clique em Iniciar.")
             self._aquece()
             return
         self._start_stop()
@@ -393,12 +407,15 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------------ iniciar / parar
     def _set_running_ui(self, running: bool) -> None:
-        self.b_start.setText("■  PARAR" if running else "▶  INICIAR")
+        self.b_start.setText("Parar" if running else "Iniciar")
         self.b_start.setProperty("running", "true" if running else "false")
         self.b_start.style().unpolish(self.b_start)
         self.b_start.style().polish(self.b_start)
         self.original.set_locked(running)
         self.status.setText("No ar" if running else "Parado")
+        self.status.setProperty("noar", "true" if running else "false")
+        self.status.style().unpolish(self.status)
+        self.status.style().polish(self.status)
         if not running:
             self.session.escuta()
 
@@ -411,7 +428,7 @@ class MainWindow(QMainWindow):
             self.sb_msg.setText("Parado.")
             return
         if not self.cfg.channels:
-            QMessageBox.information(self, "TF Traduz", "Adicione pelo menos um idioma no botão +.")
+            QMessageBox.information(self, "TF Traduz", "Adicione pelo menos um idioma em “Adicionar idioma”.")
             return
         if not self.cfg.input_file and not self.cfg.input_device:
             QMessageBox.information(self, "TF Traduz", "Escolha a entrada do Original (ou use “Testar com arquivo”).")
@@ -423,7 +440,7 @@ class MainWindow(QMainWindow):
                 return
         self._busy = True
         self.b_start.setEnabled(False)
-        self.b_start.setText("PREPARANDO…")
+        self.b_start.setText("Preparando…")
         self.status.setText("Preparando…")
         if not self._aquecendo:               # se já estava preparando em segundo plano, é só esperar terminar
             self._roda_preparo()
@@ -433,9 +450,9 @@ class MainWindow(QMainWindow):
         self._pronto = err is None
         if aquecia and not self._busy:
             if err is None:
-                self.sb_msg.setText(self.session.mt_note or "Tudo pronto: INICIAR entra no ar na hora.")
+                self.sb_msg.setText(self.session.mt_note or "Tudo pronto: Iniciar entra no ar na hora.")
             else:
-                self.sb_msg.setText(f"O preparo não terminou ({texto_erro(err)}). Vou tentar de novo no INICIAR.")
+                self.sb_msg.setText(f"O preparo não terminou ({texto_erro(err)}). Vou tentar de novo em Iniciar.")
             return
         if aquecia:
             self._roda_preparo()              # clicou no meio do preparo: confere o que mudou (rápido) e entra no ar
@@ -459,6 +476,13 @@ class MainWindow(QMainWindow):
         self.sb_msg.setText(self.session.mt_note or "No ar.")
 
     # ------------------------------------------------------------------ atualização da tela
+    def _desliza(self) -> None:
+        if self.isMinimized() or not self.isVisible():
+            return                            # ninguém está vendo: nada se desenha
+        self.original.esteira.desliza()
+        for card in self.cards.values():
+            card.esteira.desliza()
+
     def _tick(self) -> None:
         now = time.time()
         dt = min(0.5, now - self._last_tick)
@@ -483,6 +507,7 @@ class MainWindow(QMainWindow):
             self.fone_dev.setProperty("erro", "true" if fe else "false")      # contorno vermelho: é ali que se resolve
             self.fone_dev.style().unpolish(self.fone_dev)
             self.fone_dev.style().polish(self.fone_dev)
+        self.tally.set_on(bool(snap.get("running")), dt)
         self.original.tick(snap, dt)
         for cid, card in self.cards.items():
             card.tick(snap, por_id.get(cid), dt)
@@ -527,6 +552,7 @@ class MainWindow(QMainWindow):
         self.cfg.window = {"w": self.width(), "h": self.height()}
         self._save()
         self.timer.stop()
+        self.desliza.stop()
         if self._busy or self._aquecendo:
             # fechou no meio do preparo: ele segura a sessão e pode levar minutos. Não espera: derruba o tradutor que
             # estiver subindo, e quem abriu a tela (app.py) encerra o processo em seguida
