@@ -973,7 +973,10 @@ class Engine:
             cru = c = self._continua(fonte, "", src, tgt)
         ponto = cru[:len(cru) - len(c)].strip()
         ate = len(c)
-        completo = not seg.cortado and FIM_DE_ORACAO.search(seg.text) is not None and not RETICENCIAS.search(seg.text)
+        # fechou uma oração: o trecho acaba em pontuação, sem corte à força. Vale para os dois textos, o do trecho sozinho e o da
+        # frase ouvida inteira: se um deles ainda ouve a fala pela metade, o fim da tradução não é de confiança
+        completo = not seg.cortado and all(FIM_DE_ORACAO.search(t) is not None and not RETICENCIAS.search(t)
+                                           for t in (seg.text, inteira))
         # num computador lento, traduzir duas vezes atrasaria tudo: ali o trecho é dito inteiro, como até a 0.2.2
         if not completo and self.stats["mt1_ms"] * self.relogio < TRADUZIR_RAPIDO:
             ouvidas, k = palavras(fonte, src), FIRME_K * (3 if src in ("zh", "ja") else 1)      # no chinês cada letra conta uma

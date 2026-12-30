@@ -360,3 +360,19 @@ def test_frase_que_acabou_mesmo_ganha_o_ponto_de_volta():
     assert eng._firme(b, linha) == ("A segunda também.", "")
     assert linha.dito == "[en] A primeira acabou. A segunda também."
     linha.fecha()
+
+
+def test_trecho_com_ponto_nao_e_dito_inteiro_se_a_frase_ouvida_junto_ainda_esta_pela_metade():
+    """O trecho sozinho soou como “…patient and understanding,” (oração fechada). A frase ouvida inteira termina em “…patient in
+    understanding the” (pela metade). O tradutor inventa um fim para ela, e esse fim não pode ser dito."""
+    from tf_traduz.engine import Segment, _Linha
+    tr = TradutorApressado()
+    eng, linha = Engine(EngineCfg(), None, translator=tr), _Linha("pt")
+    a = Segment(id=1, onset16=0, contiguous=False, pausa=1.0, lang="en", text="When you went abroad at first,")
+    b = Segment(id=2, onset16=0, contiguous=True, pausa=0.0, lang="en", text="people were probably patient and understanding,")
+    linha.de = b.de = 1
+    b.junto = "When you went abroad at first, people were probably patient in understanding the"
+    eng._firme(a, linha)
+    solta, guarda = eng._firme(b, linha)
+    assert "INVENTADO" not in solta and "INVENTADO" in guarda
+    linha.fecha()
