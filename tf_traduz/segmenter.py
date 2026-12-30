@@ -4,7 +4,8 @@ Usa o detector de fala Silero (via sherpa-onnx) quadro a quadro e aplica a lógi
 - começa o trecho quando há fala, com um pequeno recuo para não comer o início da palavra;
 - fecha na pausa. Trecho curto pede uma pausa de verdade (padrão 0,40 s); quanto mais ele cresce, menor a pausa que basta:
   a tradução só começa quando o trecho fecha, e trecho comprido é atraso para quem ouve;
-- quem fala sem pausa nenhuma é cortado no limite duro, no ponto mais baixo do último segundo (entre duas palavras).
+- quem fala sem pausa nenhuma é cortado no limite duro: numa pausa curtinha, se houve uma no último segundo; senão, no ponto mais
+  baixo dele, que pode cair no meio de uma palavra (quem conserta o texto é a emenda.py).
 Todas as posições são amostras absolutas a 16 kHz.
 """
 from __future__ import annotations
@@ -29,7 +30,9 @@ class SegCfg:
     longo: float = 2.8           # daqui em diante, uma respirada curta (s)
     demais: float = 4.0          # e daqui em diante, qualquer micro pausa (s)
     hard_max: float = 5.0        # limite duro: corta de qualquer jeito (s)
-    busca: float = 1.2           # onde procurar o ponto mais baixo, para trás do limite duro (s)
+    busca: float = 1.4           # onde procurar o ponto mais baixo, para trás do limite duro (s)
+    depois: float = 0.3          # e quanto de fala tem de sobrar depois do corte: com ela o motor confere a última palavra (s)
+    calado: float = 0.003        # volume de uma pausa, comparado ao da fala: 25 dB abaixo
     vad_min: float = 0.10        # histerese interna do detector (s)
 
     def pausa(self, dur_s: float) -> float:
@@ -132,21 +135,31 @@ class Segmenter:
         need = max(0, int((c.pausa(dur / SR) - c.vad_min) * SR))
         if not b and self._sil >= need:
             self._close(min(end, self._last_speech_end + int(c.hang * SR)), forced=False)
-        elif dur >= int(c.hard_max * SR):
+        elif dur >= int(c.hard_max * SR) and not (self._calou() and dur < int((c.hard_max + 0.2) * SR)):
             corte = self._ponto_baixo(end)
             self._close(corte, forced=True)
             self.pausa_antes = 0.0
             self._open(corte, contiguous=True)      # a fala continua: abre o próximo trecho colado neste
             self._last_speech_end = max(self._last_speech_end, corte)
 
+    def _volume_de_pausa(self) -> float:
+        return self.cfg.calado * float(np.percentile(self._niveis, 80))
+
+    def _calou(self) -> bool:
+        """A pessoa acabou de se calar? O detector leva um instante para confirmar a pausa: vale esperar por ela."""
+        return max(self._niveis[-2:]) < self._volume_de_pausa()
+
     def _ponto_baixo(self, end: int) -> int:
-        """O ponto mais baixo do último segundo: numa fala corrida, é entre duas palavras."""
+        """Onde cortar uma fala corrida, olhando para trás do limite duro."""
         k = min(len(self._niveis) - 1, int(self.cfg.busca * SR) // HOP)
         if k < 3:
             return end
         v = np.asarray(self._niveis[-k:], dtype=np.float64)
         v = np.convolve(v, (0.25, 0.5, 0.25), "same")[:-1]
-        return end - (k - int(np.argmin(v))) * HOP + HOP // 2
+        i = int(np.argmin(v))
+        if v[i] > self._volume_de_pausa():              # não houve pausa: tem de sobrar fala depois do corte
+            i = int(np.argmin(v[:-max(1, int(self.cfg.depois * SR) // HOP)]))
+        return end - (k - i) * HOP + HOP // 2
 
     def _open(self, onset: int, contiguous: bool) -> None:
         self.open_id = self._next_id

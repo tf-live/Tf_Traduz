@@ -12,15 +12,16 @@ novidades = (raiz / "NOVIDADES.md").read_text(encoding="utf-8")
 versoes = re.findall(r"^## (\S+)\n(.*?)(?=^## |\Z)", novidades, re.S | re.M)
 if not versoes or versoes[0][0] != __version__:
     raise SystemExit(f"NOVIDADES.md não começa pela versão {__version__}")
-irma = len(versoes) > 1 and versoes[1][0].rsplit(".", 1)[0] == __version__.rsplit(".", 1)[0]      # 0.2.1 e 0.2.0: mostra aberta
-anterior = f"""
-<details{" open" if irma else ""}>
-<summary>O que mudou na {versoes[1][0]}</summary>
+familia = lambda v: v.rsplit(".", 1)[0]                                                    # noqa: E731
+irmas = [v for v in versoes[1:] if familia(v[0]) == familia(__version__)]                  # 0.2.2 mostra também a 0.2.1 e a 0.2.0
+anterior = "".join(f"""
+<details{" open" if irmas else ""}>
+<summary>O que mudou na {num}</summary>
 
-{versoes[1][1].strip()}
+{texto.strip()}
 
 </details>
-""" if len(versoes) > 1 else ""
+""" for num, texto in (irmas or versoes[1:2]))
 relatorio = Path(sys.argv[2]).read_text(encoding="utf-8") if len(sys.argv) > 2 else ""
 print(f"""# TF Traduz {__version__}
 

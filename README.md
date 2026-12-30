@@ -20,7 +20,7 @@ O Master da transmissão não passa pelo programa: continua sendo o áudio origi
 O instalador já traz **tudo**: o programa, o reconhecimento, o tradutor, as vozes (com o chinês) e os motores de placa
 de vídeo. Depois de instalado, nada é baixado e ele funciona sem internet.
 
-1. Abra a página de [Releases](https://github.com/tf-live/Tf_Traduz/releases) (logado no GitHub, porque o repositório é privado).
+1. Abra a página de [Releases](https://github.com/tf-live/Tf_Traduz/releases) (é pública: não precisa entrar no GitHub).
 2. Na [versão 0.1.6](https://github.com/tf-live/Tf_Traduz/releases/tag/build-11), que é a do instalador completo, baixe os
    **três arquivos** para a mesma pasta: `TF-Traduz-Instalador.exe`, `TF-Traduz-Instalador-1.bin` e
    `TF-Traduz-Instalador-2.bin`. São uns 4 GB; vêm em três porque o GitHub não aceita arquivo de 2 GB ou mais.

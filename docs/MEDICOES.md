@@ -318,6 +318,37 @@ aperto de uma com placa (uns 2 s para conferir o idioma, ouvir, traduzir para to
 hear”, para “mas quem estava em casa / não ouvia nada”), mas às vezes engole o pedaço novo. Quando isso acontece, o pedaço é
 traduzido sozinho.
 
+## 30/12/2026 — a palavra partida pelo corte
+
+Quem fala 5 segundos sem respirar é cortado à força, e o corte pode cair no meio de uma palavra. O reconhecimento não deixa palavra
+pela metade: completa com outra. Apareceu na conversa de teste da montagem 16 (“passou de cinquenta mil aces|ssos” foi traduzido
+como “entre 50 e 100 mil” nos três idiomas).
+
+Medido com as 96 gravações reais do FLEURS (24 por idioma), só nas que tiveram corte à força, contra o texto oficial, com o Whisper
+turbo no processador. “Agora” é a emenda: o trecho é ouvido também com até 0,9 s depois do corte, a palavra que muda sai do fim, e o
+trecho seguinte é ouvido desde 0,6 s antes do corte.
+
+| | Cortes à força | Palavras erradas antes | Agora |
+|---|---|---|---|
+| Português | 9 | 16 de 210 (7,6%) | 9 (4,3%) |
+| Espanhol | 18 | 36 de 403 (8,9%) | 17 (4,2%) |
+| Inglês | 12 | 20 de 233 (8,6%) | 16 (6,9%) |
+| Mandarim (caracteres) | 7 | 53 de 268 (19,8%) | 51 (19,0%) |
+
+Em 17 dos 46 cortes o texto mudou. Exemplos: “através do **mecanismo**” → “do método científico”; “secuestró **a la ciudad**” →
+“secuestró un autobús”; “su función no **está en la estructura**” → “su función no estaba relacionada con el vuelo”. Fechar numa
+micro pausa (0,10 a 0,20 s, com o trecho já comprido) quase não parte palavra: ouvir de novo ali mudou 1 em 17.
+
+Custa uma escuta a mais só nesses trechos (na placa, uma fração de segundo). No processador, em que uma escuta leva segundos, a emenda
+fica desligada: atrasaria tudo.
+
+**A luz do idioma falado** piscava no palpite (o idioma que a pessoa falava antes) por 0,7 s. A prova com cabos do Linux tinha acusado
+na montagem 14, mas estava como “continue mesmo com erro”. Agora ela reprova a montagem.
+
+**O ritmo da câmera lenta** era medido com a máquina parada. Com tudo rodando junto, a tradução no processador fica até 4 vezes mais
+lenta, e a prova apertava mais do que um computador de evento apertaria (1 a 3 frases puladas na montagem 16). Agora mede com tudo
+rodando.
+
 ## Falta medir
 
 - O reconhecimento na placa de vídeo: tempo por frase e memória da placa junto com o tradutor. O log do programa agora anota os

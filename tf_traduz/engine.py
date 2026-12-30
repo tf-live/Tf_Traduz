@@ -28,6 +28,7 @@ import numpy as np
 from .channel import ChannelOut, Item
 from .decisao import Rastro, continua, peso_do_trecho, prova_do_idioma
 from .dsp import SR, SR_ANA, StreamResampler, finish_tts, speech_level
+from .emenda import tira_a_partida, tira_o_repetido
 from .gender import ASSINATURA, QuemFala, Voz, chance_de_ser
 from .langs import LANGS, ORDEM, letras_por_segundo, voz_padrao
 from .mt import concorda_genero
@@ -43,6 +44,8 @@ TAGGER_DIR = "sherpa-onnx-ced-tiny-audio-tagging-2024-04-19"
 BAFINHO_DB = -18.0                   # base debaixo de voz: de 15 a 20 dB abaixo é o costume
 BAFINHO_FAIXA = (-40, 0)
 VELOCIDADE_MAX = 1.35                # quanto a voz da tradução pode apressar para alcançar quem fala
+SOBRA = 0.9                          # fala cortada à força: quanto ouvir além do corte, para não inventar a palavra partida (s)
+OUVIR_RAPIDO = 700.0                 # ouvir de novo só vale a pena quando uma escuta leva menos que isto (ms)
 
 
 @dataclass
@@ -94,6 +97,9 @@ class Segment:
     lang: Optional[str] = None
     gender: Optional[str] = None
     text: str = ""
+    cortado: bool = False            # a pessoa não respirou: foi cortado à força, talvez no meio de uma palavra
+    segue: str = ""                  # as palavras que vêm logo depois do corte, ouvidas de antemão
+    recuo: int = 0                   # e desde quanto antes do corte o próximo trecho tem de ser ouvido (amostras a 16 kHz)
     final_done: bool = False
 
     @property
@@ -410,7 +416,7 @@ class Engine:
         seg = self._segs.get(sid)
         if seg is None:
             return
-        seg.end16 = end16
+        seg.end16, seg.cortado = end16, forced
         for ch in self.channels:
             ch.set_end(sid, end16 * 3)
         c = self.cfg.seg
@@ -611,6 +617,9 @@ class Engine:
             self._error("O computador não está dando conta do reconhecimento: pulei uma frase")
             return
         clip = self.ring16.read(seg.onset16, seg.end16 - seg.onset16)
+        ant = self._segs.get(seg.id - 1) if seg.contiguous else None
+        recuo = ant.recuo if ant is not None else 0          # a palavra que o corte partiu começa no trecho anterior
+        ouvir = self.ring16.read(seg.onset16 - recuo, len(clip) + recuo) if recuo else clip
         ass = self._mesma_pessoa(seg, clip)[0]
         voz: Optional[Future] = None
         try:
@@ -619,7 +628,7 @@ class Engine:
             pass
         t0 = time.time()
         antes = self.idioma.chances(seg.id, self.candidates, com_prova=False)
-        o = self.stt.transcribe(clip, self.candidates, antes=antes, vale=peso_do_trecho(seg.dur))
+        o = self.stt.transcribe(ouvir, self.candidates, antes=antes, vale=peso_do_trecho(seg.dur))
         stt_ms = (time.time() - t0) * 1000
         seg.final_done = True
         self.stats["segs"] += 1
@@ -642,10 +651,11 @@ class Engine:
         lang = self._mais_provavel(seg.id)[0]
         if lang != o.lang:                   # escreveu num idioma e, juntando tudo o que se sabe, era outro: escreve de novo
             log.info("trecho %d: escrito em %s, mas é %s; escrevendo de novo", seg.id, o.lang, lang)
-            o = self.stt.transcribe(clip, self.candidates, lang=lang)
-            if not o.texto:
-                self._sem_fala(seg)
-                return
+            o = self.stt.transcribe(ouvir, self.candidates, lang=lang)
+        o.texto = self._emenda(seg, ant, o.texto, lang, clip, ouvir, stt_ms)
+        if not o.texto:
+            self._sem_fala(seg)
+            return
         lvl = speech_level(clip, SR_ANA)
         if lvl > 1e-4:
             self._speech_rms = lvl if self._speech_rms <= 0 else 0.7 * self._speech_rms + 0.3 * lvl
@@ -670,6 +680,28 @@ class Engine:
                         return
                     linha = self._linhas[tgt] = _Linha(tgt)
                 self._na_fila(linha.traduz, self._traduz, seg, linha, grupos)
+
+    def _emenda(self, seg: Segment, ant: Optional[Segment], texto: str, lang: str, clip: np.ndarray, ouvir: np.ndarray,
+                stt_ms: float) -> str:
+        """Fala cortada sem pausa: tira do começo o que o trecho anterior já disse, e do fim a palavra partida pelo corte."""
+        recuo = len(ouvir) - len(clip)
+        if recuo:
+            novo = tira_o_repetido(texto, ant.text, ant.segue, lang, recuo / SR_ANA) if ant.lang == lang and texto else None
+            texto = self.stt.transcribe(clip, self.candidates, lang=lang).texto if novo is None else novo
+        sobra = min(int(SOBRA * SR_ANA), self.segmenter.pos - seg.end16)
+        if not (seg.cortado and texto) or sobra < 0.2 * SR_ANA or stt_ms * self.relogio > OUVIR_RAPIDO or not self._q.empty():
+            return texto
+        t0 = time.time()
+        try:
+            mais = self.stt.transcribe(self.ring16.read(seg.onset16 - recuo, len(ouvir) + sobra), self.candidates, lang=lang).texto
+        except Exception:  # noqa: BLE001
+            log.exception("não ouvi de novo o trecho %d", seg.id)
+            return texto                     # já há um texto: melhor ele, com a última palavra duvidosa, do que a frase perdida
+        inteiro, partida, seg.segue = tira_a_partida(texto, mais, lang)
+        seg.recuo = int(min(2.0, 0.6 + seg.dur * len(partida) / max(1, len(texto))) * SR_ANA)
+        log.info("trecho %d: cortado sem pausa, ouvido de novo em %.0f ms; %s", seg.id, (time.time() - t0) * 1000,
+                 f"“{partida}” era palavra partida, e o próximo começa por “{seg.segue[:40]}”" if partida else "nenhuma palavra partida")
+        return inteiro
 
     def _media(self, nome: str, ms: float) -> None:
         """Para a tela: uma média que acompanha, em vez de um número que pula a cada frase."""

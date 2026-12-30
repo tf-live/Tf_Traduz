@@ -75,6 +75,34 @@ def test_segmenter_fala_corrida_corta_no_limite_duro_entre_duas_palavras():
     assert all(3.7 <= (fim - inis[i]) / 16000 <= 5.05 for (_, i, fim, _f) in cortes)
 
 
+@pytest.mark.parametrize("buracos, detector, corte", [
+    # sem pausa: corta no ponto mais baixo, mas não nos últimos 0,3 s, para sobrar fala com que conferir a última palavra
+    ([(4.10, 4.14, 0.05), (4.85, 4.89, 0.01)], None, (4.10, 4.14)),
+    # houve uma pausa curtinha, mesmo que no finzinho: é ali
+    ([(4.10, 4.14, 0.05), (4.72, 4.86, 0.0005)], None, (4.72, 4.86)),
+    # a pessoa se calou bem no limite: espera o detector confirmar, e fecha na pausa, sem cortar
+    ([(4.10, 4.14, 0.05), (4.93, 6.00, 0.0005)], 4.93 + 0.13, None),
+])
+def test_segmenter_onde_corta_a_fala_corrida(buracos, detector, corte):
+    t = np.arange(int(7 * 16000)) / 16000
+    x = np.full(len(t), 0.2, np.float32)
+    for a, b, v in buracos:
+        x[(t >= a) & (t < b)] = v
+    ev, passo = [], [0]
+
+    def fala(_quadro):
+        passo[0] += 1
+        return detector is None or passo[0] * HOP / 16000 < detector
+    seg = Segmenter("", SegCfg(), on_start=lambda i, o, c: None, on_end=lambda i, e, f: ev.append((e / 16000, f)), frame_fn=fala)
+    seg.feed(x)
+    fim, forcado = ev[0]
+    assert forcado is (corte is not None)
+    if corte:
+        assert corte[0] - 0.03 <= fim <= corte[1] + 0.03
+    else:
+        assert 4.9 < fim < 5.3 and len(ev) == 1
+
+
 @pytest.mark.parametrize("dur,pausa,fecha", [
     (1.0, 0.25, False), (1.0, 0.5, True),       # frase curta: só uma pausa de verdade
     (2.1, 0.15, False), (2.1, 0.30, True),      # já comprida: uma respirada basta

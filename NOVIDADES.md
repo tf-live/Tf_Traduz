@@ -1,5 +1,13 @@
 # Novidades
 
+## 0.2.2
+
+- **Corrigido:** quando alguém falava mais de 5 segundos sem respirar, o programa cortava a fala à força, às vezes no meio de uma
+  palavra, e podia entender outra no lugar: “cinquenta mil **aces**sos” virou “50 mil **a 100**”. Agora ele ouve um pouco além do
+  corte, tira a palavra partida e a entrega inteira no trecho seguinte. Em gravações de gente de verdade com esse corte, as
+  palavras erradas caíram 44% em português, 53% em espanhol e 20% em inglês. Vale para quem ouve na placa de vídeo.
+- Se houver uma pausa curtinha perto do limite, o corte é nela, e a frase não fica quebrada.
+
 ## 0.2.1
 
 - **Corrigido:** a luz “Este idioma está sendo falado” podia acender por menos de um segundo no idioma errado, quando a mesma
