@@ -12,8 +12,9 @@ novidades = (raiz / "NOVIDADES.md").read_text(encoding="utf-8")
 versoes = re.findall(r"^## (\S+)\n(.*?)(?=^## |\Z)", novidades, re.S | re.M)
 if not versoes or versoes[0][0] != __version__:
     raise SystemExit(f"NOVIDADES.md não começa pela versão {__version__}")
+irma = len(versoes) > 1 and versoes[1][0].rsplit(".", 1)[0] == __version__.rsplit(".", 1)[0]      # 0.2.1 e 0.2.0: mostra aberta
 anterior = f"""
-<details>
+<details{" open" if irma else ""}>
 <summary>O que mudou na {versoes[1][0]}</summary>
 
 {versoes[1][1].strip()}

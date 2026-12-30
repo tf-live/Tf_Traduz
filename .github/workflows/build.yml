@@ -47,7 +47,6 @@ jobs:
       - name: Tela abre
         run: python -m tf_traduz --tela-teste ci-out/tela.png
       - name: Prova com cabos virtuais (dispositivos de áudio de verdade, no ritmo do relógio)
-        continue-on-error: true
         timeout-minutes: 5
         run: |
           export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg"
@@ -67,17 +66,19 @@ jobs:
           python -m tf_traduz --cabos --cabo-a CaboOriginal --cabo-b CaboPT --cabo-c CaboEN --saida ci-out/cabos 2>&1 \
             | grep -v "underrun occurred" | tee ci-out/cabos.txt
       - name: Modelos (cache)
+        if: ${{ !cancelled() }}      # uma prova reprovada não esconde o resultado das outras
         uses: actions/cache@v4
         with:
           path: ~/tf-modelos
           key: modelos-linux-${{ hashFiles('tf_traduz/models.py') }}
       - name: Conversa de teste com tudo de verdade (reconhecimento, tradução e voz)
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           python -m tf_traduz --e2e --modelos ~/tf-modelos --saida ci-out/e2e --tradutor cpu 2>&1 \
             | grep -v -E "Creating a resampler|in_sample_rate|output_sample_rate|token limit|^$" | tee ci-out/e2e.txt
       - name: Conversa sem pausa em quatro idiomas (tudo de verdade, em câmera lenta)
-        if: ${{ !cancelled() }}      # uma prova reprovada não esconde o resultado das outras
+        if: ${{ !cancelled() }}
         timeout-minutes: 45
         run: |
           # a máquina daqui não tem placa de vídeo: com o relógio mais lento (ela mede e escolhe quanto), passa pelo mesmo
@@ -98,6 +99,7 @@ jobs:
       - name: Resumo
         if: always()
         run: |
+          [ -f ci-out/cabos/relatorio-cabos.md ] && cat ci-out/cabos/relatorio-cabos.md >> "$GITHUB_STEP_SUMMARY" || true
           [ -f ci-out/e2e/relatorio.md ] && cat ci-out/e2e/relatorio.md >> "$GITHUB_STEP_SUMMARY" || true
           [ -f ci-out/conversa/relatorio.md ] && cat ci-out/conversa/relatorio.md >> "$GITHUB_STEP_SUMMARY" || true
           [ -f ci-out/robo/relatorio-robo.md ] && cat ci-out/robo/relatorio-robo.md >> "$GITHUB_STEP_SUMMARY" || true

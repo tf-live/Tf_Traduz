@@ -179,6 +179,7 @@ class Engine:
         # estado para a tela
         self.in_level = 0.0
         self.current_lang: Optional[str] = None
+        self._luz = -1                       # o trecho que a acendeu
         self.current_gender: Optional[str] = None
         self.current_f0 = 0.0
         self.last_text = ""
@@ -300,6 +301,7 @@ class Engine:
         with self._jobs_cv:
             self._jobs = 0
         self.current_lang = None
+        self._luz = -1
         self.current_gender = None
         self.running = True
         self._linhas = {}
@@ -521,8 +523,16 @@ class Engine:
             return
         if lang != seg.suposto:
             self._destina(seg, lang)
-        if lang == seg.suposto:
-            self.current_lang = lang
+        if seg.certo:
+            self._acende(seg, lang)
+
+    def _acende(self, seg: Segment, lang: str) -> None:
+        """A luz do idioma falado. Só muda com o que foi ouvido e não deixou dúvida: palpite muda o preparo dos canais, que têm
+        tempo de se corrigir antes de o som sair, mas não aparece na tela. E a frase de antes, que às vezes só fica pronta com a
+        seguinte já ouvida, não puxa a luz de volta."""
+        with self._lock:
+            if seg.id >= self._luz:
+                self._luz, self.current_lang = seg.id, lang
 
     def _quem_e(self, seg: Segment) -> None:
         if self.gender is not None and self._aux is not None:
@@ -558,14 +568,13 @@ class Engine:
             if seg.suposto is not None and seg.suposto != lang:
                 log.info("trecho %d: o idioma falado passou de %s para %s", seg.id, seg.suposto, lang)
             mudou, seg.suposto = seg.suposto != lang, lang
-            self.current_lang = lang
             for ch in self.channels:
                 ch.decide(seg.id, "pass" if ch.lang == lang else "pending")
             if mudou:                        # os trechos que já começaram depois deste tinham suposto o idioma de antes
                 for sid in sorted(k for k, q in self._segs.items() if k > seg.id and not q.final_done and q.suposto):
                     q, novo = self._segs[sid], self._mais_provavel(sid)[0]
                     if q.suposto != novo:
-                        q.suposto = self.current_lang = novo
+                        q.suposto = novo
                         for ch in self.channels:
                             ch.decide(sid, "pass" if ch.lang == novo else "pending")
 
@@ -647,6 +656,7 @@ class Engine:
                  stt_ms, len(o.texto))
         with self._lock:
             self._destina(seg, lang)
+            self._acende(seg, lang)
             self.last_text = o.texto
             self.last_lang = lang
             alvo: dict[str, dict[int, list[ChannelOut]]] = {}

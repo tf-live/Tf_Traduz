@@ -1,5 +1,12 @@
 # Novidades
 
+## 0.2.1
+
+- **Corrigido:** a luz “Este idioma está sendo falado” podia acender por menos de um segundo no idioma errado, quando a mesma
+  pessoa falava um idioma e voltava em outro. Agora ela só muda com o que o programa ouviu e não deixou dúvida. O som dos canais
+  já saía certo.
+- Traz tudo o que a 0.2.0 tem.
+
 ## 0.2.0
 
 Feita a partir do teste com vMix, VAC e um podcast de 26 minutos em quatro idiomas, em que os canais voltavam sozinhos para o

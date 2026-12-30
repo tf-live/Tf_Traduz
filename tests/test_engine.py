@@ -1,5 +1,9 @@
 """Lógica do motor com peças de mentira: quem recebe original, quem recebe tradução, com que voz."""
+import threading
+import time
+
 import numpy as np
+import pytest
 
 from tf_traduz.dsp import SR, resample
 from tf_traduz.engine import ChannelCfg, Engine, EngineCfg
@@ -183,6 +187,60 @@ def test_luz_do_idioma_acompanha_a_decisao():
     s = eng.snapshot()
     eng.stop()
     assert s["speaking"] and s["lang"] == "en"
+
+
+def _luzes(eng, x):
+    """Os idiomas que a luz mostrou, na ordem."""
+    vistos = []
+
+    def olha(_t):
+        l = eng.snapshot()["lang"]
+        if l and vistos[-1:] != [l]:
+            vistos.append(l)
+    run_offline(eng, x, tail_s=6, on_block=olha)
+    eng.stop()
+    return vistos
+
+
+@pytest.mark.parametrize("primeiro", ["quem fala", "o idioma"])
+def test_luz_nao_pisca_no_idioma_que_a_pessoa_falava_antes(primeiro):
+    """A mulher falou português e volta em espanhol. O programa prepara os canais para o português, que é o palpite, mas a luz
+    só muda com o que ele ouviu (defeito da 0.2.0: acendia Português por 0,7 s). As duas escutas correm juntas, e qualquer uma
+    pode responder primeiro."""
+    eng, _ = _motor([ChannelCfg("p", "pt"), ChannelCfg("e", "en")], cfg=EngineCfg(delay_s=2.0, early_s=0.8, extra_langs=["es"]))
+    dono, nome = (eng.stt, "identify") if primeiro == "quem fala" else (eng, "_outra_pessoa")
+    rapida = getattr(dono, nome)
+    setattr(dono, nome, lambda *a, **k: (time.sleep(0.02), rapida(*a, **k))[1])
+    x = np.concatenate([silencio(1), fala("en", 2.4), silencio(1.8), fala("pt", 2.4, fem=True), silencio(1.8),
+                        fala("en", 1.8), silencio(1.8), fala("es", 2.4, fem=True), silencio(1)])
+    assert _luzes(eng, x) == ["en", "pt", "en", "es"]
+
+
+def test_frase_antiga_escrita_com_atraso_nao_puxa_a_luz_de_volta():
+    """Reconhecimento ocupado: a segunda frase, em inglês, só é escrita depois de a terceira, em português, já ter sido ouvida."""
+    class SttOcupado(FakeStt):
+        def __init__(self):
+            super().__init__()
+            self.livre = threading.Event()
+
+        def transcribe(self, *a, **k):
+            self.livre.wait(20)
+            return super().transcribe(*a, **k)
+    eng, _ = _motor([ChannelCfg("p", "pt"), ChannelCfg("e", "en")])
+    eng.stt = SttOcupado()
+    vistos, acende = [], eng._acende
+    eng._acende = lambda seg, lang: (acende(seg, lang), vistos.append((seg.id, eng.current_lang)))
+    x = np.concatenate([silencio(0.5), fala("en", 2.5), silencio(0.7), fala("en", 2.5), silencio(0.7), fala("pt", 2.5, fem=True)])
+    for i in range(0, len(x), 960):
+        eng.feed(x[i:i + 960])
+        if i < 2 * SR:
+            eng.wait_idle(5)                 # a primeira escuta sai na hora; depois disso ele fica preso escrevendo a primeira frase
+    eng.stt.livre.set()
+    assert eng.wait_idle(20)
+    eng.stop()
+    ids = [i for i, _ in vistos]
+    assert ids != sorted(ids)                                    # a frase antiga ficou mesmo pronta depois da nova
+    assert [l for i, (_, l) in enumerate(vistos) if i == 0 or l != vistos[i - 1][1]] == ["en", "pt"]
 
 
 def test_idioma_troca_antes_de_o_original_errado_sair():
