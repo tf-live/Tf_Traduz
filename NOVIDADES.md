@@ -1,5 +1,28 @@
 # Novidades
 
+## 0.3.0
+
+Feita a partir do teste com a palestra em inglês: a tradução para o português saía ruim e, em certos momentos, parava e voltava.
+
+- **A tradução acompanha a frase.** Antes, cada pedaço de fala (2 a 5 segundos) era traduzido sozinho e dito na hora. Se a pessoa
+  ainda não tinha terminado, o tradutor inventava um fim, e o pedaço seguinte começava outra frase. Agora, a cada pedaço, a frase
+  inteira até ali é traduzida de novo, continuando do que o público já ouviu, e só é dito o que não vai mais mudar. O fim espera o
+  próximo pedaço, ou 0,7 segundo de silêncio.
+- **A frase é ouvida de novo inteira.** O reconhecimento erra mais nas pontas de cada pedaço, porque falta a ele o que veio antes.
+  Quando o pedaço continua uma frase, ela é ouvida de novo do começo até ali, e a tradução sai desse texto. Só com placa de vídeo;
+  se o computador não der conta, ele mesmo desliga isso.
+@@TABELA@@
+- **A tradução não para mais no meio.** A voz podia correr até 1,35 vez; com tradução mais comprida que a fala (o português é
+  mais comprido que o inglês) ela não alcançava quem fala sem parar, e frases eram puladas. Agora corre até 1,5 e encurta as
+  pausas dela mesma. Uma espera escondida, de até 10 segundos, na medida de voz de homem ou de mulher, caiu para meio segundo.
+- **Tradutor que falha 4 vezes seguidas é ligado de novo sozinho.**
+- **Tela nova**, com cara de mesa de som: um canal ao lado do outro, a sigla do idioma grande, o medidor na beira do canal. Cor só
+  quer dizer estado: verde é sinal e idioma falado, vermelho é no ar e mudo, âmbar é ouvir e aviso. Os botões mudaram de nome:
+  Iniciar e Parar, Mudo, Ouvir, Bafinho, Forçar original, Editar, Tirar.
+- **O registro conta o que houve.** Cada trecho fica anotado com o que foi ouvido e o que foi dito, e a cada minuto sai uma linha
+  com os tempos, as frases puladas e como estava a memória da placa de vídeo. O botão “logs” fica no rodapé.
+- Corrigido um erro da 0.2.2 na prova automática de conversa, que impediu aquela versão de sair como oficial.
+
 ## 0.2.2
 
 - **Corrigido:** quando alguém falava mais de 5 segundos sem respirar, o programa cortava a fala à força, às vezes no meio de uma

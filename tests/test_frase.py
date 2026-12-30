@@ -222,3 +222,104 @@ def test_escuta_inteira_cara_demais_da_folga_aos_proximos(monkeypatch):
 def test_quando_a_escuta_inteira_vale(junto, soma, partida, lang, vale):
     from tf_traduz.emenda import confere_a_frase
     assert confere_a_frase(junto, soma, partida, lang) == vale
+
+
+def test_placa_de_video_e_lida_do_driver_e_nunca_derruba_nada(monkeypatch):
+    from types import SimpleNamespace
+    from tf_traduz import vigia
+    monkeypatch.setattr(vigia.shutil, "which", lambda nome: None)
+    assert vigia.placa_de_video() is None                               # sem placa NVIDIA
+    monkeypatch.setattr(vigia.shutil, "which", lambda nome: "nvidia-smi")
+    monkeypatch.setattr(vigia.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout="7421, 8188, 93\n"))
+    usada, total, ocupada = vigia.placa_de_video()
+    assert (round(usada, 1), round(total, 1), ocupada) == (7.2, 8.0, 93)
+    monkeypatch.setattr(vigia.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout="erro qualquer"))
+    assert vigia.placa_de_video() is None
+
+
+def test_resumo_de_um_minuto_vai_para_o_registro(caplog):
+    """Uma linha por minuto, com os tempos e o que cada canal fez: é por ela que se vê depois o que houve num evento."""
+    import logging
+    stt, tr, voz = SttDeTexto(FRASE, 8.0), TradutorQueContinua(), VozQueAnota()
+    eng = _motor(stt, tr, voz)
+    with caplog.at_level(logging.INFO, logger="tf_traduz.engine"):
+        run_offline(eng, np.concatenate([silencio(0.5), fala("pt", 8.0), silencio(53.0)]))
+        eng.stop()
+    resumo = [r.getMessage() for r in caplog.records if r.getMessage().startswith("resumo:")]
+    assert len(resumo) == 1 and "frase inteira" in resumo[0] and "en: " in resumo[0] and "0 puladas" in resumo[0]
+
+
+# ---------------------------------------------------------------------- pausa curta depois de um ponto: a frase acabou?
+class SttComPonto(SttDeTexto):
+    """Como o reconhecimento de verdade: põe ponto final em todo trecho que termina em pausa. Ouvindo a frase inteira, o ponto
+    só fica onde a frase acaba mesmo (as palavras do roteiro que já vêm com ponto)."""
+
+    def transcribe(self, x16, candidates=None, antes=None, vale=1.0, contexto="", lang=""):
+        o = super().transcribe(x16, candidates, antes, vale, contexto, lang)
+        o.texto = o.texto.rstrip(".") + "."
+        return o
+
+
+def _duas_metades(stt, tr, voz, monkeypatch=None, rapido=True):
+    if not rapido:
+        monkeypatch.setattr("tf_traduz.engine.OUVIR_RAPIDO", -1.0)
+    eng = _motor(stt, tr, voz)
+    # a pessoa respira 0,4 s no meio: o detector fecha o trecho ali
+    run_offline(eng, np.concatenate([silencio(0.5), fala("pt", 3.0), silencio(0.4), fala("pt", 3.0), silencio(1.5)]))
+    eng.stop()
+    return eng
+
+
+@pytest.mark.parametrize("rapido", [True, False])
+def test_respiro_no_meio_da_frase_nao_parte_a_traducao_em_duas(monkeypatch, rapido):
+    """“…com fone do começo. | até o fim do evento.”: o ponto do meio é do reconhecimento, não de quem fala. Ouvindo os dois
+    trechos juntos ele some, e o segundo é traduzido como continuação da frase, não como frase solta."""
+    stt, tr, voz = SttComPonto(FRASE, 6.4), TradutorQueContinua(), VozQueAnota()
+    eng = _duas_metades(stt, tr, voz, monkeypatch, rapido)
+    assert eng.stats["segs"] == 2 and eng.channel("e").n_perdidas == 0
+    inteira = [p[0] for p in palavras(FRASE, "pt")]
+    assert [p[0] for p in palavras(" ".join(voz.ditos), "pt")] == inteira          # tudo dito, uma vez só, na ordem
+    ultima = [p[0] for p in palavras(tr.calls[-1][0], "pt")]
+    if rapido:
+        assert ultima == inteira and eng.stats["junto"] == 1                        # o tradutor recebeu a frase inteira
+    else:
+        assert len(ultima) < len(inteira) and eng.stats["junto"] == 0              # sem folga, o segundo trecho vai sozinho
+
+
+def test_frase_que_acabou_mesmo_nao_e_emendada_na_seguinte():
+    """Duas frases com um respiro entre elas. Ouvindo junto, o ponto continua no lugar: a segunda é outra frase."""
+    duas = "a primeira frase termina exatamente aqui no meio. e depois dela vem outra frase bem diferente assim"
+    stt, tr, voz = SttComPonto(duas, 6.4), TradutorQueContinua(), VozQueAnota()
+    eng = _duas_metades(stt, tr, voz)
+    assert eng.stats["segs"] == 2 and eng.stats["junto"] == 1 and eng.channel("e").n_perdidas == 0
+    assert [p[0] for p in palavras(tr.calls[-1][0], "pt")] == [p[0] for p in palavras(duas.split(". ")[1], "pt")]
+    assert [p[0] for p in palavras(" ".join(voz.ditos), "pt")] == [p[0] for p in palavras(duas, "pt")]
+
+
+@pytest.mark.parametrize("junto, anterior, acabou", [
+    ("Você pode ver as pirâmides no escuro e no silêncio antes de o show começar.", "Você pode ver as pirâmides no escuro e no silêncio.", False),
+    ("Você pode ver as pirâmides no escuro e no silêncio. Antes de o show começar, sente-se.", "Você pode ver as pirâmides no escuro e no silêncio.", True),
+    ("e por muitas técnicas do Yoga indiano.", "e por muitas técnicas do I.", False),          # a ponta mal ouvida não engana
+    ("O parque tem 14 zonas... e muitas espécies.", "O parque tem 14 zonas.", False),          # reticências: não acabou
+    ("Você pode ver as pirâmides.", "Você pode ver as pirâmides.", True),                      # não foi além: não dá para saber
+    ("Outra coisa totalmente diferente aqui agora.", "Você pode ver as pirâmides.", True),
+])
+def test_ouvindo_junto_se_sabe_se_a_frase_acabou(junto, anterior, acabou):
+    from tf_traduz.emenda import acaba_antes
+    assert acaba_antes(junto, anterior, "pt") is acabou
+
+
+def test_primeiro_trecho_curto_nao_faz_o_seguinte_sair_com_fim_inventado():
+    """“Esquiar é uma atividade” é curto demais para se saber o que fica firme, e espera. O trecho seguinte ainda é medido (sem as
+    duas últimas palavras): não sai inteiro, com o fim que o tradutor inventa, só porque o anterior esperou."""
+    from tf_traduz.engine import Segment, _Linha
+    tr = TradutorApressado()
+    eng, linha = Engine(EngineCfg(), None, translator=tr), _Linha("en")
+    a = Segment(id=1, onset16=0, contiguous=False, pausa=1.0, lang="pt", text="esquiar é uma atividade", cortado=True)
+    b = Segment(id=2, onset16=0, contiguous=True, pausa=0.0, lang="pt", text="importante na viagem para muitos entusiastas", cortado=True)
+    c = Segment(id=3, onset16=0, contiguous=True, pausa=0.0, lang="pt", text="conhecidos como ski bums.")
+    assert eng._firme(a, linha) == ("", "ESQUIAR É UMA ATIVIDADE FIM INVENTADO.")
+    solta, guarda = eng._firme(b, linha)
+    assert solta == "ESQUIAR É UMA ATIVIDADE IMPORTANTE NA VIAGEM PARA" and "INVENTADO" in guarda
+    assert "INVENTADO" not in eng._firme(c, linha)[0]
+    linha.fecha()

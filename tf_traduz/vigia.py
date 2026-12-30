@@ -5,16 +5,34 @@ quanto durou, quanta memória sobrava e o que cada tarefa estava fazendo, que é
 from __future__ import annotations
 
 import logging
+import shutil
+import subprocess
 import sys
 import threading
 import time
 import traceback
 from pathlib import Path
+from typing import Optional
 
 log = logging.getLogger("tf_traduz.vigia")
 
 POUCA_GB = 0.7            # daqui para baixo o Windows usa o disco como memória, e tudo para por instantes, até outros programas
 BASTA_GB = 1.2            # o aviso só some quando volta a sobrar isto, para não ficar piscando
+
+
+def placa_de_video() -> Optional[tuple[float, float, int]]:
+    """(memória em uso e memória total, em GB; ocupação, em %) da placa NVIDIA, lidas do nvidia-smi que vem com o driver.
+    None se não há placa NVIDIA ou não deu para saber. Leva uma fração de segundo: nunca chamar de onde o som passa."""
+    exe = shutil.which("nvidia-smi")
+    if not exe:
+        return None
+    try:
+        r = subprocess.run([exe, "--query-gpu=memory.used,memory.total,utilization.gpu", "--format=csv,noheader,nounits"],
+                           capture_output=True, text=True, timeout=4, creationflags=0x08000000 if sys.platform == "win32" else 0)
+        usada, total, ocupada = (float(v) for v in r.stdout.strip().splitlines()[0].split(","))
+        return usada / 1024, total / 1024, int(ocupada)
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def memoria_gb() -> tuple[float, float]:

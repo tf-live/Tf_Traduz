@@ -346,8 +346,80 @@ fica desligada: atrasaria tudo.
 na montagem 14, mas estava como “continue mesmo com erro”. Agora ela reprova a montagem.
 
 **O ritmo da câmera lenta** era medido com a máquina parada. Com tudo rodando junto, a tradução no processador fica até 4 vezes mais
-lenta, e a prova apertava mais do que um computador de evento apertaria (1 a 3 frases puladas na montagem 16). Agora mede com tudo
-rodando.
+lenta, e a prova apertava mais do que um computador de evento apertaria (1 a 3 frases puladas na montagem 16). A 0.2.2 passou a medir
+com tudo rodando junto, e isso foi erro: no servidor de montagem, com dois núcleos, a medida deu 93 s por tradução, o ritmo caiu para
+0,013 e a prova não terminou em 45 minutos (montagem 17). A 0.3.0 voltou a medir uma coisa de cada vez, com margem de 2,5 vezes.
+
+## 30/12/2026 — fidelidade em fala corrida: português, inglês e espanhol nos seis sentidos
+
+Teste do Tiago com uma palestra em inglês: a tradução para o português saiu ruim, e em certos momentos parava e voltava. Sem o
+registro desse teste, as duas coisas foram reproduzidas aqui.
+
+### A tradução parava e voltava
+
+Palestra simulada de 5 minutos, sem pausa, com os tempos do notebook dele tirados do registro de 28/12 (tradução: mediana 0,56 s,
+pior caso 2,0 s). A tradução falada em português é mais comprida que a fala em inglês; quanto mais comprida, mais a voz precisa
+correr, e quando o atraso passa de 9 s a frase é pulada: é o buraco que se ouve.
+
+| Tradução falada, em relação à fala | Frases puladas (de 66) | Velocidade média da voz |
+|---|---|---|
+| igual | 0 | 1,12 |
+| 25% mais comprida | 0 | 1,28 |
+| 45% mais comprida | 7 | 1,34 (o teto era 1,35) |
+
+Achado junto: a medida da voz de quem fala (homem ou mulher) podia segurar o reconhecimento por até 10 s quando demorava. Agora
+espera 0,5 s e, sem resposta, fica com a voz de quem já falava.
+
+Até onde a voz pode correr, medido com as vozes de português (homem e mulher), 12 frases, o Whisper contando as palavras erradas:
+
+| Velocidade pedida | 1,0 | 1,2 | 1,35 | 1,45 | 1,55 | 1,7 |
+|---|---|---|---|---|---|---|
+| Palavras erradas | 6,3% | 5,9% | 6,8% | 8,1% | 8,1% | 7,2% |
+| Letras por segundo | 14,6 | 17,6 | 19,4 | 20,4 | 21,2 | 21,2 |
+
+A voz não passa de 1,45 de verdade, e segue inteligível: o teto subiu de 1,35 para 1,5, e as pausas dentro da fala apressada são
+encurtadas para 0,09 s.
+
+### A tradução saía ruim
+
+80 gravações do FLEURS por idioma de origem (gente lendo notícias, 8 a 45 palavras), passadas pelo detector de fala e pelo
+reconhecimento do programa, e traduzidas com o tradutor do programa (TranslateGemma 4B) no processador. A nota é o COMET-22 contra a
+tradução profissional do próprio FLEURS (0 a 100; 1 ponto já se percebe). Em 8 de cada 10 gravações a fala chega ao tradutor em mais
+de um pedaço.
+
+| Sentido | 0.2.2: cada pedaço traduzido sozinho | 0.3.0: a frase em construção | Esperando a frase acabar | Texto perfeito, frase inteira |
+|---|---|---|---|---|
+| Inglês → português | 82,98 | **85,02** | 84,86 | 89,40 |
+| Inglês → espanhol | 80,53 | **83,17** | 82,93 | 87,63 |
+| Português → inglês | 81,34 | **83,15** | 83,86 | 89,40 |
+| Português → espanhol | 78,77 | **81,31** | 81,44 | 88,16 |
+| Espanhol → inglês | 79,82 | **83,37** | 83,76 | 87,19 |
+| Espanhol → português | 81,55 | **83,57** | 84,12 | 88,30 |
+
+A frase em construção é o método dos sistemas mais bem colocados na prova de tradução simultânea do IWSLT 2026: a cada pedaço a frase
+inteira até ali é traduzida de novo, obrigada a começar pelo que o público já ouviu, e só é dito o que não muda quando as duas
+últimas palavras ouvidas são tiradas. O fim espera o próximo pedaço, ou 0,7 s de silêncio (acontece em 35 a 41% dos pedaços). Tirar
+três palavras em vez de duas deu 0,2 ponto a mais no inglês → português e segura mais fala: ficou em duas.
+
+Ela chega à nota de quem espera a frase acabar, sem esperar. O que falta até o texto perfeito (4 a 7 pontos) não é do tradutor: é
+do que o reconhecimento entende de cada pedaço.
+
+### O tradutor
+
+O mesmo texto perfeito, frase inteira, em quatro tradutores (COMET-22; 80 frases por origem, 30 no de 12B):
+
+| Sentido | TranslateGemma 4B (o do programa, 2,5 GB) | Hy-MT2 7B (4,6 GB) | Hy-MT2 1.8B (1,1 GB) | TranslateGemma 12B (7,3 GB) |
+|---|---|---|---|---|
+| Inglês → português | 90,49 | 91,01 | 90,57 | 89,12 |
+| Inglês → espanhol | 87,97 | 88,43 | 87,91 | 87,26 |
+| Português → inglês | 89,29 | 90,21 | 89,71 | 89,10 |
+| Português → espanhol | 87,69 | 88,41 | 87,60 | 87,63 |
+| Espanhol → inglês | 87,18 | 88,01 | 87,38 | 87,06 |
+| Espanhol → português | 88,38 | 89,42 | 89,21 | 88,86 |
+
+O Hy-MT2 7B (Tencent, maio de 2026) ganha de 0,5 a 1,0 ponto nos seis sentidos e ocupa quase o dobro da placa de vídeo. O de
+12B, medido em só 30 dessas frases, ficou na mesma faixa: não há salto que pague o triplo de memória. O tradutor fica: o ponto
+fraco não era ele.
 
 ## Falta medir
 

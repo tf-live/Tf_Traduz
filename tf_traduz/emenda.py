@@ -133,3 +133,18 @@ def confere_a_frase(junto: str, soma: str, partida: str, lang: str) -> str:
         antes = pj[-n - 1]
         junto = junto[:antes[2] - len(_pontuacao(junto, antes))]     # sem ponto: cortada ali, toda frase parece ter acabado
     return junto.strip()
+
+
+def acaba_antes(junto: str, anterior: str, lang: str) -> bool:
+    """`junto` é a escuta de uma frase que já estava escrita (`anterior`) mais o trecho que veio depois dela. True se, ouvindo
+    junto, a frase anterior acaba mesmo onde acabava (há ponto final ali), ou se não dá para saber. False: é uma frase só."""
+    pa, pj = palavras(anterior, lang), palavras(junto, lang)
+    a = [p[0] for p in pa]
+    fa, fb, n = _iguais(a, [p[0] for p in pj])
+    if not n or n < 0.5 * len(a) or len(a) - fa > 3:
+        return True                       # diferentes demais para achar onde uma termina dentro da outra
+    j = fb + len(a) - fa                  # onde a frase anterior termina, dentro da escuta inteira
+    if j < 1 or j >= len(pj):
+        return True                       # a escuta inteira não foi além dela
+    fim = _pontuacao(junto, pj[j - 1])
+    return re.search(r"[.!?。！？]", fim) is not None and re.search(r"\.\.+|…", fim) is None

@@ -33,13 +33,14 @@ import numpy as np
 from .channel import ChannelOut, Item
 from .decisao import Rastro, continua, peso_do_trecho, prova_do_idioma
 from .dsp import SR, SR_ANA, StreamResampler, finish_tts, speech_level
-from .emenda import confere_a_frase, firme_ate, palavras, tira_a_partida, tira_o_repetido
+from .emenda import acaba_antes, confere_a_frase, firme_ate, palavras, tira_a_partida, tira_o_repetido
 from .gender import ASSINATURA, QuemFala, Voz, chance_de_ser
 from .langs import LANGS, ORDEM, letras_por_segundo, voz_padrao
 from .mt import concorda_genero
 from .prioridade import trabalho_pesado
 from .ring import Ring
 from .segmenter import SegCfg, Segmenter
+from .vigia import placa_de_video
 
 log = logging.getLogger("tf_traduz.engine")
 
@@ -60,6 +61,7 @@ JUNTO_MAX = 16.0                     # e segundos: até este tamanho a frase em 
 JUNTO_CARO = 1000.0                  # ouvir a frase inteira levou mais que isto (ms): o computador não dá conta, fica sem
 FIM_DE_ORACAO = re.compile(r"[.!?,;:。！？，；：]\s*$")
 FIM_DE_FRASE = re.compile(r"[.!?。！？]\s*$")
+PONTO_FINAL = re.compile(r"[.!?…。！？]+\s*$")
 RETICENCIAS = re.compile(r"\s*(?:\.\.+|…+)\s*$")       # o reconhecimento fecha assim a fala que parou no meio: a frase não acabou
 
 
@@ -118,6 +120,7 @@ class Segment:
     partida: str = ""                # a palavra que o corte partiu, tirada do fim deste trecho
     de: int = -1                     # o trecho que começou a frase de que este faz parte
     junto: str = ""                  # a frase ouvida de novo inteira, do começo até este trecho
+    emendou: bool = False            # o trecho anterior parecia fechar a frase (ponto e pausa curta); ouvindo junto, ela continua
     final_done: bool = False
 
     @property
@@ -125,12 +128,19 @@ class Segment:
         return (self.end16 - self.onset16) / SR_ANA if self.end16 is not None else 0.0
 
 
-def outra_frase(seg: Segment, ultimo: int, idioma: str, origem: str, quem: int, ini16: int) -> bool:
-    """Este trecho começa outra frase? (ou continua a que está em construção, que começou em ini16 e já tem o texto `origem`)"""
-    return (seg.id != ultimo + 1 or seg.lang != idioma or not origem or seg.pausa >= 0.7
+SEGUE, OUTRA, TALVEZ = 0, 1, 2
+
+
+def outra_frase(seg: Segment, ultimo: int, idioma: str, origem: str, quem: int, ini16: int, fim: str = "") -> int:
+    """Este trecho continua a frase em construção (SEGUE) ou começa outra (OUTRA)? A frase começou em ini16, tem o texto `origem`,
+    e o último trecho dela foi `fim`. TALVEZ: houve uma pausa curta depois de um ponto final. O reconhecimento põe ponto no fim
+    de quase todo trecho que termina em pausa, então só ouvindo os dois juntos dá para saber se a frase acabou mesmo."""
+    if (seg.id != ultimo + 1 or seg.lang != idioma or not origem or seg.pausa >= 0.7
             or (seg.quem != quem and not seg.contiguous) or len(origem) > FRASE_MAX
-            or (seg.end16 or 0) - ini16 > JUNTO_MAX * SR_ANA
-            or (seg.pausa >= 0.25 and FIM_DE_FRASE.search(origem) is not None and not RETICENCIAS.search(origem)))
+            or (seg.end16 or 0) - ini16 > JUNTO_MAX * SR_ANA):
+        return OUTRA
+    fechou = all(FIM_DE_FRASE.search(t) is not None and not RETICENCIAS.search(t) for t in (origem, fim or origem))
+    return TALVEZ if seg.pausa >= 0.25 and fechou else SEGUE
 
 
 @dataclass
@@ -143,6 +153,7 @@ class _Frase:
     texto: str
     quem: int
     ultimo: int
+    fim: str = ""                    # o texto do último trecho dela, como foi ouvido sozinho
 
 
 class _Linha:
@@ -160,6 +171,7 @@ class _Linha:
         self.vazios = 0                     # pedaços seguidos em que nada ficou firme
         self.ultimo = -1
         self.de, self.ini16 = -1, 0         # o trecho que começou esta frase, e onde ele começa
+        self.fim = ""                       # o texto do último trecho dela, como foi ouvido sozinho
         self.quem = 0                       # e quem a está dizendo
         self.ritmo = 1.0                    # velocidade da voz agora; muda aos poucos, para não soar aos trancos
 
@@ -168,7 +180,7 @@ class _Linha:
             p.shutdown(wait=False, cancel_futures=True)
 
     def recomeca(self) -> None:
-        self.origem = self.dito = self.guarda = self.resto = ""
+        self.origem = self.dito = self.guarda = self.resto = self.fim = ""
         self.vazios = 0
 
     def esquece(self) -> None:
@@ -177,7 +189,10 @@ class _Linha:
 
     def nova(self, seg: Segment) -> bool:
         """Este trecho começa outra frase? (ou continua a que está em construção)"""
-        return outra_frase(seg, self.ultimo, self.idioma, self.origem, self.quem, self.ini16)
+        r = outra_frase(seg, self.ultimo, self.idioma, self.origem, self.quem, self.ini16, self.fim)
+        if r == TALVEZ:                      # o reconhecimento ouviu os dois juntos: se era uma frase só, este idioma vai com ele
+            return not (seg.junto and seg.de == self.de)
+        return r == OUTRA
 
     def junta(self, a: str, b: str) -> str:
         return f"{a}{'' if self.lang in ('zh', 'ja') else ' '}{b}".strip() if a and b else (a or b).strip()
@@ -465,6 +480,14 @@ class Engine:
                  s["segs"], s["stt_ms"], s["junto"], s["junto_ms"], s["mt1_ms"],
                  s["tts_ms"], " · ".join(f"{ch.lang}: {ch.n_tts} traduções, {ch.n_perdidas} puladas, atraso {ch.atraso_s:.1f} s"
                                          for ch in self.channels))
+        threading.Thread(target=self._anota_a_placa, name="placa", daemon=True).start()      # fora do caminho do som
+
+    @staticmethod
+    def _anota_a_placa() -> None:
+        """Placa de vídeo cheia (o vMix também usa) faz a tradução engasgar sem aviso: o registro guarda como ela estava."""
+        p = placa_de_video()
+        if p is not None:
+            log.info("placa de vídeo: %.1f de %.1f GB em uso, %d%% ocupada", *p)
 
     def _solta(self, linha: _Linha, sid: int) -> None:
         try:
@@ -804,34 +827,43 @@ class Engine:
     def _frase_inteira(self, seg: Segment, recuo: int, stt_ms: float) -> None:
         """Fala corrida chega em pedaços, e é nas pontas de cada pedaço que o reconhecimento mais erra: falta a ele o que veio
         antes. Quando o trecho continua uma frase, ela é ouvida de novo inteira, do começo até aqui (seg.junto), e é desse texto
-        que a tradução sai. O que o público já ouviu não muda: a tradução continua de onde parou."""
+        que a tradução sai. O que o público já ouviu não muda: a tradução continua de onde parou.
+
+        É também ouvindo junto que se sabe se uma pausa curta depois de um ponto era mesmo o fim da frase."""
         f = self._frase
-        if f is None or outra_frase(seg, f.ultimo, f.idioma, f.texto, f.quem, f.ini16):
-            self._frase = _Frase(seg.id, seg.onset16, seg.onset16 - recuo, seg.lang or "", seg.text, seg.quem, seg.id)
-            seg.de = seg.id
-            return
-        seg.de = f.de
-        texto = f"{RETICENCIAS.sub('', f.texto)} {seg.text}".strip()
-        if self._junto_folga > 0:
-            self._junto_folga -= 1
-        elif stt_ms * self.relogio <= OUVIR_RAPIDO and self._q.empty():
+        r = OUTRA if f is None else outra_frase(seg, f.ultimo, f.idioma, f.texto, f.quem, f.ini16, f.fim)
+        junto, pode = "", False
+        if r != OUTRA:
+            if self._junto_folga > 0:
+                self._junto_folga -= 1
+            else:
+                pode = stt_ms * self.relogio <= OUVIR_RAPIDO and self._q.empty()
+        if pode:
+            soma = f"{RETICENCIAS.sub('', f.texto)} {seg.text}".strip()
             t0 = time.time()
             try:
                 junto = self.stt.transcribe(self.ring16.read(f.ouve16, seg.end16 - f.ouve16), self.candidates, lang=seg.lang).texto
             except Exception:  # noqa: BLE001
                 log.exception("não ouvi de novo a frase do trecho %d", seg.id)
-                junto = ""
             ms = (time.time() - t0) * 1000
-            junto = confere_a_frase(junto, texto, seg.partida, seg.lang or "")
+            junto = confere_a_frase(junto, soma, seg.partida, seg.lang or "")
             self.stats["junto"] += 1
             self._media("junto_ms", ms)
             if ms * self.relogio > JUNTO_CARO:
                 self._junto_folga = 20       # o reconhecimento não está sobrando: os próximos vão só em pedaços
+            if r == TALVEZ and junto and acaba_antes(junto, f.texto, seg.lang or ""):
+                junto, r = "", OUTRA         # ouvindo junto, o ponto continua lá: a frase tinha acabado mesmo
             log.info("trecho %d: frase ouvida inteira desde o trecho %d (%.1f s, %.0f ms): %s", seg.id, f.de,
-                     (seg.end16 - f.ouve16) / SR_ANA, ms, f"“{junto}”" if junto else "não serviu, fica a soma dos pedaços")
-            if junto:
-                seg.junto = texto = junto
-        f.texto, f.ultimo, f.quem = texto, seg.id, seg.quem
+                     (seg.end16 - f.ouve16) / SR_ANA, ms, f"“{junto}”" if junto else
+                     "a frase anterior tinha acabado" if r == OUTRA else "não serviu, fica a soma dos pedaços")
+        if r == OUTRA or (r == TALVEZ and not junto):
+            self._frase = _Frase(seg.id, seg.onset16, seg.onset16 - recuo, seg.lang or "", seg.text, seg.quem, seg.id, seg.text)
+            seg.de = seg.id
+            return
+        seg.de, seg.emendou = f.de, r == TALVEZ
+        if junto:
+            seg.junto = junto
+        f.texto, f.ultimo, f.quem, f.fim = junto or f"{RETICENCIAS.sub('', f.texto)} {seg.text}".strip(), seg.id, seg.quem, seg.text
 
     def _media(self, nome: str, ms: float) -> None:
         """Para a tela: uma média que acompanha, em vez de um número que pula a cada frase."""
@@ -920,6 +952,8 @@ class Engine:
         src, tgt = seg.lang, linha.lang
         if seg.junto and seg.de == linha.de:                 # a frase foi ouvida de novo inteira: vale ela, não a soma dos pedaços
             fonte = seg.junto
+            if seg.emendou:                  # o público ouviu um ponto final, e a frase continua: a tradução segue dali sem ele
+                linha.dito = PONTO_FINAL.sub("", linha.dito)
         else:
             fonte = f"{RETICENCIAS.sub('', linha.origem)} {seg.text}".strip()      # a frase continuou: as reticências do meio saem
         c = self._continua(fonte, linha.dito, src, tgt)
@@ -932,10 +966,12 @@ class Engine:
         ate = len(c)
         completo = not seg.cortado and FIM_DE_ORACAO.search(seg.text) is not None and not RETICENCIAS.search(seg.text)
         # num computador lento, traduzir duas vezes atrasaria tudo: ali o trecho é dito inteiro, como até a 0.2.2
-        if not completo and linha.vazios < 1 and self.stats["mt1_ms"] * self.relogio < TRADUZIR_RAPIDO:
+        if not completo and self.stats["mt1_ms"] * self.relogio < TRADUZIR_RAPIDO:
             ouvidas, k = palavras(fonte, src), FIRME_K * (3 if src in ("zh", "ja") else 1)      # no chinês cada letra conta uma
             corte = ouvidas[-k][1] if len(ouvidas) > k + 2 else 0
             ate = firme_ate(c, self._continua(fonte[:corte].rstrip(), linha.dito, src, tgt), tgt) if corte else 0
+            if not ate and linha.vazios >= 1:
+                ate = len(c)                 # segundo trecho seguido sem nada firme: melhor dizer do que deixar o público esperando
         solta, guarda = c[:ate].rstrip(), c[ate:].strip()
         linha.vazios = linha.vazios + 1 if guarda and not solta else 0
         linha.resto = ""
@@ -943,7 +979,7 @@ class Engine:
             ouvidas, n = palavras(fonte, src), len(palavras(guarda, tgt)) + FIRME_K
             linha.resto = fonte[ouvidas[-n][1]:] if n < len(ouvidas) else fonte
         linha.origem, linha.dito, linha.guarda = fonte, linha.junta(linha.dito, solta), guarda
-        linha.idioma, linha.ultimo, linha.quem = seg.lang or "", seg.id, seg.quem
+        linha.idioma, linha.ultimo, linha.quem, linha.fim = seg.lang or "", seg.id, seg.quem, seg.text
         return solta, guarda
 
     def _acerta_o_guardado(self, linha: _Linha, dizer: bool) -> None:
