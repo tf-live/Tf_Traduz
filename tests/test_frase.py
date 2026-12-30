@@ -105,7 +105,7 @@ def test_reticencias_do_reconhecimento_querem_dizer_que_a_frase_nao_acabou():
     a = Segment(id=1, onset16=0, contiguous=False, pausa=1.0, lang="pt", text="Ela não é uma cerveja elaborada, mas...")
     b = Segment(id=2, onset16=0, contiguous=False, pausa=0.1, lang="pt", text="é prazerosa e refrescante.")
     solta, guarda = eng._firme(a, linha)
-    assert solta == "[en] Ela não é uma cerveja" and guarda == "elaborada, mas..."
+    assert solta == "[en] Ela não é uma cerveja" and guarda == "elaborada, mas"        # as reticências não vão para o tradutor
     assert not linha.nova(b)
     assert eng._firme(b, linha) == ("elaborada, mas é prazerosa e refrescante.", "")
     assert tr.calls[-1][0] == "Ela não é uma cerveja elaborada, mas é prazerosa e refrescante."
@@ -322,4 +322,41 @@ def test_primeiro_trecho_curto_nao_faz_o_seguinte_sair_com_fim_inventado():
     solta, guarda = eng._firme(b, linha)
     assert solta == "ESQUIAR É UMA ATIVIDADE IMPORTANTE NA VIAGEM PARA" and "INVENTADO" in guarda
     assert "INVENTADO" not in eng._firme(c, linha)[0]
+    linha.fecha()
+
+
+def test_ponto_final_ja_ouvido_nao_faz_o_tradutor_parar_quando_a_frase_continua():
+    """“…sobre a política relacionada.” foi dito com ponto, e a frase continuava: “ao Oriente Médio”. O tradutor é obrigado a
+    seguir de “…policy”, sem o ponto; com o ponto ele dava a frase por terminada e o resto era traduzido solto, sem contexto."""
+    from tf_traduz.engine import Segment, _Linha
+
+    class TradutorQueParaNoPonto(FakeTranslator):
+        def continua(self, fonte, dito, src, tgt, timeout=20.0):
+            self.calls.append((fonte, dito))
+            if dito.endswith("."):
+                return ""                                               # como o de verdade: depois de um ponto, não há o que continuar
+            return " ".join(fonte.upper().split()[len(dito.split()):])
+    tr = TradutorQueParaNoPonto()
+    eng, linha = Engine(EngineCfg(), None, translator=tr), _Linha("en")
+    a = Segment(id=1, onset16=0, contiguous=False, pausa=1.0, lang="pt", text="um consenso sobre a política relacionada.")
+    b = Segment(id=2, onset16=0, contiguous=True, pausa=0.0, lang="pt", text="ao Oriente Médio.")
+    linha.de = b.de = 1
+    b.junto = "um consenso sobre a política relacionada ao Oriente Médio."
+    assert eng._firme(a, linha) == ("UM CONSENSO SOBRE A POLÍTICA RELACIONADA.", "")
+    assert not linha.nova(b)
+    assert eng._firme(b, linha) == ("AO ORIENTE MÉDIO.", "")
+    assert tr.calls[-1] == (b.junto, "UM CONSENSO SOBRE A POLÍTICA RELACIONADA")     # a frase inteira, e o que foi dito sem o ponto
+    linha.fecha()
+
+
+def test_frase_que_acabou_mesmo_ganha_o_ponto_de_volta():
+    """Duas frases seguidas sem pausa: o tradutor é quem põe o ponto entre elas, e ele não é dito como palavra."""
+    from tf_traduz.engine import Segment, _Linha
+    tr = FakeTranslator()
+    eng, linha = Engine(EngineCfg(), None, translator=tr), _Linha("en")
+    a = Segment(id=1, onset16=0, contiguous=False, pausa=1.0, lang="pt", text="A primeira acabou.")
+    b = Segment(id=2, onset16=0, contiguous=True, pausa=0.0, lang="pt", text="A segunda também.")
+    assert eng._firme(a, linha) == ("[en] A primeira acabou.", "")
+    assert eng._firme(b, linha) == ("A segunda também.", "")
+    assert linha.dito == "[en] A primeira acabou. A segunda também."
     linha.fecha()

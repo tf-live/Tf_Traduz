@@ -61,6 +61,7 @@ JUNTO_MAX = 16.0                     # e segundos: até este tamanho a frase em 
 JUNTO_CARO = 1000.0                  # ouvir a frase inteira levou mais que isto (ms): o computador não dá conta, fica sem
 FIM_DE_ORACAO = re.compile(r"[.!?,;:。！？，；：]\s*$")
 FIM_DE_FRASE = re.compile(r"[.!?。！？]\s*$")
+PONTAS = " .,;:!?…。！？，；："                # pontuação que pode sobrar no começo de uma continuação
 PONTO_FINAL = re.compile(r"[.!?…。！？]+\s*$")
 RETICENCIAS = re.compile(r"\s*(?:\.\.+|…+)\s*$")       # o reconhecimento fecha assim a fala que parou no meio: a frase não acabou
 
@@ -922,8 +923,9 @@ class Engine:
             if not solta and not guarda:
                 raise RuntimeError("tradução vazia")
             self._media("mt_ms", ms)
-            log.info("trecho %d para %s (%.0f ms): “%s” → “%s”%s", seg.id, tgt, ms, seg.text, solta,
-                     f" · guardado: “{guarda}”" if guarda else "")
+            log.info("trecho %d para %s (%.0f ms): “%s” → “%s”%s%s", seg.id, tgt, ms, seg.text, solta,
+                     f" · guardado: “{guarda}”" if guarda else "",
+                     f" · a frase até aqui: “{linha.origem[-200:]}”" if linha.origem != seg.text else "")
             linha.pend = (seg, vivos) if guarda else None
             if solta:
                 self._na_fila(linha.fala, self._fala, seg, linha, vivos, solta, ms)
@@ -951,25 +953,32 @@ class Engine:
         palavras ouvidas: o que sai igual nas duas não depende do que vem, e é dito; o resto espera."""
         src, tgt = seg.lang, linha.lang
         if seg.junto and seg.de == linha.de:                 # a frase foi ouvida de novo inteira: vale ela, não a soma dos pedaços
-            fonte = seg.junto
-            if seg.emendou:                  # o público ouviu um ponto final, e a frase continua: a tradução segue dali sem ele
-                linha.dito = PONTO_FINAL.sub("", linha.dito)
+            inteira = seg.junto
         else:
-            fonte = f"{RETICENCIAS.sub('', linha.origem)} {seg.text}".strip()      # a frase continuou: as reticências do meio saem
-        c = self._continua(fonte, linha.dito, src, tgt)
-        if linha.dito and len(c) < 0.3 * len(seg.text) * letras_por_segundo(tgt) / letras_por_segundo(src):
+            inteira = f"{RETICENCIAS.sub('', linha.origem)} {seg.text}".strip()    # a frase continuou: as reticências do meio saem
+        # as reticências do fim são do reconhecimento ("parou no meio"): traduzidas, fariam a tradução parar no meio também
+        fonte = RETICENCIAS.sub("", inteira)
+        # o público pode ter ouvido um ponto final onde a frase, agora se vê, continua: a tradução segue dali sem ele. Se a frase
+        # tinha acabado mesmo, o próprio tradutor põe o ponto de volta (e ele fica em `ponto`)
+        dito = PONTO_FINAL.sub("", linha.dito)
+        cru = self._continua(fonte, dito, src, tgt)
+        c = cru.lstrip(PONTAS) if dito else cru
+        if dito and len(c) < 0.3 * len(seg.text) * letras_por_segundo(tgt) / letras_por_segundo(src):
             # o tradutor deu a frase por terminada (acontece): recomeça do que ainda não foi dito
-            fonte = f"{RETICENCIAS.sub('', linha.resto)} {seg.text}".strip()
+            inteira = f"{RETICENCIAS.sub('', linha.resto)} {seg.text}".strip()
+            fonte = RETICENCIAS.sub("", inteira)
             linha.recomeca()
             linha.de = -1                    # daqui em diante esta frase segue pela soma dos pedaços
-            c = self._continua(fonte, "", src, tgt)
+            dito = ""
+            cru = c = self._continua(fonte, "", src, tgt)
+        ponto = cru[:len(cru) - len(c)].strip()
         ate = len(c)
         completo = not seg.cortado and FIM_DE_ORACAO.search(seg.text) is not None and not RETICENCIAS.search(seg.text)
         # num computador lento, traduzir duas vezes atrasaria tudo: ali o trecho é dito inteiro, como até a 0.2.2
         if not completo and self.stats["mt1_ms"] * self.relogio < TRADUZIR_RAPIDO:
             ouvidas, k = palavras(fonte, src), FIRME_K * (3 if src in ("zh", "ja") else 1)      # no chinês cada letra conta uma
             corte = ouvidas[-k][1] if len(ouvidas) > k + 2 else 0
-            ate = firme_ate(c, self._continua(fonte[:corte].rstrip(), linha.dito, src, tgt), tgt) if corte else 0
+            ate = firme_ate(c, self._continua(fonte[:corte].rstrip(), dito, src, tgt).lstrip(PONTAS), tgt) if corte else 0
             if not ate and linha.vazios >= 1:
                 ate = len(c)                 # segundo trecho seguido sem nada firme: melhor dizer do que deixar o público esperando
         solta, guarda = c[:ate].rstrip(), c[ate:].strip()
@@ -978,7 +987,7 @@ class Engine:
         if guarda:                           # as palavras ouvidas que o fim guardado traduz: as últimas, na mesma proporção
             ouvidas, n = palavras(fonte, src), len(palavras(guarda, tgt)) + FIRME_K
             linha.resto = fonte[ouvidas[-n][1]:] if n < len(ouvidas) else fonte
-        linha.origem, linha.dito, linha.guarda = fonte, linha.junta(linha.dito, solta), guarda
+        linha.origem, linha.dito, linha.guarda = inteira, linha.junta(dito + ponto, solta), guarda
         linha.idioma, linha.ultimo, linha.quem, linha.fim = seg.lang or "", seg.id, seg.quem, seg.text
         return solta, guarda
 
